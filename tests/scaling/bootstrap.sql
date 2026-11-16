@@ -11,5 +11,7 @@ create schema storage;
 create table storage.buckets (
   id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]
 );
+create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text not null);
+alter table storage.objects enable row level security;
 create table public.devfit_scale_environment (id boolean primary key default true check(id));
 insert into public.devfit_scale_environment values(true);

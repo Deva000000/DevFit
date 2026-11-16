@@ -78,5 +78,48 @@
     const qr=this.value==='qr';$('stripe-method-panel').hidden=qr;$('qr-method-panel').hidden=!qr;
   };
   $('billing-refresh').onclick=async()=>{await load();await confirm();};
-  load().then(confirm);
+  let studentImage='',studentBusy=false,studentGeneration=0;
+  async function studentStatus(){
+    try{const data=await request('studentStatus'),pending=data.requests?.some(r=>r.status==='pending');
+      $('student-form').hidden=data.approved||pending;
+      $('student-result').textContent=data.approved?'Student eligibility approved. The student package is now available in the payment plans.':pending?'Your student card is under review. Please wait for approval before paying the student price.':data.requests?.length?'The last request was not approved. You can submit a clearer, current card for another review.':'Not verified yet. Submit your current student card below.';
+    }catch(e){$('student-form').hidden=true;$('student-result').textContent='Verification status is temporarily unavailable. Please refresh; do not pay the student price yet.';}
+  }
+  $('student-file').onchange=async function(){
+    const file=this.files?.[0],generation=++studentGeneration;this.value='';studentImage='';$('student-submit').disabled=true;
+    if(!file)return;
+    try{
+      if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15*1024*1024)throw Error('Choose a JPG, PNG or WebP image under 15 MB.');
+      $('student-file-state').textContent='Preparing private copy…';
+      const url=URL.createObjectURL(file),img=new Image();
+      try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('This image could not be read.'));img.src=url;});}finally{URL.revokeObjectURL(url);}
+      let blob;
+      for(const [limit,quality] of [[1200,.8],[1000,.7],[800,.6]]){
+        const scale=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));if(blob&&blob.size<=450000)break;
+      }
+      if(!blob||blob.size>450000)throw Error('Crop the image to the student card and try again.');
+      const packed=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+      if(generation!==studentGeneration||!sameAccount())return;
+      studentImage=packed;$('student-file-state').textContent='Ready · '+Math.ceil(blob.size/1024)+' KB. Check that your name, institution and validity are readable.';$('student-submit').disabled=false;
+    }catch(e){if(generation===studentGeneration)$('student-file-state').textContent=e.message||'Could not prepare this image.';}
+  };
+  $('student-submit').onclick=async function(){
+    if(studentBusy||!studentImage)return;
+    if(!$('student-consent').checked){$('student-result').textContent='Please agree to the card review before submitting.';return;}
+    const name=$('student-name').value.trim(),phone=$('student-phone').value.trim();
+    if(name.length<2||!/^\+?[0-9\s()-]{7,24}$/.test(phone)){ $('student-result').textContent='Enter the name on your card and a valid WhatsApp number.';return;}
+    studentBusy=true;$('student-submit').disabled=true;const key='devfit_student_request::'+owner;
+    try{
+      let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID();sessionStorage.setItem(key,id);}
+      await request('submitStudent',{name,phone,image:studentImage,consent:true,requestId:id});
+      sessionStorage.removeItem(key);studentImage='';$('student-consent').checked=false;$('student-file-state').textContent='Card submitted privately.';await studentStatus();
+    }catch(e){const hints={student_confirmation_pending:'Confirmation is delayed. Refresh verification status before retrying; your request may already be saved.',student_upload_limit:'Upload limit reached. Please contact DevFit support.',invalid_student_image:'Choose a valid readable card image.',student_already_approved:'Your student eligibility is already approved. Refresh verification status.'};$('student-result').textContent=hints[e.code]||e.message;}
+    finally{studentBusy=false;$('student-submit').disabled=!studentImage;}
+  };
+  $('student-refresh').onclick=async()=>{await studentStatus();await load();window.dispatchEvent(new Event('devfit-student-updated'));};
+  $('student-name').value=DevFitAuth.getUser().name||'';
+  studentStatus();load().then(confirm);
 })();

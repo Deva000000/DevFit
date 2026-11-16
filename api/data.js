@@ -56,6 +56,10 @@ export default async function handler(req, res) {
   } };
 
   try {
+    if (['studentStatus','submitStudent'].includes(op)) {
+      const {handleStudentOperation}=await import('./_students.js');
+      await handleStudentOperation(req,res,email,body);return;
+    }
     if (['billingHistory','createCheckout','checkoutStatus','paymentInvoice'].includes(op)) {
       try {
         const {handleStripeOperation}=await import('./_stripe-payments.js');

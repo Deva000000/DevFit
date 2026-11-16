@@ -1,23 +1,30 @@
 # Stripe checkout release checklist
 
-## Release state — 5 November 2026
+## Release state — 16 November 2026
 
 - Production report-only hotfix: `bd06363`, v4.97.1. No billing rollout or
   customer database writes. Previous programs are visible without metric cells,
   historical period selection is directly available, renewal does not limit dates.
 - This branch simplifies the training contact/poster into nested collapsed details.
-- Student-card submission, owner notification and approval-before-checkout still
-  require implementation and testing; the current eligibility flag alone is not
-  that workflow. Do not present it as completed or enable the payment release.
+- Student-card submission and owner review are implemented and tested locally.
+  The private request and support notification outbox job commit together.
+  Approval unlocks the student offer, never Pro or payment. Cards are removed
+  after review; failed removal is visible/retryable. Hosted acceptance remains.
 - User approved a temporary pause of Student-evaluation solely for an RM0 staging
-  test window. It is STILL ACTIVE; pause only after local preparation is complete.
+  test window. Student-evaluation is restored and verified ACTIVE_HEALTHY on
+  16 November, with matching baseline counts and schema fingerprint.
   Pause staging before restoring Student-evaluation, verify restoration, and never
   pause production DevFit. Supabase restore may update service/database versions;
   review compatibility and recovery readiness before starting the window.
-- Free project creation was rejected at the existing two-active-project quota.
-  Stripe sandbox connection exists; private Preview key was updated by the user.
-  Isolated staging database, Preview backend secrets and webhook acceptance remain
-  pending. Do not use production database credentials in Preview.
+- DevFit-staging `dtoyftljdfdsgmdvjoxv` was created at RM0 and 25 migrations
+  installed. It is paused to leave Student-evaluation running. The new student
+  migration still needs hosted application. Stripe sandbox connection exists.
+- Preview now has its explicit staging URL and separate random JWT/admin secrets.
+  The staging service key, endpoint signing secret and hosted webhook acceptance
+  remain pending. Never use production database credentials in Preview.
+- Local QA: 178 automated tests, 9 rollback-only SQL suites on a fresh PostgreSQL
+  schema, and synthetic browser student/payment flows at 390/1280px passed.
+  These results do NOT establish real hosted payment completion or 2,000-user capacity.
 
 This integration is disabled by default. Do not enable it with a key pasted into
 chat, and do not switch live payments on before the hosted sandbox checks pass.
@@ -29,8 +36,10 @@ No customer payments or production migrations are part of the local QA.
   is extended; the original day-of-month is retained across shorter months.
 - Coaching: one payment buys the selected 4, 8 or 12 weeks of Pro. Coaching
   onboarding/service start is arranged separately with DevFit.
-- Student coaching is only offered to an account after the owner approves its
-  private student-eligibility flag in Admin. Editing a dropdown cannot qualify.
+- Student coaching is only offered after card review in Admin. An authenticated
+  account submits consent, contact details and a compressed card; the server
+  atomically queues the owner notification. Owner approval changes eligibility
+  only. Direct approval-flag edits through the old Admin action are rejected.
 - Amounts come from server configuration/price snapshots, never browser inputs.
 - Only verified Stripe-paid sessions and payment intents may fulfill an order.
   Success URLs, payment email edits, uploaded receipts and client Pro flags cannot.

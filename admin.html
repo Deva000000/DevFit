@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
 <title>DevFit — Owner Admin</title>
 <style>
@@ -67,6 +67,11 @@
   .payment-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .payment-actions button{padding:7px 10px;background:#242424;border:1px solid #383838;color:#ddd;font-size:11px}
   .payment-actions button:hover{border-color:#cc0000;color:#fff}
+  #view-payments button{min-height:44px;padding:10px 12px;margin:5px 5px 5px 0;background:#242424;border:1px solid #383838;color:#eee;font-size:13px;line-height:1.4;max-width:100%;white-space:normal}
+  #view-payments button:disabled{opacity:.45;cursor:default}
+  #view-payments button:focus-visible{outline:2px solid #ff6464;outline-offset:2px}
+  #student-requests .sub-row b{display:block;font-size:14px}
+  #view-payments .hint{color:#aaa;font-size:12px}
   .payment-actions .verify{background:#14532d;border-color:#166534;color:#dcfce7}
   .payment-actions .reject{background:#3f1616;border-color:#7f1d1d;color:#fecaca}
   #stripe-orders button,#refresh-stripe-orders{padding:9px 12px;margin:8px 8px 0 0;background:#242424;border:1px solid #383838;color:#ddd;font-size:12px}
@@ -140,6 +145,7 @@
 
     <!-- ===== PAYMENTS VIEW ===== -->
     <div id="view-payments" class="hide">
+      <div class="card"><h2>Student verification</h2><p class="hint">Review the private card before allowing student pricing. Approval does not charge the customer or activate Pro. Card images are removed after review.</p><button type="button" id="refresh-students">Refresh student requests</button><div id="student-requests" class="list"></div><div id="student-review-msg" class="hint" role="status" aria-live="polite"></div><img id="student-proof-image" hidden alt="Private student card awaiting review" style="max-width:100%;max-height:60vh;object-fit:contain"></div>
       <div class="card"><h2>Stripe payments &amp; invoices</h2><div class="hint">Check payment status directly with Stripe, manage the matching account, or download a verified invoice. Amounts cannot be changed here and screenshots cannot mark an order paid.</div><button type="button" id="refresh-stripe-orders">Refresh online payments</button><div id="stripe-orders-msg" class="hint" role="status" aria-live="polite"></div><div id="stripe-orders" class="list"></div></div>
       <div class="card">
         <h2>Payment verification <span class="tap" id="refresh-payments">refresh</span></h2>
@@ -213,7 +219,7 @@
           <button class="b-red" data-act="revoke">✕ Revoke</button>
         </div>
         <div class="msg" id="act-msg"></div>
-        <div class="actions"><button type="button" onclick="studentPricing(true)">Approve student pricing</button><button type="button" onclick="studentPricing(false)">Remove student pricing</button></div>
+        <div class="actions"><button type="button" onclick="showTab('payments')">Review student cards</button><button type="button" onclick="studentPricing(false)">Remove student pricing</button></div>
         <div class="hint">
           Access is Pro from <b>Start</b> through the whole <b>End</b> day, then auto-reverts to Free —
           exactly on time. <b>To Free</b> keeps their login &amp; data; <b>Revoke</b> blocks login (data kept).
@@ -877,7 +883,7 @@ async function refreshErrors(){
 /* ---------- payment proofs ---------- */
 var currentPaymentProof=null;
 var tesseractPromise=null;
-function paymentOfferLabel(code){return ({app_pro:'DevFit Pro app · 30 days',coaching_4w:'Coaching · 4 weeks',coaching_8w:'Coaching · 8 weeks',coaching_12w:'Coaching · 12 weeks',coaching_student_4w:'Student coaching · 4 weeks'})[code]||'Legacy app payment';}
+function paymentOfferLabel(code){return ({app_pro:'DevFit Pro app · 1 calendar month',coaching_4w:'Coaching · 4 weeks',coaching_8w:'Coaching · 8 weeks',coaching_12w:'Coaching · 12 weeks',coaching_student_4w:'Student coaching · 4 weeks'})[code]||'Legacy app payment';}
 function money(cents){return cents==null?'Not recorded':'RM'+(Number(cents)/100).toFixed(2);}
 function loadReceiptReader(){
   if(window.Tesseract)return Promise.resolve(window.Tesseract);
@@ -939,6 +945,7 @@ async function refreshStripeOrders(){
   });
 }
 async function refreshPayments(){
+  refreshStudents();
   refreshStripeOrders();
   var box=$('payments'); box.innerHTML='<div class="hint">Loading payment history…</div>';
   var r=await call('payments');
@@ -992,6 +999,29 @@ async function refreshPayments(){
 }
 
 /* ---------- customer support ---------- */
+var studentProofTimer;
+function clearStudentProof(){clearTimeout(studentProofTimer);$('student-proof-image').hidden=true;$('student-proof-image').removeAttribute('src');}
+async function refreshStudents(){
+  var box=$('student-requests');box.textContent='Loading…';clearStudentProof();
+  var r=await call('studentRequests');if(r.status!==200){box.textContent='Student verification is unavailable. Please retry.';return;}
+  box.textContent='';var requests=r.data.requests||[];
+  if(!requests.length){box.textContent='No student requests yet.';return;}
+  requests.forEach(function(p){
+    var row=document.createElement('div');row.className='sub-row';row.style.cssText='display:block;overflow-wrap:anywhere';
+    var title=document.createElement('b');title.textContent=p.name+' · '+p.email;row.appendChild(title);
+    var details=document.createElement('div');details.className='hint';details.textContent=p.whatsapp+' · '+p.status+' · '+paymentWhen(p.created_at);row.appendChild(details);
+    if(p.status==='pending'){
+      var approve=document.createElement('button'),reject=document.createElement('button'),view=document.createElement('button');
+      approve.textContent='Approve student eligibility';approve.disabled=true;reject.textContent='Reject request';view.textContent='View private card';
+      view.onclick=async function(){view.disabled=true;try{var result=await call('studentProof',{id:p.id});if(result.status!==200||!result.data.url)throw Error('Card unavailable. Refresh and retry.');clearStudentProof();$('student-proof-image').src=result.data.url;$('student-proof-image').hidden=false;approve.disabled=false;studentProofTimer=setTimeout(clearStudentProof,120000);$('student-review-msg').textContent='Review name, institution and current validity for '+p.email+'.';}catch(e){$('student-review-msg').textContent=e.message;}finally{view.disabled=false;}};
+      [approve,reject].forEach(function(b){b.onclick=async function(){if(!confirm((b===approve?'Approve student eligibility':'Reject this request')+' for '+p.email+'? This does not activate Pro. The card will be removed.'))return;b.disabled=true;try{var result=await call('reviewStudent',{id:p.id,approved:b===approve});if(result.status!==200)throw Error('Review could not be saved. Refresh before retrying.');$('student-review-msg').textContent=result.data.cardRemoved?'Review saved. Private card removed.':'Review saved; image cleanup is pending. Retry cleanup below.';await refreshStudents();}catch(e){$('student-review-msg').textContent=e.message;b.disabled=false;}};});
+      row.append(view,approve,reject);
+    }else if(!p.card_deleted){var cleanup=document.createElement('button');cleanup.textContent='Retry private card removal';cleanup.onclick=async function(){cleanup.disabled=true;var result=await call('reviewStudent',{id:p.id,approved:p.status==='approved'});$('student-review-msg').textContent=result.data.cardRemoved?'Private card removed.':'Cleanup is still pending. Please retry.';refreshStudents();};row.appendChild(cleanup);}
+    box.appendChild(row);
+  });
+}
+$('refresh-students').onclick=refreshStudents;
+document.addEventListener('visibilitychange',function(){if(document.hidden)clearStudentProof();});
 function supportStatus(status){
   var s=String(status||'new');
   var color=s==='resolved'?'#4ade80':s==='in_progress'?'#60a5fa':'#fbbf24';

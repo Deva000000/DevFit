@@ -1,6 +1,7 @@
 (function(){'use strict';
 // ---------- PAYMENT RECEIPTS ----------
 const qrOwner=DevFitAuth.getUser().email;
+window.addEventListener('devfit-student-updated',function(){loadPaymentHistory();});
 var pendingPaymentImage='';
 var paymentCatalog=[];
 var paymentBaseReference='';

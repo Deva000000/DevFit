@@ -517,6 +517,21 @@ html.nosplash #devfit-splash{display:none!important}
       </div>
       <details class="coaching-poster-details" style="margin-top:16px"><summary>What is included in Pro?</summary><p class="card-sub">Full program history, progress and training analytics, workout and nutrition PDFs, progress reports, and premium share cards. Your saved logs remain yours on Free.</p><a href="pricing.html">Compare all benefits</a></details>
       <details class="coaching-poster-details" style="margin-top:12px"><summary>Looking for personal training?</summary><p class="card-sub"><a href="https://wa.me/60183679177" target="_blank" rel="noopener noreferrer">Contact DevFit directly</a> for a personalised training and nutrition plan.</p><details><summary>View coaching packages &amp; poster</summary><img src="devfit-coaching-poster.png" loading="lazy" alt="DevFit coaching packages: 4 weeks RM200, 8 weeks RM360, 12 weeks RM500; student eligibility must be confirmed."><p class="card-sub">Coaching includes Pro for the purchased period. Student pricing requires approval before payment. The poster QR is for enquiries, not payment.</p></details></details>
+      <details class="coaching-poster-details" id="student-verification"><summary>Student coaching · verify eligibility</summary>
+        <p class="card-sub">Before paying the student price, submit your current student card for DevFit review. Hide your address, ID number, barcode and any unrelated details; leave your name, institution and validity visible. This does not activate Pro.</p>
+        <p class="card-sub" id="student-result" role="status" aria-live="polite">Checking verification status…</p>
+        <div id="student-form" hidden>
+          <div class="payment-fields">
+            <div class="payment-field"><label for="student-name">Name on student card</label><input id="student-name" maxlength="80" autocomplete="name" style="font-size:16px"></div>
+            <div class="payment-field"><label for="student-phone">WhatsApp number</label><input id="student-phone" type="tel" maxlength="24" autocomplete="tel" style="font-size:16px"></div>
+            <div class="payment-field full"><label for="student-file">Student card photo</label><input id="student-file" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:16px"></div>
+          </div>
+          <p class="card-sub" id="student-file-state">A small JPEG copy will be uploaded privately, up to 450 KB. No full-size preview is saved here.</p>
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px"><input id="student-consent" type="checkbox">I agree to DevFit reviewing this card for student eligibility. The card is removed after review.</label>
+          <button type="button" id="student-submit" class="setting-btn" disabled>Submit for approval</button>
+        </div>
+        <button type="button" id="student-refresh" class="setting-btn">Refresh verification status</button>
+      </details>
       <details class="payment-history" id="billing-history"><summary style="cursor:pointer;font-weight:700">Payments &amp; invoices</summary><div id="billing-history-list" class="card-sub" style="margin-top:12px">Loading…</div><button type="button" class="setting-btn" id="billing-refresh">Refresh payment status</button></details>
     </div>
   </div>

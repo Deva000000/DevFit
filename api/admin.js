@@ -34,6 +34,7 @@ const BACKUP_TABLES = {
   devfit_payments: 'email.asc,uploaded_at.asc',
   devfit_checkout_orders: 'email.asc,created_at.asc,id.asc',
   devfit_checkout_eligibility: 'email.asc',
+  devfit_student_requests: 'email.asc,created_at.asc,id.asc',
   devfit_support_requests: 'email.asc,created_at.asc',
   devfit_security_events: 'id.asc',
   devfit_security_blocks: 'created_at.asc',
@@ -66,7 +67,8 @@ async function deletionCounts(email) {
     sbSelect('devfit_payments', 'email=eq.' + encoded + '&select=id,storage_path'),
     sbSelect('devfit_support_requests', 'email=eq.' + encoded + '&select=id'),
     sbSelect('devfit_security_events', 'email=eq.' + encoded + '&select=id'),
-    sbSelect('devfit_security_blocks', 'email=eq.' + encoded + '&select=id')
+    sbSelect('devfit_security_blocks', 'email=eq.' + encoded + '&select=id'),
+    sbSelect('devfit_student_requests','email=eq.'+encoded+'&select=id,storage_path,card_deleted')
   ]);
   if (results.some((rows) => !Array.isArray(rows))) return null;
   return {
@@ -79,6 +81,8 @@ async function deletionCounts(email) {
     supportRequests: results[6].length,
     securityEvents: results[7].length,
     securityBlocks: results[8].length,
+    studentRequests:results[9].length,
+    studentPaths:results[9].filter(row=>!row.card_deleted).map(row=>row.storage_path).filter(Boolean),
     paymentPaths: results[5].map((row) => row.storage_path).filter(Boolean)
   };
 }
@@ -150,8 +154,12 @@ export default async function handler(req, res) {
   const email = String(body.email || '').trim().toLowerCase();
 
   try {
+    if(['studentRequests','studentProof','reviewStudent'].includes(action)){
+      const {handleStudentAdmin}=await import('./_students.js');
+      await handleStudentAdmin(res,action,body);return;
+    }
     if(action==='studentEligibility'){
-      if(!email||typeof body.approved!=='boolean'){res.status(400).json({error:'invalid_eligibility'});return;}
+      if(!email||body.approved!==false){res.status(400).json({error:'review_student_card_first'});return;}
       const sub=await getSubscriber(email);
       if(!sub?.approved){res.status(404).json({error:'account_unavailable'});return;}
       const saved=await sbUpsert('devfit_checkout_eligibility',{email,student_approved:body.approved,updated_at:new Date().toISOString()},'email');
@@ -413,7 +421,7 @@ export default async function handler(req, res) {
       if (!email || !email.includes('@')) { res.status(400).json({ error: 'missing_email' }); return; }
       const counts = await deletionCounts(email);
       if (!counts) { res.status(503).json({ error: 'account_store_unavailable' }); return; }
-      const publicCounts = { ...counts }; delete publicCounts.paymentPaths;
+      const publicCounts = { ...counts }; delete publicCounts.paymentPaths;delete publicCounts.studentPaths;
       res.status(200).json({ email, counts: publicCounts });
       return;
     }
@@ -431,14 +439,18 @@ export default async function handler(req, res) {
       if (counts.paymentPaths.length && !(await sbStorageDelete('devfit-payment-proofs', counts.paymentPaths))) {
         res.status(503).json({ error: 'payment_proof_delete_failed' }); return;
       }
+      if(counts.studentPaths.length&&!(await sbStorageDelete('devfit-student-cards',counts.studentPaths))){
+        res.status(503).json({error:'student_card_delete_failed'});return;
+      }
       const deleted = await sbRpc('delete_devfit_account', { p_email: email });
       if (!deleted || deleted.email !== email) { res.status(500).json({ error: 'delete_failed' }); return; }
       const remaining = await deletionCounts(email);
-      if (!remaining || ['subscribers','currentData','recoveryVersions','devices','records','payments','supportRequests','securityEvents','securityBlocks']
+      if (!remaining || ['subscribers','currentData','recoveryVersions','devices','records','payments','supportRequests','securityEvents','securityBlocks','studentRequests']
         .some((key) => remaining[key] !== 0)) {
         res.status(500).json({ error: 'delete_verification_failed', remaining }); return;
       }
       delete remaining.paymentPaths;
+      delete remaining.studentPaths;
       res.status(200).json({ ok: true, deleted, remaining });
       return;
     }

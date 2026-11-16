@@ -20,8 +20,17 @@
   installed. It is paused to leave Student-evaluation running. The new student
   migration still needs hosted application. Stripe sandbox connection exists.
 - Preview now has its explicit staging URL and separate random JWT/admin secrets.
-  The staging service key, endpoint signing secret and hosted webhook acceptance
-  remain pending. Never use production database credentials in Preview.
+  The staging service key and hosted webhook acceptance remain pending.
+  Sandbox webhook `we_1UcIzIPhSpI9fP669WWWQqUY` was created; its signing secret
+  and explicit staging checkout origin are saved privately in branch Preview.
+  The endpoint is DISABLED until testing is ready. The branch URL currently
+  redirects unsigned requests to Vercel Authentication (HTTP 302), so direct
+  Stripe delivery is not accepted yet. Do not disable project-wide protection
+  or mistake an authenticated browser test for real webhook delivery.
+  Never use production database credentials in Preview.
+- Preview `e59e5df` is READY; GitHub run `43814407041` passed. It includes the
+  current main/report hotfix, student approval, Stripe primary and QR secondary.
+  Production remains `bd06363`; no customer billing migration or rollout occurred.
 - Local QA: 178 automated tests, 9 rollback-only SQL suites on a fresh PostgreSQL
   schema, and synthetic browser student/payment flows at 390/1280px passed.
   These results do NOT establish real hosted payment completion or 2,000-user capacity.

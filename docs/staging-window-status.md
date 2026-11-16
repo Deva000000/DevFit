@@ -10,7 +10,10 @@ Status checked 16 November 2026 after an interrupted session:
 - Production DevFit `zngberygrzpkhiqrrzwj` is ACTIVE_HEALTHY and was not paused.
 - Stripe is not released: latest production deployment remains `bd06363`.
 - Branch-specific staging URL and separate JWT/admin secrets are configured.
-  Staging service key and signed hosted webhook tests remain incomplete.
+  Sandbox webhook signing secret and checkout origin are configured privately;
+  endpoint `we_1UcIzIPhSpI9fP669WWWQqUY` is disabled until staging is ready.
+  Staging service key and signed hosted webhook tests remain incomplete. Preview
+  Vercel Authentication currently redirects direct webhook traffic (HTTP 302).
   Student-card submission/review is implemented and passed local API/SQL/browser
   tests; its migration has not yet been applied to hosted staging.
 

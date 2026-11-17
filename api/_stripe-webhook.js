@@ -2,12 +2,21 @@
 import { setApiSecurityHeaders,sbSelect,sbRpc,recordServerEvent } from './_lib.js';
 import { stripeConfig,stripeClient,reconcileCheckout,validOrderId } from './_stripe-payments.js';
 export async function rawStripeBody(req) {
-  if(Buffer.isBuffer(req.body))return req.body;
-  if(typeof req.body==='string')return Buffer.from(req.body);
-  if(req.body&&typeof req.body==='object')throw new Error('raw_body_required');
-  let size=0;const parts=[];
-  for await(const part of req){const b=Buffer.from(part);size+=b.length;if(size>262144)throw new Error('body_too_large');parts.push(b);}
-  return Buffer.concat(parts);
+  // Standalone Vercel Node installs a lazy req.body getter. Reading it can
+  // consume/parse JSON even when Next-style bodyParser:false is exported.
+  // Stripe signs the exact bytes: consume the untouched stream FIRST and never
+  // invoke a framework body getter or reserialize a parsed JSON object.
+  if(typeof req[Symbol.asyncIterator]==='function'){
+    let size=0;const parts=[];
+    for await(const part of req){const b=Buffer.from(part);size+=b.length;if(size>262144)throw new Error('body_too_large');parts.push(b);}
+    if(parts.length)return Buffer.concat(parts);
+  }
+  const property=Object.getOwnPropertyDescriptor(req,'body');
+  const body=property&&'value' in property?property.value:undefined;
+  if(Buffer.isBuffer(body)||typeof body==='string'){
+    const bytes=Buffer.from(body);if(bytes.length>262144)throw new Error('body_too_large');return bytes;
+  }
+  throw new Error('raw_body_required');
 }
 export default async function handler(req,res) {
   setApiSecurityHeaders(res);

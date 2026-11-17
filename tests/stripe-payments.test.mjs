@@ -43,6 +43,20 @@ test('webhook refuses reserialized JSON, invalid signatures, stale signatures an
     await webhook({method:'POST',headers:{'stripe-signature':signature},body},res);assert.equal(res.code,400);
   }
 });
+
+test('hosted webhook reads original bytes before Vercel lazy body getter and bounds all raw inputs',async()=>{
+  const original=Buffer.from('{ "preserve" : "spacing" }\n');
+  const request={async *[Symbol.asyncIterator](){yield original.subarray(0,6);yield original.subarray(6);}};
+  Object.defineProperty(request,'body',{get(){throw Error('Vercel JSON helper must never be invoked');}});
+  assert.deepEqual(await rawStripeBody(request),original);
+  const parsed={body:{preserve:'spacing'},async *[Symbol.asyncIterator](){yield original;}};
+  assert.deepEqual(await rawStripeBody(parsed),original);
+  const consumed={async *[Symbol.asyncIterator](){}};
+  Object.defineProperty(consumed,'body',{get(){throw Error('Must fail closed without invoking getter');}});
+  await assert.rejects(rawStripeBody(consumed),/raw_body_required/);
+  await assert.rejects(rawStripeBody({body:Buffer.alloc(262145)}),/body_too_large/);
+  await assert.rejects(rawStripeBody({async *[Symbol.asyncIterator](){yield Buffer.alloc(262145);}}),/body_too_large/);
+});
 test('billing defaults disabled, live/test keys cannot be mixed, and public history is bounded metadata',()=>{
   assert.equal(stripeConfig().ready,false);
   process.env.DEVFIT_STRIPE_ENABLED='true';process.env.STRIPE_MODE='live';assert.equal(stripeConfig().ready,false);

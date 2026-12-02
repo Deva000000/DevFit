@@ -1,6 +1,30 @@
 # Stripe checkout release checklist
 
-## Production release in progress — 2 December 2026
+## Live release verified — 2 December 2026
+
+- Code 6c24d6c deployed READY as dpl_BBtAPQe4n7knMUMU661qcsPY7bcw on
+  https://devfitportal.vercel.app. Stripe enabled in live mode, QR secondary.
+- Actual Production build passed the live account/key/read/schema/catalog gate.
+  GitHub runs 46887585359 and 46887575363 passed reliability and SQL regressions.
+- Production signature probe: valid signed non-mutating event HTTP200;
+  tampering, missing signature and wrong mode HTTP400. This is NOT a real
+  Stripe charge/delivery test. Real payment acceptance evidence is sandbox below.
+- Unsigned createCheckout, invoice and Admin orders requests HTTP401. All 39
+  PWA shell asset hashes matched. Backend code, scripts, migrations, test files,
+  package.json and .env returned HTTP404. No new error/fatal runtime logs found
+  for this deployment during the post-release scan.
+- Final subscriber fingerprint still d89cc3c6a201ed909337233c941c3050:
+  27 accounts, 14 Pro, unchanged start/expiry/history membership fields. Zero
+  production checkout/student test records and no real charges created.
+- Safe report-only rollback is bd06363 / dpl_C1MbongNuTRci1Z933sdiuyvMWAZ.
+  Do NOT roll back to 24001de, which had unsafe repository-root static output.
+- Remaining owner checks: old exposed key revocation, invoice business address,
+  commercial hosting suitability, real-phone payment/invoice usability and
+  Resend sender configuration. Student requests are visible in Admin; queued
+  notification is not proof of email/WhatsApp delivery. No 2,000-user capacity
+  or zero-future-bug claim is made.
+
+## Production preparation history — 2 December 2026
 
 - Owner authorized the live release. Replacement key saved privately in
   Production; Stripe reports charges and payouts enabled and no overdue tasks.

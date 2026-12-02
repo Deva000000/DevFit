@@ -2,10 +2,10 @@
 
 Authorized: RM0 only. Never pause production DevFit `zngberygrzpkhiqrrzwj`.
 
-Live rollout update, 2 December: owner authorized production release. Billing
+Live rollout update, 2 December: code 6c24d6c is live and verified. Billing
 and student schema applied with matching subscriber fingerprint before/after;
-live webhook created and secret saved privately. Production build/deployment
-is in progress; see stripe-checkout-release.md. Staging remains paused and
+live webhook created and secret saved privately. Build gate and signed probe
+passed; see stripe-checkout-release.md for evidence. Staging remains paused and
 Student-evaluation remains ACTIVE_HEALTHY. Sandbox cleanup caveats below remain.
 
 Status checked 2 December 2026 after an interrupted session:

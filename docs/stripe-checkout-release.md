@@ -1,6 +1,48 @@
 # Stripe checkout release checklist
 
-## Release state — 16 November 2026
+## Production release in progress — 2 December 2026
+
+- Owner authorized the live release. Replacement key saved privately in
+  Production; Stripe reports charges and payouts enabled and no overdue tasks.
+- Production Stripe and student migrations applied. All 27 subscriber records,
+  including 14 Pro accounts, retain fingerprint d89cc3c6a201ed909337233c941c3050.
+  Billing tables have RLS and no browser grants; all four privileged functions
+  deny anon/authenticated execution. Student cards are private, JPEG-only, 450KB.
+- Live webhook we_1UiD4eBfCrpgeOl49IuuPMcR configured at the canonical
+  /api/stripe-webhook URL. Secret saved privately, not copied to Preview.
+- Read-only production build gate now checks the actual DevFit Stripe account,
+  live Session read permission, billing tables and nonzero package catalog.
+  Failed credentials/schema checks prevent a release; no test charge is made.
+- 182 local automated tests and release-asset integrity check pass. Hosted
+  sandbox acceptance below remains the payment-flow evidence. Live deployment
+  and post-release checks are pending at this commit.
+- Student owner email delivery is not verified/configured. Admin review works;
+  queued notification is not a delivered email. Business invoice address and
+  commercial hosting-plan suitability still require owner confirmation.
+
+## Historical pre-release checkpoint — 2 December 2026
+
+- NOT live. Production is still `bd06363`; the billing/student tables are absent
+  from production, and production mode/signing-secret/enablement are not configured.
+- Payment code `fc2ed4b` fixed Vercel's lazy JSON getter consuming Stripe's raw
+  body. Hosted signed requests changed from HTTP400 to HTTP200. 179 tests and
+  GitHub CI run `44000583780` passed on 17 November.
+- Actual sandbox Checkout succeeded for app, coaching and approved-student
+  packages. Verified decline, 3DS, cancellation, invoice isolation, owner recovery,
+  partial refund, private student-card approval/removal and concurrent replay.
+  A MYR160 student payment fulfilled through Stripe's webhook with browser return
+  stopped; event `evt_1UcbqLPhSpI9fP66IwgsSUye` had zero pending deliveries.
+- Those are SANDBOX results, not proof of live charges or 2,000-user capacity.
+- Stripe connection now requires reauthentication. Sandbox endpoint cleanup
+  cannot be checked until reconnected. Temporary Vercel automation credential
+  cleanup is also not verified; see `staging-window-status.md` for its exact note.
+- Staging is paused. Student-evaluation was restored on 2 December and verified
+  ACTIVE_HEALTHY with matching baseline counts/schema. Production remains healthy.
+- Preview enablement was saved false on 2 December (new builds pick this up).
+  No production credentials were decrypted, billing migration applied or customer
+  entitlement changed during this status check.
+
+## Historical checkpoint — 16 November 2026 (superseded above)
 
 - Production report-only hotfix: `bd06363`, v4.97.1. No billing rollout or
   customer database writes. Previous programs are visible without metric cells,

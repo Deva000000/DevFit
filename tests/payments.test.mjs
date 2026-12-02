@@ -36,7 +36,7 @@ test('customer payment history exposes metadata but never receipt paths',async(t
     if(u.includes('/devfit_payments?'))return {ok:true,json:async()=>[{id:'1',reference:'DEVFIT_SEP26_PAYER',status:'pending',byte_size:120000,uploaded_at:'2026-09-22T01:00:00Z'}]};
     throw new Error('unexpected '+u);
   };
-  try{const r=await run({op:'paymentHistory',email:'victim@gmail.com'});assert.equal(r.status,200);assert.equal(r.body.reference,'DEVFIT_SEP26_PAYER_APP');assert.equal(r.body.payments[0].storage_path,undefined);assert.equal(r.body.offers.length,4);assert.equal(r.body.studentApproved,false);}finally{globalThis.fetch=original;}
+  try{const r=await run({op:'paymentHistory',email:'victim@gmail.com'});assert.equal(r.status,200);assert.equal(r.body.reference,'DEVFIT_SEP26_PAYER_APP');assert.equal(r.body.payments[0].storage_path,undefined);assert.deepEqual(r.body.offers.map(o=>o.code),['app_pro']);}finally{globalThis.fetch=original;}
 });
 
 test('valid receipt is rate-limited, stored privately and linked to signed Gmail',async()=>{
@@ -63,16 +63,15 @@ test('valid receipt is rate-limited, stored privately and linked to signed Gmail
   }finally{globalThis.fetch=original;if(previousStripeFlag===undefined)delete process.env.DEVFIT_STRIPE_ENABLED;else process.env.DEVFIT_STRIPE_ENABLED=previousStripeFlag;}
 });
 
-test('secondary QR cannot bypass owner approval of student eligibility',async()=>{
+test('secondary QR rejects new coaching offers even from a stale client',async()=>{
   const original=fetch;let writes=0;
   globalThis.fetch=async(url,options={})=>{
     if(options.method==='POST'&&!String(url).includes('/rpc/consume_devfit_rate_limit'))writes++;
     if(String(url).includes('/devfit_subscribers?'))return new Response(JSON.stringify([{approved:true}]));
     if(String(url).includes('/rpc/consume_devfit_rate_limit'))return new Response(JSON.stringify({allowed:true}));
-    if(String(url).includes('/devfit_checkout_eligibility?'))return new Response(JSON.stringify([{student_approved:false}]));
     throw Error('Unexpected storage call');
   };
-  try{const result=await run({op:'submitPayment',offerCode:'coaching_student_4w',studentApproved:true});assert.equal(result.status,403);assert.equal(result.body.error,'student_approval_required');assert.equal(writes,0);}
+  try{for(const offerCode of ['coaching_4w','coaching_8w','coaching_12w','coaching_student_4w']){const result=await run({op:'submitPayment',offerCode,studentApproved:true});assert.equal(result.status,400);assert.equal(result.body.error,'invalid_offer');}assert.equal(writes,0);}
   finally{globalThis.fetch=original;}
 });
 
@@ -89,20 +88,20 @@ test('non-image payloads are rejected before private storage',async()=>{
   try{const r=await run({op:'submitPayment',image:'data:image/jpeg;base64,'+Buffer.from('not-an-image').toString('base64')});assert.equal(r.status,400);assert.equal(storageWrites,0);}finally{globalThis.fetch=original;}
 });
 
-test('coaching receipt snapshots the server price, not a browser amount, and sends owner email without granting Pro',async()=>{
+test('app receipt needs no contact form, uses the server price and never grants Pro',async()=>{
   const original=globalThis.fetch,previousKey=process.env.RESEND_API_KEY,requests=[];
   process.env.RESEND_API_KEY='re_test_private_key';
   globalThis.fetch=async(url,options={})=>{
     const u=String(url),method=options.method||'GET';requests.push({u,method,body:options.body});
-    if(u.includes('/devfit_subscribers?'))return {ok:true,json:async()=>[{approved:true,pro:false}]};
+    if(u.includes('/devfit_subscribers?'))return {ok:true,json:async()=>[{approved:true,name:'Test Client',pro:false}]};
     if(u.includes('/rest/v1/devfit_config?'))return {ok:true,json:async()=>[{price:'RM19.90',whatsapp:'60183679177'}]};
     if(u.includes('/rpc/consume_devfit_rate_limit'))return {ok:true,json:async()=>({allowed:true,retry_after:0})};
     if(u.includes('/devfit_payments?')&&method==='GET')return {ok:true,json:async()=>[]};
     if(u.includes('/storage/v1/object/devfit-payment-proofs/')&&method==='POST')return {ok:true,json:async()=>({})};
     if(u.endsWith('/rest/v1/devfit_payments')&&method==='POST'){
       const row=JSON.parse(options.body);
-      assert.equal(row.offer_code,'coaching_8w');assert.equal(row.expected_amount_cents,36000);
-      assert.equal(row.payer_name,'Test Client');assert.equal(row.payer_whatsapp,'+60123456789');
+      assert.equal(row.offer_code,'app_pro');assert.equal(row.expected_amount_cents,1990);
+      assert.equal(row.payer_name,'Test Client');assert.equal(row.payer_whatsapp,null);
       assert.equal(row.pro,undefined);
       return {ok:true,json:async()=>[{...row,uploaded_at:'2026-09-28T01:00:00Z'}]};
     }
@@ -112,8 +111,8 @@ test('coaching receipt snapshots the server price, not a browser amount, and sen
   };
   const jpeg=Buffer.from('ffd8ffdb0011223344','hex');
   try{
-    const r=await run({op:'submitPayment',offerCode:'coaching_8w',payerName:'Test Client',payerWhatsApp:'+60 12 345 6789',payerEmail:'payer@gmail.com',amountCents:1,image:'data:image/jpeg;base64,'+jpeg.toString('base64')});
-    assert.equal(r.status,201);assert.equal(r.body.payment.expected_amount_cents,36000);
+    const r=await run({op:'submitPayment',offerCode:'app_pro',amountCents:1,image:'data:image/jpeg;base64,'+jpeg.toString('base64')});
+    assert.equal(r.status,201);assert.equal(r.body.payment.expected_amount_cents,1990);
     assert.equal(r.body.emailDelivered,true);
     assert.equal(requests.some(x=>x.u.includes('/devfit_subscribers?')&&x.method!=='GET'),false);
     assert.equal(requests.filter(x=>x.u==='https://api.resend.com/emails').length,1);

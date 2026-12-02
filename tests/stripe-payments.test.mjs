@@ -83,7 +83,6 @@ test('actual billing API binds checkout to signed account and server price; retr
     }
     if(name==='consume_devfit_rate_limit')return response({allowed:true});
     if(name==='devfit_config')return response([{price:'19.90'}]);
-    if(name==='devfit_checkout_eligibility')return response([{student_approved:false}]);
     assert.equal(name,'devfit_checkout_orders');
     if(o.method==='POST'){
       const row=JSON.parse(o.body);if(!orders.some(x=>x.email===row.email&&x.request_id===row.request_id))orders.push({...row,status:'pending',created_at:new Date().toISOString()});
@@ -97,13 +96,19 @@ test('actual billing API binds checkout to signed account and server price; retr
   const run=async body=>{const res={setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;}};
     await handler({method:'POST',headers:{authorization:'Bearer '+signToken(sessionClaims({email:order.email}))},body},res);return res;};
   try{
-    const body={op:'createCheckout',requestId:'3ca0eb84-0f7f-4443-a383-fd227a99e315',offerCode:'app_pro',name:'QA buyer',phone:'+60123456789',email:'victim@example.invalid',amountCents:1};
+    const body={op:'createCheckout',requestId:'3ca0eb84-0f7f-4443-a383-fd227a99e315',offerCode:'app_pro',email:'victim@example.invalid',amountCents:1};
     const first=await run(body),again=await run(body);assert.equal(first.code,200);assert.equal(again.code,200);assert.equal(orders.length,1);
     assert.equal(orders[0].email,order.email);assert.equal(orders[0].amount_cents,1990);
     assert.equal(stripeFields.get('line_items[0][price_data][unit_amount]'),'1990');
     assert.equal(stripeFields.get('customer_email'),order.email);assert.equal(stripeFields.get('mode'),'payment');
+    assert.equal(stripeFields.get('billing_address_collection'),'auto');
+    assert.equal(stripeFields.has('phone_number_collection[enabled]'),false);
+    assert.equal(orders[0].payer_phone,undefined);
     assert.equal(stripeFields.get('client_reference_id'),orders[0].id);
-    assert.equal((await run({...body,requestId:'6a3cd2bc-9ea4-4e95-b60d-1f39ed691742',offerCode:'coaching_student_4w'})).code,400);
+    for(const offerCode of ['coaching_4w','coaching_8w','coaching_12w','coaching_student_4w']){
+      assert.equal((await run({...body,requestId:'6a3cd2bc-9ea4-4e95-b60d-1f39ed691742',offerCode})).code,400);
+    }
+    assert.equal(orders.length,1);
     assert.equal((await run({op:'paymentInvoice',orderId:order.id})).code,404,'A different order/account cannot be downloaded');
     assert.equal((await run({op:'paymentInvoice',orderId:orders[0].id})).code,409,'Pending payment cannot produce a paid invoice');
   }finally{globalThis.fetch=original;delete process.env.DEVFIT_STRIPE_ENABLED;}

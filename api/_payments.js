@@ -29,8 +29,7 @@ export async function paymentOffers() {
   if (!Array.isArray(rows) || !rows[0]) return null;
   const config = rows[0];
   return {
-    offers: [{ code: 'app_pro', label: 'DevFit Pro app · 1 calendar month', amountCents: appPriceCents(config.price) },
-      ...Object.entries(COACHING_OFFERS).map(([code, offer]) => ({ code, label: offer.label, amountCents: offer.amountCents }))],
+    offers: [{ code: 'app_pro', label: 'DevFit Pro · 1 calendar month', amountCents: appPriceCents(config.price) }],
     ownerWhatsapp: String(config.whatsapp || '60183679177').replace(/\D/g, '').slice(0, 15)
   };
 }
@@ -136,14 +135,13 @@ export async function handlePaymentOperation(req, res, email, op, body) {
     if (!Array.isArray(rows)) { res.status(503).json({ error: 'payment_history_unavailable' }); return; }
     const catalog = await paymentOffers();
     if (!catalog) { res.status(503).json({ error: 'payment_settings_unavailable' }); return; }
-    const eligibility=await sbSelect('devfit_checkout_eligibility','email=eq.'+encodeURIComponent(email)+'&select=student_approved&limit=1');
-    const studentApproved=eligibility?.[0]?.student_approved===true;
-    res.status(200).json({ email, reference: paymentReference(email), payments: rows, ...catalog,
-      studentApproved,offers:catalog.offers.filter(o=>o.code!=='coaching_student_4w'||studentApproved) });
+    res.status(200).json({ email, reference: paymentReference(email), payments: rows, ...catalog });
     return;
   }
 
   if (op !== 'submitPayment') { res.status(400).json({ error: 'unknown_payment_op' }); return; }
+  const offerCode = String(body.offerCode || 'app_pro');
+  if (offerCode !== 'app_pro') { res.status(400).json({ error: 'invalid_offer' }); return; }
 
   const strict = { failClosed: true, timeoutMs: 3000 };
   const accountKey = crypto.createHash('sha256').update(email).digest('hex');
@@ -154,12 +152,6 @@ export async function handlePaymentOperation(req, res, email, op, body) {
   if (perAccount.unavailable || perIp.unavailable) { res.status(503).json({ error: 'security_store_unavailable' }); return; }
   if (!perAccount.ok || !perIp.ok) { res.status(429).json({ error: 'upload_limit_reached' }); return; }
 
-  const offerCode = String(body.offerCode || 'app_pro');
-  if(offerCode==='coaching_student_4w'){
-    const eligible=await sbSelect('devfit_checkout_eligibility','email=eq.'+encodeURIComponent(email)+'&select=student_approved&limit=1');
-    if(!eligible){res.status(503).json({error:'student_verification_unavailable'});return;}
-    if(eligible[0]?.student_approved!==true){res.status(403).json({error:'student_approval_required'});return;}
-  }
   const catalog = await paymentOffers();
   if (!catalog) { res.status(503).json({ error: 'payment_settings_unavailable' }); return; }
   const selectedOffer = catalog.offers.find((offer) => offer.code === offerCode);
@@ -167,9 +159,9 @@ export async function handlePaymentOperation(req, res, email, op, body) {
   if (body.payerEmail && String(body.payerEmail).trim().toLowerCase() !== email) {
     res.status(400).json({ error: 'email_mismatch' }); return;
   }
-  const payerName = cleanName(body.payerName || (!body.offerCode && account.subscriber.name) || '');
+  const payerName = cleanName(body.payerName || account.subscriber.name || '');
   const payerWhatsApp = cleanWhatsApp(body.payerWhatsApp);
-  if (body.offerCode && (payerName.length < 2 || !payerWhatsApp)) {
+  if (body.payerWhatsApp && !payerWhatsApp) {
     res.status(400).json({ error: 'invalid_payment_details' }); return;
   }
 

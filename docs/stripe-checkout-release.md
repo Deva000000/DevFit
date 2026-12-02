@@ -1,5 +1,18 @@
 # Stripe checkout release checklist
 
+## App-only checkout
+
+- New Stripe and DuitNow orders are restricted server-side to one calendar month
+  of DevFit Pro. Settings has no coaching selector, poster, new student-card
+  intake, or duplicate name/phone form. Existing orders, invoices, receipts,
+  eligibility records and Admin review are retained; no schema change.
+- Stripe uses automatic billing-address collection (only where required).
+  Card payments don't require Apple Pay. FPX was unavailable in the live
+  DevFit payment-method configuration when checked; Stripe requires a valid
+  Malaysian Business Registration Number for FPX. If approved, enable FPX
+  under Stripe Payment methods and verify it in a fresh Checkout Session.
+  Until then, DuitNow QR is a manual-review bank payment fallback.
+
 ## Live release verified — 2 December 2026
 
 - Code 6c24d6c deployed READY as dpl_BBtAPQe4n7knMUMU661qcsPY7bcw on

@@ -46,19 +46,15 @@ export async function reconcileCheckout(order,client=stripeClient()) {
   return result||{status:'unavailable'};
 }
 export async function handleStripeOperation(req,res,email,body) {
-  const cfg=stripeConfig(),catalog=await paymentOffers();
-  if(!catalog){res.status(503).json({error:'billing_unavailable'});return;}
-  let student=false;
-  if(['billingHistory','createCheckout'].includes(body.op)){
-    const eligibility=await sbSelect('devfit_checkout_eligibility','email=eq.'+encodeURIComponent(email)+'&select=student_approved&limit=1');
-    if(!eligibility){res.status(503).json({error:'billing_unavailable'});return;}
-    student=eligibility[0]?.student_approved===true;
-  }
+  const cfg=stripeConfig();
+  if(body.op==='createCheckout'&&body.offerCode!=='app_pro'){res.status(400).json({error:'invalid_checkout'});return;}
   if(body.op==='billingHistory'){
+    const catalog=await paymentOffers();
+    if(!catalog){res.status(503).json({error:'billing_unavailable'});return;}
     const rows=await sbSelect('devfit_checkout_orders','email=eq.'+encodeURIComponent(email)+'&order=created_at.desc&limit=50');
     if(!rows){res.status(503).json({error:'billing_unavailable'});return;}
     res.status(200).json({email,enabled:cfg.ready,test:!cfg.live,
-      offers:catalog.offers.filter(o=>o.code!=='coaching_student_4w'||student).map(o=>({...o,label:o.code==='app_pro'?'DevFit Pro · 1 calendar month':o.label})),
+      offers:catalog.offers,
       orders:rows.map(publicOrder)});return;
   }
   if(!cfg.ready&&body.op!=='paymentInvoice'){res.status(503).json({error:'checkout_not_configured'});return;}
@@ -68,14 +64,12 @@ export async function handleStripeOperation(req,res,email,body) {
     const review=await sbSelect('devfit_checkout_orders','email=eq.'+encodeURIComponent(email)+'&status=in.(refunded,disputed)&reviewed_at=is.null&limit=1');
     if(!review){res.status(503).json({error:'billing_unavailable'});return;}
     if(review.length){res.status(409).json({error:'payment_review_required'});return;}
-    const offer=catalog.offers.find(o=>o.code===body.offerCode&&(o.code!=='coaching_student_4w'||student));
+    const catalog=await paymentOffers();
+    if(!catalog){res.status(503).json({error:'billing_unavailable'});return;}
+    const offer=catalog.offers.find(o=>o.code==='app_pro');
     if(!offer||!validOrderId(body.requestId)){res.status(400).json({error:'invalid_checkout'});return;}
-    const name=String(body.name||'').trim().replace(/[\x00-\x1f]/g,' ').slice(0,80);
-    const phone=String(body.phone||'').trim();
-    if(name.length<2||!/^\+?[0-9\s()-]{7,24}$/.test(phone)||phone.replace(/\D/g,'').length<7||phone.replace(/\D/g,'').length>15){res.status(400).json({error:'invalid_contact'});return;}
     const inserted=await sbInsertIgnore('devfit_checkout_orders',{id:crypto.randomUUID(),email,request_id:body.requestId,
-      offer_code:offer.code,offer_label:offer.code==='app_pro'?'DevFit Pro · 1 calendar month':offer.label,
-      amount_cents:offer.amountCents,livemode:cfg.live,payer_name:name,payer_phone:phone},'email,request_id');
+      offer_code:offer.code,offer_label:offer.label,amount_cents:offer.amountCents,livemode:cfg.live},'email,request_id');
     if(!inserted){res.status(503).json({error:'billing_unavailable'});return;}
     const rows=await sbSelect('devfit_checkout_orders','email=eq.'+encodeURIComponent(email)+'&request_id=eq.'+body.requestId+'&limit=1');
     const order=rows?.[0];
@@ -89,7 +83,7 @@ export async function handleStripeOperation(req,res,email,body) {
     const origin=process.env.DEVFIT_CHECKOUT_ORIGIN||'https://devfitportal.vercel.app';
     const returnUrl=new URL(origin);
     if(returnUrl.protocol!=='https:'||returnUrl.origin!==origin)throw Error('invalid_checkout_origin');
-    const s=await stripeClient().checkout.sessions.create({mode:'payment',customer_email:email,adaptive_pricing:{enabled:false},allow_promotion_codes:false,
+    const s=await stripeClient().checkout.sessions.create({mode:'payment',customer_email:email,billing_address_collection:'auto',adaptive_pricing:{enabled:false},allow_promotion_codes:false,
       client_reference_id:order.id,metadata:{devfit_order:order.id,devfit_account:sha256Hex(email)},
       line_items:[{price_data:{currency:'myr',unit_amount:order.amount_cents,product_data:{name:order.offer_label}},quantity:1}],
       payment_intent_data:{receipt_email:email,metadata:{devfit_order:order.id}},

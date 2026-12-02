@@ -1,21 +1,8 @@
 (function(){'use strict';
-// ---------- PAYMENT RECEIPTS ----------
 const qrOwner=DevFitAuth.getUser().email;
-window.addEventListener('devfit-student-updated',function(){loadPaymentHistory();});
-var pendingPaymentImage='';
-var paymentCatalog=[];
-var paymentBaseReference='';
-var paymentOwnerWhatsapp='60183679177';
-function paymentAmount(cents){return 'RM'+(Number(cents||0)/100).toFixed(2);}
-function selectedPaymentOffer(){return paymentCatalog.find(function(x){return x.code===document.getElementById('qr-payment-offer').value;})||null;}
-function updatePaymentOffer(){
-  var selected=selectedPaymentOffer(),base=paymentBaseReference;
-  var codes={app_pro:'APP',coaching_4w:'C4',coaching_8w:'C8',coaching_12w:'C12',coaching_student_4w:'STU4'};
-  document.getElementById('qr-payment-reference').textContent=base?base.replace(/_APP$/,'_'+(codes[document.getElementById('qr-payment-offer').value]||'APP')):'Loading…';
-  document.getElementById('qr-payment-offer-summary').innerHTML=selected?
-    '<strong>'+paymentEscape(selected.label)+'</strong> · <b>'+paymentEscape(paymentAmount(selected.amountCents))+'</b><br>'+(selected.code==='coaching_student_4w'?'Confirm student eligibility with DevFit before paying. ':'')+'Receipt review and activation are handled by DevFit.':
-    'The current price is unavailable. Please wait and retry before paying.';
-}
+const $=id=>document.getElementById(id);
+let pendingPaymentImage='',ready=false,loading=false,submitting=false,fileGeneration=0;
+function paymentAmount(cents){return 'RM'+(Number(cents)/100).toFixed(2);}
 function paymentToken(){try{return DevFitAuth.getToken()||'';}catch(e){return '';}}
 function paymentDate(value){try{return new Date(value).toLocaleString('en-MY',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '—';}}
 function paymentEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -25,7 +12,7 @@ function paintPaymentHistory(rows){
   box.innerHTML=rows.map(function(p){
     var status=String(p.status||'pending');
     var label=status==='verified'?'Verified':status==='rejected'?'Needs attention':'Under review';
-    var offer=paymentCatalog.find(function(x){return x.code===p.offer_code;});
+    var offer=p.offer_code==='app_pro'?{label:'DevFit Pro'}:null;
     return '<div class="qr-payment-history-item"><div class="ref">'+paymentEscape((offer&&offer.label)||p.reference||'DevFit payment')+'</div>'+
       '<div class="status '+status+'">'+label+'</div><div class="when">'+paymentEscape(paymentDate(p.uploaded_at))+' · '+Math.max(1,Math.round((p.byte_size||0)/1024))+' KB</div></div>';
   }).join('');
@@ -38,33 +25,32 @@ async function paymentRequest(op,payload){
   var data=await res.json().catch(function(){return {};});
   if(DevFitAuth.getUser().email!==qrOwner)throw Error('Account changed. Reopen Billing.');
   if(!res.ok){
-    if(data.error==='student_approval_required')throw Error('Student pricing requires DevFit approval before payment. Contact DevFit to verify your eligibility.');
-    if(data.error==='student_verification_unavailable')throw Error('Student eligibility could not be checked. Do not pay yet; please retry or contact DevFit.');
     var messages={invalid_image:'Choose a valid JPG, PNG or WebP screenshot.',image_too_large:'The compressed receipt is still too large.',invalid_offer:'Choose a valid payment option.',invalid_payment_details:'Enter your name and WhatsApp number.',email_mismatch:'Use the Gmail connected to this DevFit account.',receipt_already_used_for_another_offer:'This screenshot is already attached to another package. Upload the receipt for this payment.',upload_limit_reached:'Upload limit reached. Contact DevFit if you need help.',payment_settings_unavailable:'Current payment prices are unavailable. Please do not pay yet; retry shortly.',receipt_storage_unavailable:'Receipt storage is temporarily unavailable.',payment_save_failed:'The receipt could not be saved. Please retry.'};
     throw new Error(messages[data.error]||'Payment service is temporarily unavailable.');
   }
   return data;
 }
+
 async function loadPaymentHistory(){
   try{
-    var data=await paymentRequest('paymentHistory');
-    paymentCatalog=data.offers||[];
-    var choices=document.getElementById('qr-payment-offer');choices.textContent='';
-    paymentCatalog.forEach(function(offer){var option=document.createElement('option');option.value=offer.code;option.textContent=offer.label+' · '+paymentAmount(offer.amountCents);choices.appendChild(option);});
-    paymentBaseReference=data.reference||'';
-    paymentOwnerWhatsapp=String(data.ownerWhatsapp||'60183679177').replace(/\D/g,'');
-    var user=JSON.parse(localStorage.getItem('devfit_user')||'{}');
-    document.getElementById('qr-payment-payer-email').value=data.email||'';
-    if(!document.getElementById('qr-payment-payer-name').value)document.getElementById('qr-payment-payer-name').value=user.name||'';
-    if(!document.getElementById('qr-payment-payer-whatsapp').value)document.getElementById('qr-payment-payer-whatsapp').value=localStorage.getItem('devfit_payment_whatsapp')||'';
-    var saved=localStorage.getItem('devfit_selected_offer');
-    if(saved&&paymentCatalog.some(function(x){return x.code===saved;}))document.getElementById('qr-payment-offer').value=saved;
-    updatePaymentOffer();
+    const data=await paymentRequest('paymentHistory');
+    const offer=data.offers?.find(x=>x.code==='app_pro');
+    if(!offer||!data.reference)throw Error('The current price or payment reference is unavailable. Do not transfer yet.');
+    const response=await fetch('/api/config',{cache:'no-store'});
+    if(!response.ok)throw Error('The payment QR could not load. Please retry before transferring.');
+    const cfg=await response.json();
+    if(DevFitAuth.getUser().email!==qrOwner)throw Error('Account changed. Reopen Billing.');
+    $('qr-payment-offer-summary').textContent='Pay '+paymentAmount(offer.amountCents)+' for one calendar month.';
+    $('qr-payment-reference').textContent=data.reference;
+    $('qr-payment-qr').src=cfg.qr||'duitnow-qr.jpg';
+    $('qr-payment-controls').hidden=false;
     paintPaymentHistory(data.payments||[]);
-    fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json();}).then(function(cfg){if(cfg&&cfg.qr)document.getElementById('qr-payment-qr').src=cfg.qr;}).catch(function(){});
+    ready=true;
   }catch(e){
-    var box=document.getElementById('qr-payment-history-list');if(box)box.textContent=e.message;
-    var ref=document.getElementById('qr-payment-reference');if(ref)ref.textContent='Unavailable';
+    ready=false;
+    $('qr-payment-controls').hidden=true;
+    $('qr-payment-offer-summary').textContent=e.message;
+    $('qr-payment-history-list').textContent='Close and reopen DuitNow QR to retry.';
   }
 }
 function canvasBlob(canvas,quality){return new Promise(function(resolve){canvas.toBlob(resolve,'image/jpeg',quality);});}
@@ -87,43 +73,38 @@ async function compressPaymentProof(file){
   return {data:await readAsDataUrl(blob),bytes:blob.size};
 }
 async function choosePaymentProof(event){
-  var file=event.target.files&&event.target.files[0];event.target.value='';if(!file)return;
-  var status=document.getElementById('qr-payment-proof-file-status'),submit=document.getElementById('submit-qr-payment-proof');
-  pendingPaymentImage='';submit.disabled=true;status.textContent='Preparing a small secure copy…';
-  try{var packed=await compressPaymentProof(file);pendingPaymentImage=packed.data;submit.disabled=false;status.textContent='Ready to submit · '+Math.max(1,Math.round(packed.bytes/1024))+' KB. The full image is not kept on this page.';}
-  catch(e){status.textContent=e.message;toast(e.message,true);}
+  const file=event.target.files?.[0];event.target.value='';if(!file||submitting)return;
+  const generation=++fileGeneration,status=$('qr-payment-proof-file-status'),submit=$('submit-qr-payment-proof');
+  pendingPaymentImage='';submit.disabled=true;status.textContent='Preparing your receipt…';
+  try{
+    const packed=await compressPaymentProof(file);
+    if(generation!==fileGeneration)return;
+    pendingPaymentImage=packed.data;submit.disabled=false;
+    status.textContent='Ready to submit · '+Math.max(1,Math.round(packed.bytes/1024))+' KB';
+  }catch(e){if(generation===fileGeneration)status.textContent=e.message;}
 }
 async function submitPaymentProof(){
-  if(!pendingPaymentImage)return;
-  var btn=document.getElementById('submit-qr-payment-proof'),status=document.getElementById('qr-payment-proof-file-status');
-  var offer=selectedPaymentOffer(),name=document.getElementById('qr-payment-payer-name').value.trim(),phone=document.getElementById('qr-payment-payer-whatsapp').value.trim();
-  if(!offer){toast('Wait for the current price to load, then retry.',true);return;}
-  if(name.length<2||!/^\+?[0-9\s()-]{7,22}$/.test(phone)||phone.replace(/\D/g,'').length<7){toast('Enter your name and a valid WhatsApp number.',true);return;}
-  btn.disabled=true;btn.textContent='Submitting…';
+  if(!ready||!pendingPaymentImage||submitting)return;
+  const btn=$('submit-qr-payment-proof'),status=$('qr-payment-proof-file-status');
+  submitting=true;btn.disabled=true;$('choose-qr-payment-proof').disabled=true;btn.textContent='Submitting…';
   try{
-    var data=await paymentRequest('submitPayment',{image:pendingPaymentImage,offerCode:offer.code,payerName:name,payerWhatsApp:phone,payerEmail:document.getElementById('qr-payment-payer-email').value});
-    pendingPaymentImage='';localStorage.setItem('devfit_payment_whatsapp',phone);
-    status.textContent=data.duplicate?'This receipt was already submitted.':'Receipt saved privately. DevFit will check the payment before activating access.';
-    toast('Payment receipt submitted ✓');
-    if(!data.duplicate&&data.payment){
-      var message=['Hi DevFit, I submitted a payment receipt for review.','Package: '+offer.label,'Listed price: '+paymentAmount(offer.amountCents),'Name: '+name,'Gmail: '+document.getElementById('qr-payment-payer-email').value,'Receipt ID: '+data.payment.id,'I understand activation follows your review.'].join('\n');
-      var link=document.getElementById('qr-payment-whatsapp-followup');
-      link.href='https://wa.me/'+paymentOwnerWhatsapp+'?text='+encodeURIComponent(message);link.hidden=false;
-      document.getElementById('qr-payment-whatsapp-note').hidden=false;
-    }
+    const data=await paymentRequest('submitPayment',{image:pendingPaymentImage,offerCode:'app_pro'});
+    pendingPaymentImage='';
+    status.textContent=data.duplicate?'This receipt was already submitted.':'Receipt received. DevFit will verify the transfer before activating Pro.';
     await loadPaymentHistory();
-  }catch(e){btn.disabled=false;status.textContent=e.message;toast(e.message,true);}
-  finally{btn.textContent='Submit receipt';}
+  }catch(e){status.textContent=e.message;}
+  finally{submitting=false;btn.textContent='Submit receipt';btn.disabled=!pendingPaymentImage;$('choose-qr-payment-proof').disabled=false;}
 }
-document.getElementById('choose-qr-payment-proof').addEventListener('click',function(){document.getElementById('qr-payment-proof-file').click();});
-document.getElementById('qr-payment-proof-file').addEventListener('change',choosePaymentProof);
-document.getElementById('submit-qr-payment-proof').addEventListener('click',submitPaymentProof);
-document.getElementById('copy-qr-payment-reference').addEventListener('click',async function(){
-  var value=document.getElementById('qr-payment-reference').textContent;
+$('choose-qr-payment-proof').onclick=()=>$('qr-payment-proof-file').click();
+$('qr-payment-proof-file').onchange=choosePaymentProof;
+$('submit-qr-payment-proof').onclick=submitPaymentProof;
+$('copy-qr-payment-reference').onclick=async()=>{
+  const value=$('qr-payment-reference').textContent;
   try{await navigator.clipboard.writeText(value);toast('Payment reference copied ✓');}catch(e){prompt('Copy your payment reference:',value);}
+};
+$('qr-method-panel').addEventListener('toggle',async function(){
+  if(!this.open||ready||loading)return;
+  loading=true;
+  try{await loadPaymentHistory();}finally{loading=false;}
 });
-document.getElementById('qr-payment-offer').addEventListener('change',function(){localStorage.setItem('devfit_selected_offer',this.value);updatePaymentOffer();});
-loadPaymentHistory();
-
-
 })();

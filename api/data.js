@@ -56,7 +56,8 @@ export default async function handler(req, res) {
   } };
 
   try {
-    if (['studentStatus','submitStudent'].includes(op)) {
+    if (op === 'submitStudent') { res.status(410).json({error:'student_verification_closed'});return; }
+    if (op === 'studentStatus') {
       const {handleStudentOperation}=await import('./_students.js');
       await handleStudentOperation(req,res,email,body);return;
     }

@@ -22,6 +22,14 @@ test('student status is scoped to signed owner and exposes no evidence paths',as
  const old=fetch;globalThis.fetch=async u=>{const url=new URL(u);assert.equal(url.searchParams.get('email'),'eq.'+email);assert(!url.searchParams.get('select').includes('storage_path'));return response(url.pathname.endsWith('devfit_student_requests')?[{id,status:'pending'}]:[]);};
  try{const r=await student({op:'studentStatus',email:'victim@example.invalid'});assert.equal(r.code,200);assert.equal(r.body.approved,false);assert.equal(r.body.requests[0].status,'pending');}finally{globalThis.fetch=old;}
 });
+test('stale apps cannot submit a new student card after coaching checkout closes',async()=>{
+ const old=fetch;globalThis.fetch=async()=>{throw Error('new submission must not reach storage');};
+ try{
+  const r=capture();
+  await domainHandler(raw)({method:'POST',headers:{host:'devfitportal.vercel.app',authorization:'Bearer '+signToken(sessionClaims({email}))},body:valid},r);
+  assert.equal(r.code,410);assert.equal(r.body.error,'student_verification_closed');
+ }finally{globalThis.fetch=old;}
+});
 test('missing consent, invalid contact and non-image uploads cannot reach storage',async()=>{
  const old=fetch;let uploads=0;globalThis.fetch=async u=>{if(String(u).includes('/storage/'))uploads++;return response(String(u).includes('/rpc/')?{allowed:true}:[]);};
  try{for(const change of [{consent:false},{phone:'x'},{requestId:'x'},{image:'data:image/svg+xml;base64,AAAA'},{image:'data:image/jpeg;base64,AAAA'}])assert.equal((await student({...valid,...change})).code,400);assert.equal(uploads,0);}finally{globalThis.fetch=old;}

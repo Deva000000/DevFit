@@ -13,9 +13,14 @@
 - Read-only production build gate now checks the actual DevFit Stripe account,
   live Session read permission, billing tables and nonzero package catalog.
   Failed credentials/schema checks prevent a release; no test charge is made.
-- 182 local automated tests and release-asset integrity check pass. Hosted
+- 183 local automated tests and release-asset integrity check pass. Hosted
   sandbox acceptance below remains the payment-flow evidence. Live deployment
   and post-release checks are pending at this commit.
+- First production build passed the live credential/schema gate. A public-path
+  smoke check caught the unsafe root static output including backend sources;
+  immediately restored report-only bd06363. Replaced root output with an
+  allowlisted 74-file public build and added a regression rejecting unexpected
+  output files. No .env was served and no customer records were changed.
 - Student owner email delivery is not verified/configured. Admin review works;
   queued notification is not a delivered email. Business invoice address and
   commercial hosting-plan suitability still require owner confirmation.

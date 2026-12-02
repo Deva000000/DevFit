@@ -30,6 +30,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
     const result=await verifyLiveBilling();
     console.log(result.skipped?'Production billing gate skipped for non-production build.':'Production billing gate passed: DevFit live account, Stripe reads, database tables and package catalog.');
+    const {buildStaticAssets}=await import('./build-static.mjs');
+    console.log('Published '+buildStaticAssets().length+' approved static assets; backend source and migrations excluded.');
   }catch(_){
     // Provider errors can contain private request details; never dump them.
     console.error('Production billing gate failed. Check private Stripe credentials, account readiness and billing schema. No payment was made.');

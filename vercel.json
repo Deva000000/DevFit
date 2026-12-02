@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "node scripts/verify-live-billing.mjs",
-  "outputDirectory": ".",
+  "outputDirectory": "public",
   "regions": ["hnd1"],
   "rewrites": [
     { "source": "/api/stripe-webhook", "destination": "/api/admin?webhook=stripe" }

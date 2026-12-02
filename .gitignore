@@ -9,3 +9,5 @@ _imgtmp/
 # Supabase CLI connection metadata (local machine only)
 supabase/.temp/
 node_modules/
+# Generated, explicitly allowlisted static deployment output.
+/public/

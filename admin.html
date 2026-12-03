@@ -6,80 +6,101 @@
 <meta name="robots" content="noindex,nofollow">
 <title>DevFit — Owner Admin</title>
 <style>
+  :root{
+    color-scheme:light;
+    --canvas:#f1f3f6;--surface:#fff;--neutral:#f6f7f9;--neutral-hover:#e9edf2;
+    --ink:#1c2635;--muted:#526071;--line:#d8dfe7;--control-line:#8591a1;
+    --brand:#bd161d;--brand-hover:#a01319;--brand-soft:#fff1f2;--link:#194a8d;--focus:#9a1d24;
+    --success:#176039;--success-soft:#edf8f0;--success-line:#a4c7ae;
+    --danger:#991b1b;--danger-soft:#fef0f0;--danger-line:#e6adad;
+    --warning:#854908;--warning-soft:#fff6e4;--info-soft:#eaf2ff;
+  }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0a0a0b;color:#e8e8ea;min-height:100vh;padding:20px 14px 60px}
-  .wrap{max-width:660px;margin:0 auto}
+  body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--canvas);color:var(--ink);min-height:100vh;padding:clamp(16px,3vw,32px) clamp(12px,3vw,32px) 60px}
+  .wrap{max-width:1200px;margin:0 auto}
+  #login-card{max-width:440px;margin-inline:auto}
   .brand{font-weight:800;font-size:22px;font-style:italic;margin-bottom:2px}
-  .brand b{color:#cc0000}
-  .sub{font-size:12px;color:#777;margin-bottom:22px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
-  .card{background:#111;border:1px solid #262626;border-radius:14px;padding:18px;margin-bottom:16px}
-  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#9a9a9a;margin-bottom:12px;font-weight:700}
-  label{display:block;font-size:11px;color:#888;font-weight:600;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.05em}
-  input,select{width:100%;padding:11px 13px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:9px;color:#fff;font-size:14px;outline:none;font-family:inherit}
-  input:focus,select:focus{border-color:#cc0000}
-  input[type=date]{color-scheme:dark}
+  .brand b{color:var(--brand)}
+  .sub{font-size:12px;color:var(--muted);margin-bottom:22px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+  .card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,20px);margin-bottom:16px;overflow-wrap:anywhere;box-shadow:0 2px 5px rgba(28,38,53,.04)}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin-bottom:12px;font-weight:700}
+  label{display:block;font-size:11px;color:var(--muted);font-weight:600;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.05em}
+  /* At least 16px so focusing a form control doesn't trigger iPhone text-input zoom. */
+  input,select{width:100%;min-width:0;max-width:100%;padding:11px 13px;background:var(--neutral);border:1px solid var(--control-line);border-radius:9px;color:var(--ink);font-size:16px;font-family:inherit}
+  input::placeholder{color:var(--muted);opacity:1}
+  input:focus,select:focus{outline:2px solid var(--focus);outline-offset:1px}
   .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
   /* Reserve 2 lines for the column labels so a wrapping one ("End date (last day
      of access)") doesn't push its date input below the other and collide. */
   .row label{min-height:2.6em;display:flex;align-items:flex-end;margin-top:0}
-  button{cursor:pointer;font-family:inherit;font-weight:700;border:none;border-radius:9px;transition:all .15s}
-  .btn{width:100%;padding:12px;background:#cc0000;color:#fff;font-size:14px;margin-top:14px}
-  .btn:hover{background:#aa0000}
-  .btn.ghost{background:#1e1e1e;border:1px solid #333;color:#ccc}
-  .btn.ghost:hover{background:#252525;color:#fff}
+  button{cursor:pointer;font-family:inherit;font-weight:700;border:none;border-radius:9px;transition:all .15s;color:var(--ink);background:var(--neutral)}
+  .btn{width:100%;min-height:44px;padding:12px;background:var(--brand);color:#fff;font-size:14px;margin-top:14px}
+  .btn:hover{background:var(--brand-hover)}
+  .btn.ghost{background:var(--neutral);border:1px solid var(--line);color:var(--ink)}
+  .btn.ghost:hover,.actions button:not([class]):hover{background:var(--neutral-hover)}
   .presets{display:flex;gap:8px;margin-top:10px}
-  .presets button{flex:1;padding:10px 6px;font-size:13px;background:#1a1a1a;border:1px solid #333;color:#ddd}
-  .presets button:hover{border-color:#cc0000;color:#fff}
-  .presets button.on{background:#7f1d1d;border-color:#cc0000;color:#fff}
-  .dur{margin-top:12px;padding:10px 12px;border-radius:9px;background:#0f1a0f;border:1px solid #1f3a1f;font-size:13px;color:#86efac;font-weight:600;text-align:center}
-  .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
-  .actions button{padding:11px 6px;font-size:13px}
+  .presets button{flex:1;padding:10px 6px;font-size:13px;background:var(--neutral);border:1px solid var(--line);color:var(--ink)}
+  .presets button:hover{border-color:var(--brand);color:var(--brand)}
+  .presets button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+  .dur{margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--success-soft);border:1px solid var(--success-line);font-size:13px;color:var(--success);font-weight:600;text-align:center}
+  .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:8px;margin-top:14px}
+  .actions button{min-height:44px;padding:11px 6px;font-size:13px}
+  .actions button:not([class]){border:1px solid var(--line)}
   .b-green{background:#166534;color:#fff}.b-green:hover{background:#15803d}
   .b-amber{background:#92400e;color:#fff}.b-amber:hover{background:#b45309}
   .b-red{background:#7f1d1d;color:#fff}.b-red:hover{background:#991b1b}
   .msg{margin-top:14px;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.5;display:none}
-  .msg.ok{display:block;background:#052e16;border:1px solid #166534;color:#86efac}
-  .msg.err{display:block;background:#2a0a0a;border:1px solid #7f1d1d;color:#fca5a5}
-  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-  .tabs button{flex:1 1 100px;padding:11px;background:#141414;border:1px solid #262626;color:#999;font-size:13px}
-  .tabs button.on{background:#1a1a1a;border-color:#cc0000;color:#fff}
+  .msg.ok{display:block;background:var(--success-soft);border:1px solid var(--success-line);color:var(--success)}
+  .msg.err{display:block;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger)}
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+  .tabs button{min-height:48px;padding:8px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+  .tabs button:hover{background:var(--neutral-hover);color:var(--ink)}
+  .tabs button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+  button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .list{margin-top:8px}
-  .sub-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #262626;border-radius:10px;margin-bottom:7px;background:#151515;flex-wrap:wrap}
+  .sub-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:var(--neutral);flex-wrap:wrap}
   .sub-row .em{flex:1;min-width:120px;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sub-row .win{font-size:11px;color:#8aa;flex-basis:100%}
+  .sub-row .win{font-size:11px;color:var(--muted);flex-basis:100%}
   .pill{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.05em}
-  .pill.pro{background:#7f1d1d;color:#fff}.pill.free{background:#333;color:#aaa}.pill.exp{background:#3a2a00;color:#fbbf24}.pill.soon{background:#1e3a5f;color:#93c5fd}
+  .pill.pro{background:var(--danger-soft);color:var(--danger)}.pill.free{background:var(--neutral-hover);color:var(--muted)}.pill.exp{background:var(--warning-soft);color:var(--warning)}.pill.soon{background:var(--info-soft);color:var(--link)}
   .hide{display:none}
-  .hint{font-size:11px;color:#666;margin-top:8px;line-height:1.5}
-  .tap{color:#60a5fa;cursor:pointer;text-decoration:underline;font-size:11px}
-  .dev-wrap{margin-bottom:8px;border:1px solid #262626;border-radius:10px;background:#151515;overflow:hidden}
+  .hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .tap{color:var(--link);cursor:pointer;text-decoration:underline;font-size:11px}
+  .dev-wrap{margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--neutral);overflow:hidden}
   .dev-head{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
   .dev-head .em{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dev-count{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:#1e293b;color:#93c5fd}
-  .dev-count.multi{background:#7f1d1d;color:#fff}
-  .dev-seen{font-size:11px;color:#888}
-  .dev-body{display:none;padding:0 12px 10px;border-top:1px solid #222}
+  .dev-count{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--info-soft);color:var(--link)}
+  .dev-count.multi{background:var(--danger-soft);color:var(--danger)}
+  .dev-seen{font-size:11px;color:var(--muted)}
+  .dev-body{display:none;padding:0 12px 10px;border-top:1px solid var(--line)}
   .dev-body.show{display:block}
-  .dev-item{font-size:11px;color:#aaa;padding:8px 0;border-bottom:1px dashed #262626;line-height:1.5}
+  .dev-item{font-size:11px;color:var(--muted);padding:8px 0;border-bottom:1px dashed var(--line);line-height:1.5}
   .dev-item:last-child{border-bottom:none}
-  .dev-item b{color:#ddd}
+  .dev-item b{color:var(--ink)}
   .sub-row .tap{white-space:nowrap}
   .payment-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
-  .payment-actions button{padding:7px 10px;background:#242424;border:1px solid #383838;color:#ddd;font-size:11px}
-  .payment-actions button:hover{border-color:#cc0000;color:#fff}
-  #view-payments button{min-height:44px;padding:10px 12px;margin:5px 5px 5px 0;background:#242424;border:1px solid #383838;color:#eee;font-size:13px;line-height:1.4;max-width:100%;white-space:normal}
+  #view-payments button{min-height:44px;padding:10px 12px;margin:5px 5px 5px 0;background:var(--neutral);border:1px solid var(--line);color:var(--ink);font-size:13px;line-height:1.4;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  #view-payments button:hover{border-color:var(--control-line)}
   #view-payments button:disabled{opacity:.45;cursor:default}
-  #view-payments button:focus-visible{outline:2px solid #ff6464;outline-offset:2px}
   #student-requests .sub-row b{display:block;font-size:14px}
-  #view-payments .hint{color:#aaa;font-size:12px}
-  .payment-actions .verify{background:#14532d;border-color:#166534;color:#dcfce7}
-  .payment-actions .reject{background:#3f1616;border-color:#7f1d1d;color:#fecaca}
-  #stripe-orders button,#refresh-stripe-orders{padding:9px 12px;margin:8px 8px 0 0;background:#242424;border:1px solid #383838;color:#ddd;font-size:12px}
+  #view-payments .hint{font-size:12px}
+  #view-payments .verify{background:var(--success-soft);border-color:var(--success-line);color:var(--success)}
+  #view-payments .reject{background:var(--danger-soft);border-color:var(--danger-line);color:var(--danger)}
+  #stripe-orders button,#refresh-stripe-orders{padding:9px 12px;margin:8px 8px 0 0;font-size:12px}
   #stripe-orders button:disabled{opacity:.6;cursor:wait}
-  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-bg{position:fixed;inset:0;background:rgba(28,38,53,.52);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
   .modal-bg.show{display:flex}
-  .modal{background:#111;border:1px solid #333;border-top:3px solid #cc0000;border-radius:14px;padding:20px;max-width:420px;width:100%}
+  .modal{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:14px;padding:20px;max-width:420px;width:100%;max-height:100%;overflow-y:auto;overflow-wrap:anywhere}
   .modal h2{margin-bottom:6px}
+  @media (min-width:42rem){
+    .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (min-width:68rem){
+    .tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+    #view-manage:not(.hide){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}
+    #view-manage > .card{margin-bottom:0}
+    #view-manage > .card:last-child{grid-column:1 / -1}
+  }
 </style>
 <script src="pdf-loader.js"></script>
 </head>
@@ -100,7 +121,7 @@
 
   <!-- PANEL -->
   <div id="panel" class="hide">
-    <div class="tabs">
+    <nav class="tabs" aria-label="Admin sections">
       <button id="tab-manage" class="on">Activate & Plans</button>
       <button id="tab-payments">Payments</button>
       <button id="tab-support">Support</button>
@@ -108,7 +129,7 @@
       <button id="tab-security">Security & Blocklist</button>
       <button id="tab-errors">Production Alerts</button>
       <button id="tab-backups">Backups</button>
-    </div>
+    </nav>
 
     <!-- ===== SECURITY VIEW ===== -->
     <div id="view-security" class="hide">
@@ -177,7 +198,7 @@
         <label>DuitNow QR image</label>
         <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
           <img id="pay-qr-preview" alt="" style="display:none;width:92px;height:92px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;flex:none">
-          <label for="pay-qr-file" style="flex:1;padding:12px;background:#1a1a1a;border:1px dashed #333;border-radius:9px;text-align:center;color:#93c5fd;cursor:pointer;font-size:13px;margin:0">Tap to upload new QR</label>
+          <label for="pay-qr-file" style="flex:1;padding:12px;background:var(--neutral);border:1px dashed var(--control-line);border-radius:9px;text-align:center;color:var(--link);cursor:pointer;font-size:13px;margin:0">Tap to upload new QR</label>
           <input type="file" id="pay-qr-file" accept="image/*" style="display:none">
         </div>
         <label>Payment note (optional)</label>
@@ -276,13 +297,13 @@
         <div class="hint">Verification happens locally in this browser. It confirms the file can be decrypted and reports the row counts; it does not alter the live database.</div>
       </div>
       <div class="card">
-        <h2 style="color:#fca5a5">Permanent account deletion</h2>
+        <h2 style="color:var(--danger)">Permanent account deletion</h2>
         <div class="hint" style="margin-top:0;margin-bottom:12px">Use only after the account owner has requested deletion and their Gmail identity has been verified. Deactivate and Revoke above are safer when data should be kept.</div>
         <label>Account Gmail</label>
         <input type="email" id="delete-email" autocomplete="off" placeholder="client@gmail.com">
         <button class="btn ghost" id="delete-preview">Preview exact deletion</button>
         <div id="delete-confirm-box" class="hide">
-          <div class="dur" id="delete-summary" style="color:#fca5a5;background:#2a0a0a;border-color:#7f1d1d"></div>
+          <div class="dur" id="delete-summary" style="color:var(--danger);background:var(--danger-soft);border-color:var(--danger-line)"></div>
           <label>Retype the exact Gmail</label>
           <input type="email" id="delete-confirm-email" autocomplete="off" placeholder="client@gmail.com">
           <label>Type DELETE DEVFIT ACCOUNT</label>
@@ -301,7 +322,7 @@
 <!-- INVOICE MODAL -->
 <div class="modal-bg" id="inv-modal">
   <div class="modal">
-    <h2>Invoice — <span id="inv-who" style="color:#fff;font-style:normal"></span></h2>
+    <h2>Invoice — <span id="inv-who" style="font-style:normal"></span></h2>
     <label>Invoice type</label>
     <select id="inv-type">
       <option value="app">DevFit Pro — app subscription only</option>
@@ -323,7 +344,7 @@
         <input id="inv-custom-amt" placeholder="500" inputmode="decimal">
       </div>
     </div>
-    <div id="inv-summary" class="hint" style="font-size:13px;color:#ccc;line-height:1.8;margin:12px 0 16px">Building…</div>
+    <div id="inv-summary" class="hint" style="font-size:13px;line-height:1.8;margin:12px 0 16px">Building…</div>
     <button class="btn" id="inv-download">⤓ Download PDF</button>
     <button class="btn" id="inv-share">↗ Share (WhatsApp / Email)</button>
     <button class="btn ghost" id="inv-close">Close</button>
@@ -472,14 +493,14 @@ function daysBetweenInclusive(a,b){ return Math.round((new Date(b)-new Date(a))/
 function updateDuration(){
   var s=$('start').value, e=$('end').value;
   var box=$('dur');
-  if(!s || !e){ box.textContent='Pick a start date, then a plan length or end date.'; box.style.color='#9a9a9a'; return; }
-  if(new Date(e) < new Date(s)){ box.textContent='⚠ End date is before start date.'; box.style.color='#fca5a5'; return; }
+  if(!s || !e){ box.textContent='Pick a start date, then a plan length or end date.'; box.style.color='var(--muted)'; return; }
+  if(new Date(e) < new Date(s)){ box.textContent='⚠ End date is before start date.'; box.style.color='var(--danger)'; return; }
   var days=daysBetweenInclusive(s,e);
   var wkTxt;
   if(days % 7 === 0){ var w=days/7; wkTxt = w+' week'+(w===1?'':'s'); }
   else { var mo=Math.round(days/30.44); wkTxt = (mo>=1 && Math.abs(days - mo*30.44) <= 3) ? (mo+' month'+(mo===1?'':'s')) : (days+' days'); }
   box.textContent = wkTxt+'  ·  '+days+' days  ·  access through '+e;
-  box.style.color='#86efac';
+  box.style.color='var(--success)';
   // highlight a preset button if it matches exactly
   Array.prototype.forEach.call($('presets').children, function(b){
     b.classList.toggle('on', parseInt(b.getAttribute('data-wk'),10)*7 === days);
@@ -719,15 +740,15 @@ async function rebuildInvoice(){
     var opts = invOpts();
     invBuilt = await buildInvoiceDoc(invSub, opts);
     var lines = [
-      '<b style="color:#fff">'+invBuilt.invNo+'</b>',
+      '<b style="color:var(--ink)">'+invBuilt.invNo+'</b>',
       safeText(invSub.name||invSub.email)+' &middot; '+safeText(invSub.email),
       'Period: '+safeText(invSub.start_date||'?')+' → '+safeText(invSub.expiry||'?')
     ];
     if(opts.type==='coach'){
-      lines.push('Coaching: <b style="color:#fff">'+rm(opts.coachAmount)+'</b>');
-      lines.push('DevFit Pro app: <b style="color:#22c55e">FREE</b>');
+      lines.push('Coaching: <b style="color:var(--ink)">'+rm(opts.coachAmount)+'</b>');
+      lines.push('DevFit Pro app: <b style="color:var(--success)">FREE</b>');
     } else {
-      lines.push('DevFit Pro: <b style="color:#fff">'+invBuilt.total+'</b>');
+      lines.push('DevFit Pro: <b style="color:var(--ink)">'+invBuilt.total+'</b>');
     }
     $('inv-summary').innerHTML = lines.join('<br>');
   }catch(e){ invBuilt=null; $('inv-summary').textContent='Could not build invoice: '+(e.message||e); }
@@ -821,7 +842,7 @@ function renderLogins(rows){
       var count=Math.max(1,parseInt(d.login_count||1,10)||1);
       return '<div class="dev-item"><b>'+safeText(deviceLabel(d.user_agent))+'</b> · last seen '+safeText(timeAgo(d.last_seen))+
         ' · '+count+' login'+(count===1?'':'s')+
-        '<br><span style="color:#666">'+safeText((d.user_agent||'').slice(0,90))+'</span></div>';
+        '<br><span style="color:var(--muted)">'+safeText((d.user_agent||'').slice(0,90))+'</span></div>';
     }).join('');
     return '<div class="dev-wrap"><div class="dev-head" data-em="'+encodeURIComponent(em)+'">'+
       '<span class="em">'+safeText(em)+'</span>'+
@@ -862,9 +883,9 @@ function renderErrors(rows){
   box.innerHTML=Array.from(groups.values()).map(function(r){
     var detail=[r.page,r.status?'HTTP '+r.status:'',timeAgo(r.at)].filter(Boolean).join(' · ');
     const external=r.type==='food_timeout';
-    return '<div class="sub-row" style="display:block"><b style="color:'+(external?'#fbbf24':'#fca5a5')+'">'+(external?'External food provider':safeText(r.type||'error'))+'</b> '+
+    return '<div class="sub-row" style="display:block"><b style="color:'+(external?'var(--warning)':'var(--danger)')+'">'+(external?'External food provider':safeText(r.type||'error'))+'</b> '+
       '<span class="hint">'+r.count+' occurrence'+(r.count===1?'':'s')+' · </span>'+
-      '<span style="color:#ddd">'+safeText(r.message||'')+'</span><br><span class="hint">'+safeText(detail)+'</span></div>';
+      '<span>'+safeText(r.message||'')+'</span><br><span class="hint">'+safeText(detail)+'</span></div>';
   }).join('');
 }
 async function refreshErrors(){
@@ -897,7 +918,7 @@ function loadReceiptReader(){
 }
 function paymentStatus(status){
   var s=String(status||'pending');
-  var color=s==='verified'?'#4ade80':s==='rejected'?'#ff6b6b':'#fbbf24';
+  var color=s==='verified'?'var(--success)':s==='rejected'?'var(--danger)':'var(--warning)';
   return '<b style="color:'+color+'">'+safeText(s.toUpperCase())+'</b>';
 }
 function paymentWhen(value){
@@ -953,7 +974,7 @@ async function refreshPayments(){
   var rows=r.data.payments||[];
   if(!rows.length){box.innerHTML='<div class="hint">No payment receipts submitted yet.</div>';return;}
   box.innerHTML=rows.map(function(p){var mismatch=p.detected_amount_cents!=null&&p.expected_amount_cents!=null&&p.detected_amount_cents!==p.expected_amount_cents;return '<div class="sub-row" style="display:grid;grid-template-columns:1fr auto;gap:7px 12px">'+
-    '<span style="display:block;color:#fff;font-size:13px;font-weight:700;min-width:0;overflow-wrap:anywhere" title="'+safeText(p.email)+'">'+safeText(p.payer_name||p.email)+'</span>'+paymentStatus(p.status)+
+    '<span style="display:block;font-size:13px;font-weight:700;min-width:0;overflow-wrap:anywhere" title="'+safeText(p.email)+'">'+safeText(p.payer_name||p.email)+'</span>'+paymentStatus(p.status)+
     '<span class="win" style="grid-column:1/-1">'+safeText(p.email)+' · '+safeText(p.payer_whatsapp||'No phone on legacy receipt')+'</span>'+
     '<span class="win" style="grid-column:1/-1">'+safeText(paymentOfferLabel(p.offer_code))+' · listed '+safeText(money(p.expected_amount_cents))+' · receipt '+safeText(money(p.detected_amount_cents))+(mismatch?' · AMOUNT MISMATCH':'')+'</span>'+
     '<span class="win" style="grid-column:1/-1">'+safeText(p.reference)+' · '+safeText(paymentWhen(p.uploaded_at))+' · '+Math.max(1,Math.round((p.byte_size||0)/1024))+' KB · email '+safeText(p.email_status||'pending')+'</span>'+
@@ -1024,7 +1045,7 @@ $('refresh-students').onclick=refreshStudents;
 document.addEventListener('visibilitychange',function(){if(document.hidden)clearStudentProof();});
 function supportStatus(status){
   var s=String(status||'new');
-  var color=s==='resolved'?'#4ade80':s==='in_progress'?'#60a5fa':'#fbbf24';
+  var color=s==='resolved'?'var(--success)':s==='in_progress'?'var(--link)':'var(--warning)';
   return '<b style="color:'+color+'">'+safeText(s.replace('_',' ').toUpperCase())+'</b>';
 }
 async function refreshSupport(){
@@ -1037,9 +1058,9 @@ async function refreshSupport(){
     var wa=String(x.whatsapp||'').replace(/\D/g,'');
     var emailState=x.email_status==='sent'?'Email sent':x.email_status==='failed'?'Email failed':'Email pending';
     return '<div class="sub-row" style="display:grid;grid-template-columns:1fr auto;gap:7px 12px">'+
-      '<span style="display:block;color:#fff;font-size:13px;font-weight:700;min-width:0;overflow-wrap:anywhere">'+safeText(x.email)+'</span>'+supportStatus(x.status)+
+      '<span style="display:block;font-size:13px;font-weight:700;min-width:0;overflow-wrap:anywhere">'+safeText(x.email)+'</span>'+supportStatus(x.status)+
       '<span class="win" style="grid-column:1/-1">'+safeText(String(x.category||'feedback').replace(/_/g,' '))+' · '+safeText(paymentWhen(x.created_at))+' · '+safeText(emailState)+'</span>'+
-      '<span style="grid-column:1/-1;color:#ddd;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">'+safeText(x.message)+'</span>'+
+      '<span style="grid-column:1/-1;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">'+safeText(x.message)+'</span>'+
       '<span class="payment-actions">'+
         '<a href="https://wa.me/'+safeText(wa)+'" target="_blank" rel="noopener" style="padding:7px 10px;background:#14532d;border:1px solid #166534;border-radius:9px;color:#dcfce7;text-decoration:none;font-size:11px;font-weight:700">WhatsApp '+safeText(x.whatsapp)+'</a>'+
         '<button data-support-review="'+safeText(x.id)+'" data-status="in_progress">In progress</button>'+
@@ -1086,7 +1107,7 @@ function renderSecurity(blocks,events){
   if(!active.length)blockBox.innerHTML='<div class="hint">No active blocks.</div>';
   else blockBox.innerHTML=active.map(function(b){
     var who=b.email||shortHash(b.key_hash);
-    return '<div class="sub-row" style="display:block"><b style="color:#fca5a5">'+safeText(String(b.scope||'').toUpperCase())+'</b> '+safeText(who)+
+    return '<div class="sub-row" style="display:block"><b style="color:var(--danger)">'+safeText(String(b.scope||'').toUpperCase())+'</b> '+safeText(who)+
       '<br><span class="hint">'+safeText(b.reason)+' · '+safeText(paymentWhen(b.created_at))+'</span><br>'+
       '<span class="payment-actions"><button data-security-unblock="'+safeText(b.id)+'">Unblock</button></span></div>';
   }).join('');
@@ -1098,7 +1119,7 @@ function renderSecurity(blocks,events){
     if(e.email)controls+='<button data-security-account="'+encodeURIComponent(e.email)+'">Block account</button>';
     if(e.device_hash)controls+='<button data-security-device="'+safeText(e.device_hash)+'">Block device</button>';
     if(e.ip_hash)controls+='<button data-security-ip="'+safeText(e.ip_hash)+'">Block network</button>';
-    return '<div class="sub-row" style="display:block"><b style="color:'+(e.severity==='high'?'#fca5a5':'#fbbf24')+'">'+safeText(String(e.event_type||'security').replace(/_/g,' '))+'</b> '+
+    return '<div class="sub-row" style="display:block"><b style="color:'+(e.severity==='high'?'var(--danger)':'var(--warning)')+'">'+safeText(String(e.event_type||'security').replace(/_/g,' '))+'</b> '+
       (e.email?'<span style="overflow-wrap:anywhere">'+safeText(e.email)+'</span>':'')+
       '<br><span class="hint">'+safeText(e.reason||'Request denied')+' · '+safeText(e.route||'')+' · '+safeText(paymentWhen(e.at))+'</span>'+
       (controls?'<br><span class="payment-actions">'+controls+'</span>':'')+'</div>';

@@ -4,6 +4,7 @@
   "outputDirectory": "public",
   "regions": ["hnd1"],
   "rewrites": [
+    { "source": "/owner-admin", "destination": "/admin.html" },
     { "source": "/api/stripe-webhook", "destination": "/api/admin?webhook=stripe" }
   ],
   "functions": {
@@ -14,6 +15,18 @@
     }
   },
   "headers": [
+    {
+      "source": "/admin.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/owner-admin",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

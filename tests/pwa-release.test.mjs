@@ -35,6 +35,20 @@ test('manual update waits until other editing tabs are closed',async()=>{
   const ready=worker();await ready.update();assert.equal(ready.skipped,true);
 });
 
+test('owner Admin goes directly to the network even if an outdated copy exists in the cache',async()=>{
+  const w=worker();await w.install();
+  assert.equal(w.stored.has('/admin.html'),false);
+  w.stored.set('/admin.html',new Response('retired UI'));
+  for(const url of ['/admin.html','/admin.html?v=1','/owner-admin']){
+    assert.equal(await w.request(url),undefined,url+' should not be intercepted by the worker');
+  }
+  const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
+  assert.ok(config.rewrites.some(r=>r.source==='/owner-admin'&&r.destination==='/admin.html'));
+  for(const source of ['/admin.html','/owner-admin']){
+    assert.ok(config.headers.some(r=>r.source===source&&r.headers.some(h=>h.key==='Cache-Control'&&h.value==='no-store')));
+  }
+});
+
 test('changed content uses a different cache even when a version label is accidentally reused',async()=>{
   const manifest=JSON.parse(source.match(/const SHELL_HASHES = ([\s\S]*?);\r?\nconst RELEASE_ID/)[1]);
   const auth=fs.readFileSync(new URL('../devfit-auth.js',import.meta.url),'utf8').replace(/\r\n/g,'\n')+'\n// next release fixture\n';

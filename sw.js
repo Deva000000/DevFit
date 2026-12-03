@@ -16,7 +16,6 @@ const SHELL_FILES = [
   './nutrition.html',
   './workouts.html',
   './settings.html',
-  './admin.html',
   './landing.html',
   './pricing.html',
   './privacy.html',
@@ -62,7 +61,6 @@ const SHELL_HASHES = {
   "./nutrition.html": "ee697ac9fb1813467fded11893cd87c9bef12b8f6f1e4ca1a6e6be362e4be4c1",
   "./workouts.html": "2c005f4decf7a05ecfbf600bcbde31f3ae13eaae8fdb15e77f4a9a0177f28b22",
   "./settings.html": "33e01af6008641d6dce7d56349852c907762414d169a01635fb5538df5085694",
-  "./admin.html": "534d5837bcdf60638d3cbda16af0d73888dab84a92d7d10a6d6e9346107a4e38",
   "./landing.html": "5bd79fc0d33a1ff8055e6b43f9606a772eec8347cf26dfad1117c9207c6e62fc",
   "./pricing.html": "a08650808411b2ebf2c53e99539ddcacf090fc3302df725390ac035f772777d9",
   "./privacy.html": "02aabccdfafbaaaadce03b66c65f3c6433c1da969cbcbc1514460cb07c56b616",
@@ -97,7 +95,7 @@ const SHELL_HASHES = {
   "./theme.css": "e63bd16a33952266e2479f34c746df45b4fdd25ca0f72b35f1288a951746f0fc",
   "./theme.js": "e3f8156550f06bc900432207523dc0ef2b0e7cbc75f95b1939e1d739910688ef"
 };
-const RELEASE_ID = "cdb4af425d970021217ad658fa45857ac31634653d6e24bc098a13d1f9b8ddb9";
+const RELEASE_ID = "3a0c7a72e8c6bd944532626b95a840cf53daaca5bd7a85ea26c82ddc76164b53";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are
@@ -142,6 +140,11 @@ self.addEventListener('fetch', (event) => {
 
   // Serverless API routes (e.g. /api/usda) — always network, never cache
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
+
+  // Owner Admin always requires the live API. Never serve an offline shell or
+  // an old owner UI from the app's installed release cache.
+  if (url.origin === self.location.origin &&
+      (url.pathname === '/admin.html' || url.pathname === '/owner-admin')) return;
 
   // CDN — stale-while-revalidate
   if (CDN_HOSTS.includes(url.hostname)) {

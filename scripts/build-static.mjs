@@ -7,7 +7,7 @@ export function buildStaticAssets(root=fileURLToPath(new URL('../',import.meta.u
   const worker=fs.readFileSync(path.join(root,'sw.js'),'utf8'),context={};
   vm.runInNewContext(worker.slice(worker.indexOf('const SHELL_FILES'),worker.indexOf('// Generated after source edits.'))+';globalThis.files=SHELL_FILES;',context,{timeout:1000});
   const names=new Set([...context.files.map(n=>n.replace(/^\.\//,'')),
-    'sw.js','site.webmanifest','devfit-logo.png','duitnow-qr.jpg','favicon-96x96.png',
+    'admin.html','sw.js','site.webmanifest','devfit-logo.png','duitnow-qr.jpg','favicon-96x96.png',
     'icon-180.png','icon-maskable-512.png.png','web-app-manifest-192x192.png']);
   for(const name of fs.readdirSync(path.join(root,'devfit-brand'))){
     if(/^devfit-[a-z0-9-]+\.(png|svg)$/.test(name))names.add('devfit-brand/'+name);

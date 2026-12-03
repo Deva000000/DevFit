@@ -1,0 +1,98 @@
+import {rateLimit,sbRpc,sha256Hex} from './_lib.js';
+
+const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const EMAIL=/^[a-z0-9.!#$%&'*+/=?^_{}|~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i;
+const reads=new Set(['home','roster','day']);
+const ops=new Set([...reads,'profile','invite','accept','disconnect','sharing','publish','review']);
+const messages={forbidden:403,not_found:404,invalid:400,account_unavailable:404,
+  conflict:409,seat_limit:409,team_required:409,already_connected:409};
+const clean=(v,max,min=0)=>{
+  if(typeof v!=='string')throw Error('invalid');
+  const s=v.trim();
+  if(s.length<min||s.length>max||/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(s))throw Error('invalid');
+  return s;
+};
+const email=(v,optional=false)=>{
+  const s=clean(v,254).toLowerCase();
+  if(!(optional&&!s)&&!EMAIL.test(s))throw Error('invalid');
+  return s;
+};
+const id=v=>{if(typeof v!=='string'||!UUID.test(v))throw Error('invalid');return v;};
+const integer=(v,min,max)=>{if(!Number.isInteger(v)||v<min||v>max)throw Error('invalid');return v;};
+const target=(v,min,max)=>v===null?null:integer(v,min,max);
+const object=v=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('invalid');return v;};
+const date=v=>{
+  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))throw Error('invalid');
+  if(new Date(v).toISOString().slice(0,10)!==v)throw Error('invalid');
+  return v;
+};
+const bool=v=>{if(typeof v!=='boolean')throw Error('invalid');return v;};
+
+export function coachPlan(input){
+  const p=object(input),n=object(p.nutrition);
+  if(!Array.isArray(p.schedule)||p.schedule.length!==7)throw Error('invalid');
+  const schedule=p.schedule.map(inputDay=>{
+    const d=object(inputDay);
+    if(!Array.isArray(d.exercises)||d.exercises.length>12)throw Error('invalid');
+    return {name:clean(d.name,60),exercises:d.exercises.map(inputEx=>{
+      const ex=object(inputEx);
+      const load=ex.load;
+      if(load!==null&&(typeof load!=='number'||!Number.isFinite(load)||load<0||load>1500||Math.round(load*100)/100!==load))throw Error('invalid');
+      return {name:clean(ex.name,80,1),sets:integer(ex.sets,1,30),reps:integer(ex.reps,1,100),load};
+    })};
+  });
+  const plan={schedule,nutrition:{kcal:target(n.kcal,1,15000),protein:target(n.protein,0,2000),carbs:target(n.carbs,0,3000),fat:target(n.fat,0,1500),
+    guide:clean(n.guide,1800)},steps:target(p.steps,1,100000),sleepMinutes:target(p.sleepMinutes,1,1440),workoutNotes:clean(p.workoutNotes,1800)};
+  if(Buffer.byteLength(JSON.stringify(plan))>20000)throw Error('invalid');
+  return plan;
+}
+
+function args(op,b){
+  switch(op){
+    case 'home': return {};
+    case 'roster': return b.day===undefined?{}:{day:date(b.day)};
+    case 'day': return b.day===undefined?{id:id(b.id)}:{id:id(b.id),day:date(b.day)};
+    case 'profile': {
+      const phone=clean(b.phone,16);
+      if(phone&&!/^\+[1-9][0-9]{6,14}$/.test(phone))throw Error('invalid');
+      const team=clean(b.team,60,2);
+      if(/[\r\n\t]/.test(team))throw Error('invalid');
+      return {team,contactEmail:email(b.contactEmail,true),phone};
+    }
+    case 'invite':return {email:email(b.email)};
+    case 'accept':case 'disconnect':return {id:id(b.id)};
+    case 'sharing':return {id:id(b.id),workouts:bool(b.workouts),nutrition:bool(b.nutrition),checkins:bool(b.checkins)};
+    case 'publish':return {id:id(b.id),revision:integer(b.revision,0,2147483646),plan:coachPlan(b.plan)};
+    case 'review':return {id:id(b.id),day:date(b.day),requestId:id(b.requestId),note:clean(b.note,2000,1)};
+    default:throw Error('invalid');
+  }
+}
+
+function send(res,result) {
+  if(!result?.status){res.status(503).json({error:'coach_unavailable'});return;}
+  if(result.status!=='ok'){res.status(messages[result.status]||503).json({error:result.status});return;}
+  const {status,...data}=result;
+  res.status(200).json(data);
+}
+
+export async function handleCoach(res,actor,body) {
+  const op=body.action;
+  let values;
+  try{if(!ops.has(op))throw Error('invalid');values=args(op,body);}
+  catch(_){res.status(400).json({error:'invalid'});return;}
+  const stopsSharing=op==='disconnect'||(op==='sharing'&&!values.workouts&&!values.nutrition&&!values.checkins);
+  if(!reads.has(op)&&!stopsSharing){
+    const limit=await rateLimit('coach:'+op+':'+sha256Hex(actor),op==='invite'?12:45,60,{failClosed:true});
+    if(!limit.ok){res.status(limit.unavailable?503:429).json({error:limit.unavailable?'coach_unavailable':'coach_busy'});return;}
+  }
+  send(res,await sbRpc('devfit_coach_workspace',{p_actor:actor,p_op:op,p_args:values}));
+}
+
+export async function handleCoachOwner(res,action,body) {
+  let values;
+  try{
+    values={p_email:email(body.email),p_enabled:action==='coachRole'?null:bool(body.enabled),
+      p_seats:action==='coachRole'?null:integer(body.seats,1,50)};
+  }catch(_){res.status(400).json({error:'invalid'});return;}
+  send(res,await sbRpc('devfit_coach_owner',values));
+}

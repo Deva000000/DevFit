@@ -1,0 +1,88 @@
+:root{color-scheme:dark;--c-bg:#101014;--c-panel:#191920;--c-raised:#212129;--c-border:#373742;--c-text:#f6f5f8;--c-muted:#b4b3bf;--c-red:#d52229;--c-green:#99e6a8;--c-yellow:#ffd377}
+html[data-theme="light"]{--c-bg:#f6f6f8;--c-panel:#fff;--c-raised:#f0f0f4;--c-border:#d4d4dd;--c-text:#181820;--c-muted:#555563;--c-red:#ba151b;--c-green:#165e31;--c-yellow:#775108}
+.coach-page{margin:0;background:var(--c-bg);color:var(--c-text);font:15px/1.5 "DM Sans",system-ui,sans-serif}
+.coach-page *{box-sizing:border-box}
+.coach-page [hidden]{display:none!important}
+.coach-shell{max-width:1300px;margin:auto;padding:24px clamp(14px,3vw,36px) 64px}
+.coach-head{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,2fr) minmax(8rem,1fr);align-items:start;gap:16px;margin-bottom:18px}
+.coach-title{text-align:center;min-width:0;overflow-wrap:anywhere}
+.coach-wordmark{font-size:21px;font-weight:850;letter-spacing:-.04em}
+.coach-wordmark b{color:#ef3e44}
+.coach-title h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.2;letter-spacing:-.03em}
+.coach-title p{margin:5px 0 0;color:var(--c-muted);font-size:15px}
+.coach-head button{justify-self:end}
+.coach-page a{color:var(--c-text);text-underline-offset:3px}
+.coach-back{display:inline-flex;gap:6px;align-items:center;text-decoration:none;min-height:42px}
+.coach-back svg,.coach-chevron{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.coach-page button,.coach-page input,.coach-page select,.coach-page textarea{font:inherit;color:inherit;background:var(--c-raised);border:1px solid var(--c-border);border-radius:9px;padding:8px 11px;min-height:42px;min-width:0}
+.coach-page button{cursor:pointer;font-weight:700}
+.coach-page button:hover:not(:disabled){border-color:var(--c-muted)}
+.coach-page button:disabled{cursor:wait;opacity:.6}
+.coach-page :focus-visible{outline:2px solid #fa6870;outline-offset:3px}
+.coach-page button.coach-primary,#coach-tabs button[aria-pressed="true"]{background:var(--c-red);color:#fff;border-color:var(--c-red)}
+#coach-tabs{display:flex;max-width:410px;margin:0 auto 20px;background:var(--c-raised);border:1px solid var(--c-border);border-radius:11px;padding:3px;gap:3px}
+#coach-tabs button{flex:1;border:0;background:none;color:var(--c-muted);padding:7px;min-height:38px}
+#coach-status{margin:0 0 12px;color:var(--c-muted);overflow-wrap:anywhere}
+#coach-status:empty{display:none}
+.coach-panel,.coach-aside,.coach-fieldset{border:1px solid var(--c-border);border-radius:12px;background:var(--c-panel);padding:clamp(12px,2vw,22px);min-width:0}
+.coach-panel + .coach-panel,.coach-fieldset + .coach-fieldset{margin-top:12px}
+.coach-panel + .coach-split{margin-top:12px}
+.coach-page h2,.coach-page h3{margin:0 0 10px;line-height:1.25;overflow-wrap:anywhere}
+.coach-page h2{font-size:23px;letter-spacing:-.02em}
+.coach-page h3{font-size:16px}
+.coach-muted{color:var(--c-muted);font-size:14px;margin:6px 0}
+.coach-toolbar,.coach-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.coach-toolbar{justify-content:space-between;margin-bottom:10px}
+.coach-toolbar h2{margin:0}
+.coach-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--c-raised);border:1px solid var(--c-border);border-radius:9px;margin:12px 0;gap:1px}
+.coach-counts div{padding:10px;border-right:1px solid var(--c-border);font-size:13px;line-height:1.25}
+.coach-counts div:last-child{border:0}
+.coach-counts strong{font-size:18px;margin-right:5px;font-variant-numeric:tabular-nums}
+.coach-table{border:1px solid var(--c-border);border-radius:10px;overflow:hidden}
+.coach-table-head,.coach-page button.coach-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 18px;gap:9px;align-items:center;text-align:left;padding:10px 12px}
+.coach-table-head{color:var(--c-muted);font-size:13px;background:var(--c-panel)}
+.coach-page button.coach-row{border:0;border-top:1px solid var(--c-border);border-radius:0;font-weight:500}
+.coach-row strong{overflow-wrap:anywhere}
+.coach-pill{justify-self:start;display:inline-block;color:var(--c-muted);background:#73738d22;padding:3px 8px;border-radius:6px;font-size:13px;line-height:1.25}
+.coach-pill.logged{color:var(--c-green);background:#2f9e5730}
+.coach-pill.missing{color:var(--c-yellow);background:#b5862833}
+.coach-split{display:grid;grid-template-columns:minmax(160px,.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.coach-roster{display:grid;gap:6px}
+.coach-roster button{text-align:left;overflow-wrap:anywhere}
+.coach-roster button[aria-current="true"]{background:#d5222930;border-color:#c32f377f}
+.coach-information{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.coach-information .coach-fieldset{background:var(--c-raised);margin:0}
+.coach-line{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid var(--c-border);padding:5px 0;overflow-wrap:anywhere}
+.coach-line:last-child{border-bottom:0}
+.coach-page form{margin:0}
+.coach-label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px;font-weight:650}
+.coach-label textarea,.coach-label input,.coach-label select{width:100%;font-size:16px}
+.coach-label textarea{min-height:78px;resize:vertical}
+.coach-review{display:flex;gap:12px;align-items:end}
+.coach-review .coach-label{flex:1}
+.coach-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.coach-note{padding:10px 0;border-bottom:1px solid var(--c-border)}
+.coach-note:last-child{border-bottom:0}
+.coach-plan-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin:12px 0}
+.coach-fieldset{min-inline-size:0}
+.coach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.coach-exercise{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,.75fr)) auto;gap:6px;align-items:end;margin:8px 0}
+.coach-exercise button{padding:5px 9px}
+.coach-actions{margin-top:12px}
+.coach-client{max-width:760px;margin:auto}
+.coach-form-stack{display:grid;gap:10px}
+.coach-check{display:flex;align-items:center;gap:9px;min-height:44px}
+.coach-check input{width:20px;min-height:20px;accent-color:var(--c-red);flex:none}
+.coach-divider{margin:18px 0;border:0;border-top:1px solid var(--c-border)}
+@media(max-width:740px){
+  .coach-head{grid-template-columns:1fr auto;gap:6px 10px}
+  .coach-title{text-align:left;grid-column:1/-1;grid-row:2}
+  .coach-split,.coach-plan-grid,.coach-information{grid-template-columns:1fr}
+  .coach-roster{display:flex;flex-wrap:wrap}
+  .coach-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .coach-counts div:nth-child(2){border-right:0}
+  .coach-counts div:nth-child(-n+2){border-bottom:1px solid var(--c-border)}
+  .coach-exercise .coach-label:first-child{grid-column:1/-1}
+  .coach-exercise{grid-template-columns:repeat(3,minmax(0,1fr)) auto;border-top:1px solid var(--c-border);padding-top:8px}
+  .coach-review{align-items:stretch;flex-direction:column}
+}

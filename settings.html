@@ -241,6 +241,9 @@
   .payment-history-item .when{font-size:10.5px;color:#888}.payment-history-item .status{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
   .payment-history-item .status.pending{color:#fbbf24}.payment-history-item .status.verified{color:#4ade80}.payment-history-item .status.rejected{color:#ff6b6b}
   .billing-details{margin:12px 0}.billing-details summary,.payment-history summary{cursor:pointer;font-size:14px;font-weight:700}
+  #coach-workspace-link[hidden]{display:none}
+  #coach-role-badge{margin-left:6px;color:#ed5f65;font-size:11px;font-weight:800;letter-spacing:.07em}
+  #coaching-link-card a{overflow-wrap:anywhere}
   #billing-account{overflow-wrap:anywhere}
   #billing-refresh[hidden],#qr-payment-controls[hidden]{display:none}
 
@@ -498,6 +501,14 @@ html.nosplash #devfit-splash{display:none!important}
   </div>
 
   <!-- ============================ REPORTS ============================ -->
+  <div class="group-title" id="coaching-group-title">Coaching</div>
+  <div class="card" id="coaching-link-card">
+    <div class="section-label">My Trainer <span id="coach-role-badge" hidden>TRAINER</span></div>
+    <p class="card-sub" id="coaching-link-label">View team invitations, plans and sharing preferences.</p>
+    <a class="upgrade-btn" href="coach.html?view=client">Open My Trainer</a>
+    <a class="upgrade-btn" id="coach-workspace-link" href="coach.html" hidden>Open Coach workspace</a>
+  </div>
+
   <div class="group-title" id="reports-group">Reports</div>
   <div class="card" id="card-reports">
     <div class="section-label">Export PDF</div>
@@ -1547,6 +1558,7 @@ body{padding-bottom:104px!important}
 <script src="/pwa-update.js"></script>
 <script src="billing-ui.js"></script>
 <script src="qr-billing-ui.js"></script>
+<script src="coach-api.js"></script>
 <script src="devfit-db.js"></script>
 <script>
 // Read ALL report sources on a fresh/reinstalled device, and again before an
@@ -1629,6 +1641,21 @@ paintThemeToggle();
         t.classList.toggle('collapsed', !hidden);
       });
     });
+    var coachingTitle=document.getElementById('coaching-group-title');
+    var coachingCard=document.getElementById('coaching-link-card');
+    var coachRequested=location.hash==='#coaching-link-card';
+    if(coachRequested&&coachingTitle.classList.contains('collapsed'))coachingTitle.click();
+    if(window.DevFitCoach&&DevFitCoach.sameAccount())DevFitCoach.request('home').then(function(coaching){
+      if(coaching.trainer){
+        var workspace=document.getElementById('coach-workspace-link');workspace.hidden=false;
+        document.getElementById('coach-role-badge').hidden=false;
+        if(coaching.trainer.team)workspace.textContent='Coach workspace · '+coaching.trainer.team;
+      }
+      if(coaching.connection)document.getElementById('coaching-link-label').textContent='Coached by '+coaching.connection.team;
+      else if(coaching.invites.length)document.getElementById('coaching-link-label').textContent='You have a team invitation. Open My Trainer to review it.';
+      if((coaching.trainer||coaching.connection||coaching.invites.length)&&coachingTitle.classList.contains('collapsed'))coachingTitle.click();
+      if(coachRequested)coachingCard.scrollIntoView({block:'start'});
+    }).catch(function(){});
     var supportTitle=document.getElementById('support-group-title');
     if(location.hash==='#support-group-title'&&supportTitle&&supportTitle.classList.contains('collapsed'))supportTitle.click();
     var supportLink=document.getElementById('footer-support-link');

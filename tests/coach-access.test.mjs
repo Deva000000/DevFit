@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {domainHandler,sessionClaims} from './session-fixture.mjs';
+
+process.env.SUPABASE_SERVICE_KEY='synthetic-coach-service';
+process.env.DEVFIT_JWT_SECRET='synthetic-coach-jwt';
+process.env.DEVFIT_ADMIN_PASSWORD='synthetic-owner-only';
+const {signToken,signAdminSession}=await import('../api/_lib.js');
+const data=domainHandler((await import('../api/data.js')).default);
+const admin=(await import('../api/admin.js')).default;
+const {coachPlan}=await import('../api/_coach.js');
+const client='coach-client@example.invalid';
+const validId='c3c5014a-de80-48c4-8809-333f3accd6ae';
+const res=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;}});
+const request=(body,signed=true)=>({method:'POST',headers:{host:'devfit.test',origin:'https://devfit.test',
+  ...(signed?{authorization:'Bearer '+signToken(sessionClaims({email:client}))}:{})},body});
+const mock=v=>new Response(JSON.stringify(v));
+const plan=()=>({schedule:Array.from({length:7},()=>({name:'',exercises:[]})),nutrition:{kcal:2000,protein:120,carbs:null,fat:null,guide:''},
+  steps:7000,sleepMinutes:480,workoutNotes:''});
+
+test('coach uses the signed identity, never a body-supplied actor, and API responses are not cached',async()=>{
+  const saved=fetch;
+  globalThis.fetch=async(u,o)=>{
+    assert.match(String(u),/\/devfit_coach_workspace$/);
+    assert.deepEqual(JSON.parse(o.body),{p_actor:client,p_op:'day',p_args:{id:validId,day:'2026-12-03'}});
+    return mock({status:'not_found'});
+  };
+  try{
+    const r=res();
+    await data(request({op:'coach',action:'day',id:validId,day:'2026-12-03',actor:'trainer@example.invalid',email:'someone-else@example.invalid'}),r);
+    assert.equal(r.code,404);assert.match(r.headers['Cache-Control'],/no-store/);
+  }finally{globalThis.fetch=saved;}
+});
+test('unsigned, invalid, and owner-only coaching requests are rejected before the coach RPC',async()=>{
+  const saved=fetch;let calls=0;
+  globalThis.fetch=async u=>{if(!String(u).includes('consume_devfit_rate_limit'))calls++;return mock({allowed:true});};
+  try{
+    const cases=[[{action:'home'},false,401],[{action:'setCoachRole',enabled:true},true,400],
+      [{action:'day',id:validId,day:'2026-02-30'},true,400],[{action:'sharing',id:validId,workouts:'true'},true,400]];
+    for(const [b,s,expected] of cases){const r=res();await data(request({op:'coach',...b},s),r);assert.equal(r.code,expected);}
+    const r=res();await admin(request({action:'setCoachRole',email:client,enabled:true,seats:2}),r);assert.equal(r.code,401);
+    assert.equal(calls,0);
+  }finally{globalThis.fetch=saved;}
+});
+test('owner cookie is the only path to trainer-role writes',async()=>{
+  const saved=fetch;
+  globalThis.fetch=async(u,o)=>{
+    assert.match(String(u),/\/devfit_coach_owner$/);
+    assert.deepEqual(JSON.parse(o.body),{p_email:client,p_enabled:true,p_seats:2});
+    return mock({status:'ok',enabled:true,seats:2});
+  };
+  try{
+    const r=res(),req=request({action:'setCoachRole',email:client.toUpperCase(),enabled:true,seats:2},false);
+    req.headers.cookie='devfit_admin_session='+signAdminSession();
+    await admin(req,r);assert.equal(r.code,200);assert.equal(r.body.enabled,true);
+  }finally{globalThis.fetch=saved;}
+});
+test('rate limiter gates new sharing but cannot block a request to stop sharing',async()=>{
+  const saved=fetch;let writes=0;
+  globalThis.fetch=async u=>{
+    if(String(u).includes('consume_devfit_rate_limit'))return mock({allowed:false,retry_after:25});
+    assert.match(String(u),/\/devfit_coach_workspace$/);writes++;return mock({status:'ok'});
+  };
+  try{
+    for(const [workouts,expected] of [[true,429],[false,200]]){
+      const r=res();await data(request({op:'coach',action:'sharing',id:validId,workouts,nutrition:false,checkins:false}),r);
+      assert.equal(r.code,expected);
+    }
+    assert.equal(writes,1);
+  }finally{globalThis.fetch=saved;}
+});
+test('structured plan permits one week and bounded values without admitting unrelated fields',()=>{
+  const clean=coachPlan({...plan(),email:client,tier:'pro',rawLog:{private:true}});
+  assert.equal(clean.email,undefined);assert.equal(clean.rawLog,undefined);
+  assert.equal(clean.nutrition.kcal,2000);assert.equal(clean.schedule.length,7);
+  for(const patch of [{steps:-1},{sleepMinutes:1441},{nutrition:{kcal:'2000'}},{schedule:[]}]){
+    assert.throws(()=>coachPlan({...plan(),...patch}));
+  }
+  const p=plan();p.schedule[0].exercises=[{name:'Lateral raise',sets:3,reps:15,load:7.5}];
+  assert.equal(coachPlan(p).schedule[0].exercises[0].load,7.5);
+  p.schedule[0].exercises[0].reps=null;assert.throws(()=>coachPlan(p));
+});

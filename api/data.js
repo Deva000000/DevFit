@@ -56,6 +56,10 @@ export default async function handler(req, res) {
   } };
 
   try {
+    if (op === 'coach') {
+      const {handleCoach}=await import('./_coach.js');
+      await handleCoach(res,email,body);return;
+    }
     if (op === 'submitStudent') { res.status(410).json({error:'student_verification_closed'});return; }
     if (op === 'studentStatus') {
       const {handleStudentOperation}=await import('./_students.js');

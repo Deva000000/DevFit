@@ -154,6 +154,10 @@ export default async function handler(req, res) {
   const email = String(body.email || '').trim().toLowerCase();
 
   try {
+    if(action==='coachRole'||action==='setCoachRole'){
+      const {handleCoachOwner}=await import('./_coach.js');
+      await handleCoachOwner(res,action,body);return;
+    }
     if(['studentRequests','studentProof','reviewStudent'].includes(action)){
       const {handleStudentAdmin}=await import('./_students.js');
       await handleStudentAdmin(res,action,body);return;

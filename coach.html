@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101014">
+  <meta name="robots" content="noindex">
+  <title>DevFit · Coaching</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="coach.css">
+  <script src="theme.js" defer></script>
+  <script src="devfit-auth.js" defer></script>
+  <script src="progress-model.js" defer></script>
+  <script src="devfit-db.js" defer></script>
+  <script src="coach-api.js" defer></script>
+  <script src="coach.js" defer></script>
+</head>
+<body class="coach-page">
+  <main class="coach-shell">
+    <header class="coach-head">
+      <a class="coach-back" href="settings.html#coaching-link-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to DevFit</a>
+      <div class="coach-title"><div class="coach-wordmark">Dev<b>Fit</b></div><h1 id="coach-heading">Coaching</h1><p id="coach-team"></p></div>
+      <button id="coach-invite-open" class="coach-primary" type="button" hidden>Invite client</button>
+    </header>
+    <nav id="coach-tabs" aria-label="Coach workspace" hidden>
+      <button type="button" data-view="today" aria-pressed="true">Today</button>
+      <button type="button" data-view="clients" aria-pressed="false">Clients</button>
+      <button type="button" data-view="setup" aria-pressed="false">Setup</button>
+    </nav>
+    <p id="coach-status" role="status" aria-live="polite">Checking your coaching access…</p>
+    <section id="coach-content" aria-label="Coaching content"></section>
+  </main>
+</body>
+</html>

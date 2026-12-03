@@ -1,0 +1,319 @@
+(function(){
+  'use strict';
+  const $=x=>document.getElementById(x);
+  const root=$('coach-content'),notice=$('coach-status'), tabs=$('coach-tabs'), invite=$('coach-invite-open');
+  const api=window.DevFitCoach;
+  const clientView=new URLSearchParams(location.search).get('view')==='client';
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const scopes={workouts:'Workout logs (exercises and sets)',nutrition:'Nutrition summary (calories and macros)',checkins:'Check-ins (weight, steps and sleep)'};
+  const labels={logged:'Workout logged',missing:'No workout logged',rest:'Rest day',not_shared:'Not shared',invited:'Invite pending'};
+  const number=(v,suffix='')=>v==null?'—':Number(v).toLocaleString('en-MY',{maximumFractionDigits:2})+suffix;
+  const sleep=v=>v==null?'—':Math.floor(v/60)+' h '+(v%60)+' min';
+  const blankPlan=()=>({schedule:days.map(()=>({name:'',exercises:[]})),nutrition:{kcal:null,protein:null,carbs:null,fat:null,guide:''},steps:null,sleepMinutes:null,workoutNotes:''});
+  let home, roster=[], view='today', date='', selected=null, epoch=0, inviteOpen=false, mutating=false;
+  let setupDraft=null,setupRevision=null,setupClient=null,setupDay=0,setupDirty=false;
+
+  // All client content and messages are text nodes, never markup.
+  function el(tag,attrs={},...children){
+    const node=document.createElement(tag);
+    for(const [k,v] of Object.entries(attrs)){
+      if(v==null)continue;
+      if(k==='class')node.className=v;
+      else if(k.startsWith('on'))node.addEventListener(k.slice(2),v);
+      else if(k==='checked'||k==='value')node[k]=v;
+      else node.setAttribute(k,v);
+    }
+    for(const c of children.flat())if(c!=null)node.append(c instanceof Node?c:document.createTextNode(String(c)));
+    return node;
+  }
+  const muted=s=>el('p',{class:'coach-muted'},s);
+  const panel=(...xs)=>el('section',{class:'coach-panel'},...xs);
+  const h=(s,level=2)=>el('h'+level,{},s);
+  const btn=(s,onclick,primary=false,extra={})=>el('button',{type:'button',onclick,class:primary?'coach-primary':'',...extra},s);
+  const submit=s=>el('button',{type:'submit',class:'coach-primary'},s);
+  const label=(s,input)=>el('label',{class:'coach-label'},s,input);
+  const field=(s,attrs={})=>{const input=el('input',attrs);return [label(s,input),input];};
+  const textarea=(s,value='',max=1800)=>{const input=el('textarea',{maxlength:max,value});return [label(s,input),input];};
+  const actions=(...xs)=>el('div',{class:'coach-actions'},...xs);
+  const detail=(name,value)=>el('div',{class:'coach-line'},el('span',{},name),el('strong',{},value));
+  const chevron=()=>{
+    const ico=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const p=document.createElementNS(ico.namespaceURI,'path');
+    ico.setAttribute('viewBox','0 0 24 24');ico.setAttribute('class','coach-chevron');ico.setAttribute('aria-hidden','true');
+    p.setAttribute('d','m9 6 6 6-6 6');ico.append(p);return ico;
+  };
+  const minDay=()=>new Date(Date.parse(home.today)-90*86400000).toISOString().slice(0,10);
+  function dateInput(){
+    return el('input',{type:'date','aria-label':'Activity date',value:date,min:minDay(),max:home.today,
+      onchange:e=>{if(e.target.value&&e.target.checkValidity()){date=e.target.value;draw();}}});
+  }
+  const fail=e=>{notice.textContent=e.message||'Something went wrong. Please retry.';};
+  async function write(control,fn){
+    if(mutating)return;
+    mutating=true;if(control)control.disabled=true;notice.textContent='Saving…';
+    try{await fn();}
+    catch(e){fail(e);}
+    finally{mutating=false;if(control)control.disabled=false;}
+  }
+  function leaveDraft(nextClient=selected,nextView=view){
+    if(setupDirty&&(view!==nextView||selected!==nextClient)&&!confirm('Discard unsent plan edits?'))return false;
+    if(view!==nextView||selected!==nextClient){setupDirty=false;setupClient=null;setupDraft=null;}
+    return true;
+  }
+  function switchView(next,client=selected){
+    if(mutating||!leaveDraft(client,next))return;
+    view=next;selected=client;draw();
+  }
+  async function boot(message=''){
+    const g=++epoch;
+    try{
+      const next=await api.request('home');
+      if(g!==epoch)return;
+      const followedToday=!date||date===home?.today;
+      home=next;if(followedToday)date=home.today;
+      await draw(message);
+    }catch(e){if(g===epoch){root.replaceChildren(btn('Try again',()=>boot()));fail(e);}}
+  }
+  function trainerHeader(){
+    const on=Boolean(home.trainer&&!clientView);
+    tabs.hidden=!on;invite.hidden=!on;
+    $('coach-heading').textContent=on?'Coach workspace':'My Trainer';
+    $('coach-team').textContent=on?(home.trainer.team||'Set up your team'):(home.connection?'Coached by '+home.connection.team:'');
+    for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
+    return on;
+  }
+  async function draw(message=''){
+    if(!home)return;
+    const g=++epoch;
+    notice.textContent=message;
+    if(!trainerHeader()){renderClient();return;}
+    if(!setupDirty)root.replaceChildren(muted('Loading your team…'));
+    try{
+      const rows=await api.request('roster',{day:date});
+      if(g!==epoch)return;
+      roster=rows.clients||[];
+      if(!roster.some(c=>c.id===selected&&c.state==='active'))selected=roster.find(c=>c.state==='active')?.id||null;
+      const frag=document.createDocumentFragment();
+      if(inviteOpen)frag.append(invitationForm());
+      if(view==='today')frag.append(todayPanel());
+      else {
+        if(view==='setup')frag.append(profileForm());
+        const client=roster.find(c=>c.id===selected);
+        let record;
+        if(client){
+          record=await api.request('day',{id:client.id,day:date});
+          if(g!==epoch)return;
+        }
+        frag.append(el('div',{class:'coach-split'},clientList(),client
+          ?(view==='setup'?planEditor(client,record):dayPanel(client,record)):panel(h(view==='setup'?'Client setup':'Daily updates'),muted('Accepted clients appear here. Invite a client to get started.'))));
+      }
+      root.replaceChildren(frag);
+    }catch(e){
+      if(g!==epoch)return;
+      // Do not retain another client's data after an access failure.
+      if(e.code==='forbidden'||e.code==='not_found'){
+        tabs.hidden=true;invite.hidden=true;$('coach-team').textContent='';setupDraft=null;setupClient=null;setupDirty=false;
+      }
+      root.replaceChildren(btn('Refresh workspace',()=>boot()));fail(e);
+    }
+  }
+  function todayPanel(){
+    const live=roster.filter(c=>c.state==='active');
+    const counters=[['logged','Trained'],['missing','No workout logged'],['rest','Rest day'],['not_shared','Not shared']];
+    const list=el('div',{class:'coach-table'},el('div',{class:'coach-table-head'},el('span',{},'Client'),el('span',{},'Status')));
+    for(const c of live)list.append(btn('',()=>switchView('clients',c.id),false,{class:'coach-row'}));
+    [...list.querySelectorAll('button')].forEach((row,i)=>{
+      const c=live[i];
+      row.append(el('strong',{},c.name),el('span',{class:'coach-pill '+c.training},labels[c.training]||'—'),chevron());
+    });
+    const pending=roster.filter(r=>r.state==='invited');
+    const out=panel(el('div',{class:'coach-toolbar'},h('Team activity'),el('div',{class:'coach-actions',style:'margin:0'},dateInput(),btn('Refresh',()=>boot()))),
+      el('div',{class:'coach-counts'},counters.map(([k,s])=>el('div',{},el('strong',{},live.filter(c=>c.training===k).length),s))),
+      live.length?list:muted('No connected clients yet. Send your first invite.'),
+      muted('Activity is based on synced logs in Malaysia time. No workout logged does not mean a session was missed.'));
+    if(pending.length)out.append(h('Pending invitations',3),...pending.map(c=>el('div',{class:'coach-line'},el('span',{},c.email),btn('Cancel invite',async e=>{
+      if(confirm('Cancel this invitation?'))await write(e.currentTarget,async()=>{await api.request('disconnect',{id:c.id});await draw('Invitation cancelled.');});
+    }))));
+    return out;
+  }
+  function invitationForm(){
+    const [entry,input]=field('Client’s DevFit email',{type:'email',required:'',maxlength:254,autocomplete:'email'});
+    const send=submit('Send invitation');
+    return panel(h('Invite client'),muted('The invite appears in My Trainer for that exact account. No logs are shared on acceptance.'),
+      el('form',{class:'coach-form-stack',onsubmit:async e=>{
+        e.preventDefault();await write(send,async()=>{await api.request('invite',{email:input.value});inviteOpen=false;await draw('Invitation ready. Ask your client to open DevFit → Settings → My Trainer.');});
+      }},entry,actions(send,btn('Close',()=>{inviteOpen=false;draw();}))));
+  }
+  function clientList(){
+    const list=el('div',{class:'coach-roster'});
+    for(const c of roster.filter(c=>c.state==='active'))list.append(btn(c.name,()=>switchView(view,c.id),false,{'aria-current':String(c.id===selected)}));
+    return el('aside',{class:'coach-aside'},h('Clients',3),list);
+  }
+  function formatSet(set){
+    if(set.reps!=null)return number(set.reps)+' × '+(set.weight==null?'bodyweight':number(set.weight,' kg'));
+    return [set.min!=null?number(set.min,' min'):'',set.km!=null?number(set.km,' km'):''].filter(Boolean).join(' · ');
+  }
+  function dayPanel(client,record){
+    const {shared,workouts,nutrition,checkin,freshness}=record;
+    const zones=[
+      el('section',{class:'coach-fieldset'},h('Workout',3),shared.workouts?(workouts?.length?workouts.map(x=>detail(x.name,x.sets.map(formatSet).join(' · '))):muted('No workout logged.')):muted('Not shared for this date.')),
+      el('section',{class:'coach-fieldset'},h('Nutrition',3),shared.nutrition?(nutrition?[detail('Calories',number(nutrition.kcal,' kcal')),detail('Protein',number(nutrition.protein,' g')),detail('Carbs',number(nutrition.carbs,' g')),detail('Fat',number(nutrition.fat,' g'))]:muted('No food logged.')):muted('Not shared for this date.')),
+      el('section',{class:'coach-fieldset'},h('Check-in',3),shared.checkins?[detail('Weight',number(checkin?.weight,' kg')),detail('Steps',number(checkin?.steps)),detail('Sleep',number(checkin?.sleep,' h'))]:muted('Not shared for this date.'))
+    ];
+    const [review,input]=textarea('Review','',2000);input.required=true;input.placeholder='What went well? What should change next?';
+    const send=submit('Send review');
+    let reviewRequest=null, previousNote='';
+    const form=el('form',{class:'coach-review',onsubmit:async e=>{
+      e.preventDefault();if(!input.value.trim())return;
+      if(input.value!==previousNote){reviewRequest=crypto.randomUUID();previousNote=input.value;}
+      await write(send,async()=>{await api.request('review',{id:client.id,day:record.day,note:input.value,requestId:reviewRequest});await draw('Review sent to '+client.name+'.');});
+    }},review,send);
+    const last=Object.values(freshness||{}).filter(Boolean).sort().at(-1);
+    return panel(el('div',{class:'coach-toolbar'},h(client.name),dateInput()),el('div',{class:'coach-information'},zones),
+      last?muted('Latest shared log upload: '+new Date(last).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur'})):null,
+      form,reviewList(record.reviews,'Reviews for this day'),actions(btn('Disconnect client',async e=>{
+        if(confirm('Disconnect this client? Your access to their logs ends immediately.'))await write(e.currentTarget,async()=>{
+          await api.request('disconnect',{id:client.id});selected=null;await draw('Client disconnected.');
+        });
+      })));
+  }
+  function reviewList(reviews=[],title='Coach reviews'){
+    if(!reviews?.length)return null;
+    return el('section',{class:'coach-fieldset',style:'margin-top:12px'},h(title,3),reviews.map(r=>el('div',{class:'coach-note'},
+      el('strong',{},r.day),el('p',{class:'coach-notes'},r.note))));
+  }
+  function profileForm(){
+    const t=home.trainer;
+    const [team,name]=field('Team name',{maxlength:60,minlength:2,required:'',value:t.team,placeholder:'A8fitness'});
+    const [contact,email]=field('Coaching contact email',{type:'email',maxlength:254,value:t.contactEmail});
+    const [tel,phone]=field('Coaching WhatsApp (with country code)',{type:'tel',maxlength:16,value:t.phone,placeholder:'+60123456789'});
+    const send=submit('Save trainer profile');
+    return panel(el('details',{open:t.team?null:''},el('summary',{},'Trainer profile · '+(t.team||'not set')),muted('Clients see these contact details after accepting. '+t.seats+' client slots.'),
+      el('form',{class:'coach-form-stack',onsubmit:async e=>{e.preventDefault();
+        if(setupDirty&&!confirm('Save your profile and discard unsent client plan edits?'))return;
+        await write(send,async()=>{
+          await api.request('profile',{team:name.value,contactEmail:email.value,phone:phone.value.trim().replace(/[ ()-]/g,'')});
+          setupDirty=false;setupDraft=null;await boot('Trainer profile saved.');
+        });
+      }},el('div',{class:'coach-grid'},team,contact,tel),actions(send))));
+  }
+  function numberField(title,obj,key,min,max,step=1){
+    const [wrapper,input]=field(title,{type:'number',min,max,step,value:obj[key]??''});
+    input.addEventListener('input',()=>{obj[key]=input.value===''?null:Number(input.value);setupDirty=true;});return wrapper;
+  }
+  function textField(title,obj,key,attributes={}){
+    const [wrapper,input]=field(title,{...attributes,value:obj[key]||''});
+    input.addEventListener('input',()=>{obj[key]=input.value;setupDirty=true;});return wrapper;
+  }
+  function notesField(title,obj,key){
+    const [wrapper,input]=textarea(title,obj[key]);input.addEventListener('input',()=>{obj[key]=input.value;setupDirty=true;});return wrapper;
+  }
+  function planEditor(client,record){
+    if(!setupDraft||setupClient!==client.id||(!setupDirty&&setupRevision!==record.revision)){
+      setupDraft=record.revision?structuredClone(record.plan):blankPlan();
+      setupRevision=record.revision;setupClient=client.id;
+    }
+    const draft=setupDraft;
+    const workout=el('div',{class:'coach-fieldset'},h('Workout schedule',3));
+    const dayChoice=el('select',{'aria-label':'Schedule day',onchange:e=>{setupDay=Number(e.target.value);paintDay();}});
+    days.forEach((name,i)=>dayChoice.append(el('option',{value:i},name)));
+    dayChoice.value=setupDay;
+    const dayFields=el('div');
+    workout.append(label('Day',dayChoice),dayFields,notesField('Workout cues',draft,'workoutNotes'));
+    function paintDay(){
+      const d=draft.schedule[setupDay];
+      const add=btn('Add exercise',()=>{if(d.exercises.length<12){d.exercises.push({name:'',sets:3,reps:10,load:null});setupDirty=true;paintDay();}});
+      add.disabled=d.exercises.length>=12;
+      dayFields.replaceChildren(textField('Workout name (optional)',d,'name',{maxlength:60}),
+        ...d.exercises.map((ex,i)=>el('div',{class:'coach-exercise'},
+          textField('Exercise',ex,'name',{maxlength:80,required:''}),
+          numberField('Sets',ex,'sets',1,30),numberField('Reps',ex,'reps',1,100),numberField('Load (kg)',ex,'load',0,1500,.01),
+          btn('Remove',()=>{d.exercises.splice(i,1);setupDirty=true;paintDay();}))),
+        ...(!d.exercises.length?[muted('No exercises: rest day.')]:[]),actions(add));
+    }
+    paintDay();
+    const nutrition=el('div',{class:'coach-fieldset'},h('Nutrition targets',3),el('div',{class:'coach-grid'},
+      numberField('Calories (kcal)',draft.nutrition,'kcal',1,15000),numberField('Protein (g)',draft.nutrition,'protein',0,2000),
+      numberField('Carbs (g)',draft.nutrition,'carbs',0,3000),numberField('Fat (g)',draft.nutrition,'fat',0,1500)),
+      notesField('Meals and diet guidance',draft.nutrition,'guide'));
+    const [sleepField,sleepInput]=field('Sleep (hours)',{type:'number',min:.25,max:24,step:'any',
+      value:draft.sleepMinutes==null?'':Number((draft.sleepMinutes/60).toFixed(2)),placeholder:'e.g. 7.5'});
+    sleepInput.addEventListener('input',()=>{draft.sleepMinutes=sleepInput.value===''?null:Math.round(Number(sleepInput.value)*60);setupDirty=true;});
+    const check=el('div',{class:'coach-fieldset'},h('Daily targets',3),el('div',{class:'coach-grid'},
+      numberField('Steps',draft,'steps',1,100000),sleepField));
+    const send=submit('Send plan');
+    return panel(h(client.name+' – Plan'),
+      muted('Set the weekly schedule, diet and daily targets. This publishes a coaching plan without overwriting personal logs or settings.'),
+      el('form',{onsubmit:async e=>{e.preventDefault();await write(send,async()=>{
+        const invalid=draft.schedule.findIndex(d=>d.exercises.some(x=>!x.name.trim()||x.sets==null||x.reps==null));
+        if(invalid>=0){setupDay=invalid;dayChoice.value=invalid;paintDay();throw Error('Complete the exercise name, sets and reps for '+days[invalid]+'.');}
+        await api.request('publish',{id:client.id,revision:setupRevision,plan:draft});
+        setupDirty=false;setupDraft=null;await draw('Plan sent to '+client.name+'.');
+      });}},el('div',{class:'coach-plan-grid'},workout,el('div',{},nutrition,check)),actions(send,
+        btn('Reload saved plan',()=>{if(!setupDirty||confirm('Discard unsent plan edits?')){setupDraft=null;setupDirty=false;draw();}}))));
+  }
+  function planReadOnly(plan){
+    if(!plan?.schedule?.length)return null;
+    const out=panel(h('Your assigned plan'),muted('Follow this plan and record your progress as usual in DevFit.'));
+    for(const [i,d] of plan.schedule.entries())out.append(el('details',{class:'coach-note'},el('summary',{},days[i]+(d.exercises.length?' · '+(d.name||'Workout'):' · Rest day')),
+      d.exercises.map(x=>detail(x.name,x.sets+' × '+x.reps+(x.load==null?'':' @ '+number(x.load,' kg'))))));
+    if(plan.workoutNotes)out.append(el('p',{class:'coach-notes'},plan.workoutNotes));
+    out.append(el('hr',{class:'coach-divider'}),h('Daily targets',3),detail('Calories',number(plan.nutrition.kcal,' kcal')),
+      detail('Protein',number(plan.nutrition.protein,' g')),detail('Carbs',number(plan.nutrition.carbs,' g')),detail('Fat',number(plan.nutrition.fat,' g')),
+      detail('Steps',number(plan.steps)),detail('Sleep',sleep(plan.sleepMinutes)));
+    if(plan.nutrition.guide)out.append(h('Diet guidance',3),el('p',{class:'coach-notes'},plan.nutrition.guide));
+    out.append(actions(el('a',{href:'workouts.html'},'Open Training'),el('a',{href:'nutrition.html'},'Open Nutrition')));
+    return out;
+  }
+  function renderClient(){
+    const main=el('div',{class:'coach-client'}), c=home.connection;
+    if(home.trainer)main.append(panel(el('a',{href:'coach.html'},'Open Coach workspace')));
+    if(!c){
+      const list=panel(h('Team invitations'),muted('Your trainer must invite your exact DevFit sign-in email.'));
+      for(const inv of home.invites||[])list.append(el('div',{class:'coach-note'},h(inv.team,3),muted('Joining shares no logs until you choose what to sync.'),actions(
+        btn('Accept invitation',e=>write(e.currentTarget,async()=>{await api.request('accept',{id:inv.id});await boot('Team joined. Choose what to share.');}),true),
+        btn('Decline',e=>write(e.currentTarget,async()=>{await api.request('disconnect',{id:inv.id});await boot('Invitation declined.');})))));
+      if(!home.invites?.length)list.append(muted('No invitations yet.'),btn('Refresh invitations',()=>boot()));
+      main.append(list);
+    }else{
+      const contact=actions();
+      if(c.contactEmail)contact.append(el('a',{href:'mailto:'+encodeURIComponent(c.contactEmail).replace('%40','@')},'Email trainer'));
+      if(/^\+[1-9]\d{6,14}$/.test(c.phone||''))contact.append(el('a',{href:'https://wa.me/'+c.phone.slice(1),target:'_blank',rel:'noopener noreferrer'},'WhatsApp trainer'));
+      const boxes={};
+      const sync=submit('Sync with trainer');
+      const form=el('form',{onsubmit:async e=>{
+        e.preventDefault();const share=Object.fromEntries(Object.entries(boxes).map(([k,v])=>[k,v.checked]));
+        if(!Object.values(share).some(Boolean)){notice.textContent='Select at least one category or choose Pause sharing.';return;}
+        await write(sync,async()=>{
+          await api.request('sharing',{id:c.id,...share});
+          const result=await window.DevFitDB?.forceSyncAll().catch(()=>null);
+          await boot(result?.ok?'Shared categories are synced. Future saved logs in these categories will be visible to your trainer.':'Sharing preferences saved. Latest logs may still be on this device; retry when connected.');
+        });
+      }});
+      for(const [key,title] of Object.entries(scopes)){
+        boxes[key]=el('input',{type:'checkbox',checked:Boolean(c.scopes?.[key])});
+        form.append(el('label',{class:'coach-check'},boxes[key],title));
+      }
+      form.append(actions(sync,btn('Pause sharing',e=>write(e.currentTarget,async()=>{
+        await api.request('sharing',{id:c.id,workouts:false,nutrition:false,checkins:false});await boot('Sharing paused. Your trainer cannot view your logs.');
+      }))));
+      main.append(panel(h(c.team),contact.children.length?contact:null,
+        el('hr',{class:'coach-divider'}),h('Sharing controls',3),
+        muted(c.sharedFrom?'Sharing selected categories from '+c.sharedFrom+'. Changing categories starts a new sharing period from today.':'Sharing is off. Choose what your trainer can see, then sync. Logs dated before the sharing start date stay private.'),
+        form,actions(btn('Disconnect trainer',async e=>{
+          if(confirm('Disconnect from '+c.team+'? Sharing stops and your personal logs stay intact.'))await write(e.currentTarget,async()=>{
+            await api.request('disconnect',{id:c.id});await boot('Disconnected. Your personal logs are unchanged.');
+          });
+        }))),planReadOnly(c.plan),reviewList(c.reviews));
+    }
+    root.replaceChildren(main);
+  }
+  tabs.addEventListener('click',e=>{const next=e.target.closest('button')?.dataset.view;if(next&&next!==view)switchView(next);});
+  invite.addEventListener('click',()=>{
+    if(mutating)return;inviteOpen=!inviteOpen;draw();
+  });
+  addEventListener('beforeunload',e=>{if(setupDirty){e.preventDefault();e.returnValue='';}});
+  addEventListener('pagehide',()=>{epoch++;root.replaceChildren();});
+  addEventListener('pageshow',e=>{if(e.persisted)boot();});
+  window.DevFitAuth.gate(()=>boot());
+})();

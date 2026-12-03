@@ -96,7 +96,7 @@
     .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
   @media (min-width:68rem){
-    .tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+    .tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
     #view-manage:not(.hide){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}
     #view-manage > .card{margin-bottom:0}
     #view-manage > .card:last-child{grid-column:1 / -1}
@@ -124,12 +124,32 @@
     <nav class="tabs" aria-label="Admin sections">
       <button id="tab-manage" class="on">Activate & Plans</button>
       <button id="tab-payments">Payments</button>
+      <button id="tab-coaches">Trainers</button>
       <button id="tab-support">Support</button>
       <button id="tab-logins">Logins & Devices</button>
       <button id="tab-security">Security & Blocklist</button>
       <button id="tab-errors">Production Alerts</button>
       <button id="tab-backups">Backups</button>
     </nav>
+
+    <div id="view-coaches" class="hide">
+      <div class="card">
+        <h2>Trainer access</h2>
+        <p class="hint">Look up a verified DevFit account, then approve a trainer and set their client seat limit. This does not grant Pro or reveal any client logs.</p>
+        <form id="coach-admin-form">
+          <label for="coach-admin-email">DevFit account email</label>
+          <input id="coach-admin-email" type="email" required maxlength="254" placeholder="trainer@gmail.com">
+          <button class="btn ghost" type="submit">Check access</button>
+          <div id="coach-admin-controls" class="hide">
+            <label for="coach-admin-seats">Client slots</label>
+            <input id="coach-admin-seats" type="number" min="1" max="50" value="10">
+            <button class="btn" type="button" id="coach-admin-approve">Approve / update trainer</button>
+            <button class="btn ghost" type="button" id="coach-admin-revoke">Revoke trainer access</button>
+          </div>
+        </form>
+        <p class="msg" id="coach-admin-status" role="status"></p>
+      </div>
+    </div>
 
     <!-- ===== SECURITY VIEW ===== -->
     <div id="view-security" class="hide">
@@ -1149,6 +1169,8 @@ async function refreshSecurity(){
 /* ---------- tabs ---------- */
 function showTab(which){
   var m=which==='manage';
+  $('tab-coaches').classList.toggle('on',which==='coaches');
+  $('view-coaches').classList.toggle('hide',which!=='coaches');
   var p=which==='payments', s=which==='support', l=which==='logins', q=which==='security', e=which==='errors', b=which==='backups';
   $('tab-manage').classList.toggle('on',m); $('tab-payments').classList.toggle('on',p); $('tab-support').classList.toggle('on',s); $('tab-logins').classList.toggle('on',l); $('tab-security').classList.toggle('on',q); $('tab-errors').classList.toggle('on',e); $('tab-backups').classList.toggle('on',b);
   $('view-manage').classList.toggle('hide',!m); $('view-payments').classList.toggle('hide',!p); $('view-support').classList.toggle('hide',!s); $('view-logins').classList.toggle('hide',!l); $('view-security').classList.toggle('hide',!q); $('view-errors').classList.toggle('hide',!e); $('view-backups').classList.toggle('hide',!b);
@@ -1158,6 +1180,48 @@ function showTab(which){
   if(q) refreshSecurity();
   if(e) refreshErrors();
 }
+
+$('tab-coaches').onclick=function(){showTab('coaches');};
+var managedCoachEmail='', coachLookupBusy=false;
+$('coach-admin-email').oninput=function(){
+  managedCoachEmail='';$('coach-admin-controls').classList.add('hide');$('coach-admin-status').textContent='';
+};
+function coachOwnerMessage(r){
+  if(r.status===200)return r.data.enabled?'Trainer approved'+(r.data.team?' · '+r.data.team:'')+' · '+r.data.seats+' slots':'Not approved as a trainer';
+  return r.status===404?'That account needs to sign in to DevFit first.':'Could not verify trainer access. Please retry.';
+}
+$('coach-admin-form').onsubmit=async function(e){
+  e.preventDefault();
+  if(coachLookupBusy)return;
+  coachLookupBusy=true;
+  managedCoachEmail='';$('coach-admin-controls').classList.add('hide');
+  var email=$('coach-admin-email').value.trim().toLowerCase();
+  try{
+    var r=await call('coachRole',{email:email});
+    if(email!==$('coach-admin-email').value.trim().toLowerCase())return;
+    msg($('coach-admin-status'),coachOwnerMessage(r),r.status===200);
+    if(r.status===200){
+      managedCoachEmail=email;$('coach-admin-seats').value=r.data.seats;
+      $('coach-admin-revoke').disabled=!r.data.enabled;
+      $('coach-admin-controls').classList.remove('hide');
+    }
+  }finally{coachLookupBusy=false;}
+};
+async function changeCoachRole(enabled){
+  if(coachLookupBusy||!managedCoachEmail)return;
+  var email=managedCoachEmail,seats=Number($('coach-admin-seats').value);
+  if(!Number.isInteger(seats)||seats<1||seats>50){msg($('coach-admin-status'),'Enter between 1 and 50 client slots.',false);return;}
+  if(!enabled&&!confirm('Revoke trainer access for '+email+' and disconnect their team? This will not affect personal logs or Pro access.'))return;
+  coachLookupBusy=true;
+  try{
+    var r=await call('setCoachRole',{email:email,enabled:enabled,seats:seats});
+    if(managedCoachEmail!==email)return;
+    msg($('coach-admin-status'),coachOwnerMessage(r),r.status===200);
+    if(r.status===200)$('coach-admin-revoke').disabled=!r.data.enabled;
+  }finally{coachLookupBusy=false;}
+}
+$('coach-admin-approve').onclick=function(){changeCoachRole(true);};
+$('coach-admin-revoke').onclick=function(){changeCoachRole(false);};
 
 /* ---------- payment settings ---------- */
 var payQrData = null;   // pending new QR (base64 data URL); null = keep existing

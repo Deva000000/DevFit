@@ -7,7 +7,7 @@
   if(!header||!owner||!auth.getToken())return;
   const TTL=90_000,readKey='devfit_inbox_read_v1::'+owner,peekKey='devfit_inbox_peek_v1';
   const items=new Map(),seen=new Set(read(localStorage,readKey,[],Array.isArray).filter(x=>typeof x==='string').slice(-600));
-  const actions={coach:['Open My Trainer','coach.html?view=client'],billing:['View billing','settings.html#billing-history'],training:['Open Training','workouts.html']};
+  const actions={coach:['Open My Trainer','coach.html?view=client'],billing:['View billing','settings.html#billing-history']};
   const labels={payment:'Payment',coach:'Coaching',record:'Training',program:'Access'};
   let nextOffset=null,loadedAt=0,loading=false,checking=false,lastMissing=[];
   let revision=0;
@@ -101,6 +101,35 @@
       markRead([item.id]);status.textContent='Invoice downloaded.';
     }catch(e){status.textContent=e.message;}finally{c.disabled=false;}
   }
+  function recordCard({exercise,metric,unit,sets}){
+    const numeric=new Intl.NumberFormat('en-MY',{maximumFractionDigits:2});
+    const reps=n=>numeric.format(n)+(n===1?' rep':' reps');
+    const card=el('div','df-pr-card');
+    const lead=el('div','df-pr-lead');
+    const message=el('div');
+    message.append(el('h3','df-pr-exercise',exercise),el('p','df-pr-achievement','Achieved a new personal record'));
+    const score=el('strong','df-pr-score',unit==='kg'?numeric.format(metric)+' kg':reps(metric));
+    lead.append(message,score);card.append(lead);
+    if(!Array.isArray(sets)||!sets.length)return card;
+    const setList=rows=>{
+      const list=el('ul','df-pr-sets');list.setAttribute('aria-label','Logged sets');
+      for(const s of rows){
+        const row=el('li','df-pr-set');
+        row.append(el('span','df-pr-set-label','Set '+s.number),el('span','df-pr-reps',reps(s.reps)));
+        const different=unit==='kg'?s.weight!==metric:s.weight>0;
+        if(different)row.append(el('span','df-pr-set-weight',s.weight>0?numeric.format(s.weight)+' kg':'Bodyweight'));
+        list.append(row);
+      }
+      return list;
+    };
+    card.append(setList(sets.slice(0,4)));
+    if(sets.length>4){
+      const more=el('details','df-pr-more');
+      more.append(el('summary','','Show '+(sets.length-4)+' more '+(sets.length===5?'set':'sets')),setList(sets.slice(4)));
+      card.append(more);
+    }
+    return card;
+  }
   function render(){
     const ordered=[...items.values()].sort((a,b)=>Date.parse(b.when)-Date.parse(a.when)||a.id.localeCompare(b.id));
     list.replaceChildren(...ordered.map(item=>{
@@ -108,7 +137,12 @@
       const meta=el('div','df-inbox-meta');
       const stamp=el('time','',when(item.when));stamp.dateTime=item.when;
       meta.append(el('span','',labels[item.kind]||'Update'),stamp);
-      row.append(meta,el('strong','',item.title),el('p','',item.detail));
+      row.append(meta);
+      if(item.kind==='record'&&item.scorecard){
+        row.classList.add('df-inbox-pr');
+        row.append(recordCard(item.scorecard));return row;
+      }
+      row.append(el('strong','',item.title),el('p','',item.detail));
       if(item.action==='invoice'){
         const link=button('Download invoice','df-inbox-action');link.onclick=()=>invoice(item,link);row.append(link);
       }else if(Object.hasOwn(actions,item.action)){

@@ -24,6 +24,19 @@ test('personal records build from dated retained logs and ignore baseline, ties,
   const rows=personalRecords(data,'2026-12-04');
   assert.deepEqual(rows.map(({when,detail})=>[when,detail]),[['2026-10-02','Bench press · 60 kg — nice work!'],['2026-10-04','Bench press · 12 reps — nice work!']]);
   assert.equal(new Set(rows.map(row=>row.id)).size,2);
+  assert.deepEqual(rows[1].scorecard,{exercise:'Bench press',metric:12,unit:'reps',sets:[{number:1,weight:0,reps:12}]});
+});
+test('PR scorecards keep real set numbers, reps and loads from the record workout only',()=>{
+  const day='2026-12-03';
+  const baseline=session('2026-12-02',45);
+  const otherWorkout=session(day,47.5,12);
+  const record={date:day,logs:[{name:'Bench press',sets:[{weight:50,reps:2},{weight:50,reps:5},
+    {weight:50,reps:''},{weight:40,reps:7}]}]};
+  const [row]=personalRecords({sessions:[baseline,otherWorkout,record],cycleArchive:[{sessions:[record]}]},'2026-12-04');
+  assert.equal(row.action,undefined);
+  assert.deepEqual(row.scorecard,{exercise:'Bench press',metric:50,unit:'kg',sets:[
+    {number:1,weight:50,reps:2},{number:2,weight:50,reps:5},{number:4,weight:40,reps:7}
+  ]});
 });
 test('only live paid orders offer invoice download; payment summaries contain no identifiers besides the account-scoped order ID',()=>{
   const items=paymentNotices([paid,{...paid,livemode:false},{...paid,status:'refunded'},{...paid,status:'pending',paid_at:null}],

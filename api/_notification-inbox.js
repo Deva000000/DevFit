@@ -22,11 +22,16 @@ export function personalRecords(data,today){
       const name=trim(log?.name,90);
       if(!name)continue;
       const key=name.toLowerCase().replace(/\s+/g,' ');
-      for(const s of arr(log.sets).slice(0,100)){
+      const sets=arr(log.sets).slice(0,100).flatMap((s,i)=>{
         const weight=Number(s?.weight??0),reps=Number(s?.reps);
-        if(!Number.isFinite(weight)||weight<0||weight>1500||!Number.isInteger(reps)||reps<1||reps>1000)continue;
+        if(!Number.isFinite(weight)||weight<0||weight>1500||!Number.isInteger(reps)||reps<1||reps>1000)return [];
+        return [{number:i+1,weight,reps}];
+      });
+      for(const {weight,reps} of sets){
         const mode=weight>0?'load':'reps',metric=weight>0?weight:reps,id=key+'\0'+mode;
-        if(!entries.has(id)||metric>entries.get(id).metric)entries.set(id,{name,mode,metric});
+        const best=entries.get(id);
+        // A scorecard belongs to one exercise log, even if the same lift was logged twice today.
+        if(!best||metric>best.metric||(metric===best.metric&&sets.length>best.sets.length))entries.set(id,{name,mode,metric,sets});
       }
     }
   }
@@ -36,7 +41,8 @@ export function personalRecords(data,today){
     if(previous===undefined||r.metric>previous){
       best.set(key,r.metric);
       if(previous!==undefined)records.push({id:'pr:'+sha256Hex(key+'\0'+d+'\0'+r.metric).slice(0,24),kind:'record',when:d,
-        title:'New personal record',detail:r.name+' · '+r.metric+(r.mode==='load'?' kg':' reps')+' — nice work!',action:'training'});
+        title:'New personal record',detail:r.name+' · '+r.metric+(r.mode==='load'?' kg':' reps')+' — nice work!',
+        scorecard:{exercise:r.name,metric:r.metric,unit:r.mode==='load'?'kg':'reps',sets:r.sets}});
     }
   }
   return records.slice(-180);

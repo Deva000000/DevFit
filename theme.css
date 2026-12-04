@@ -1205,6 +1205,18 @@ html[data-theme="light"] .app-sub{color:#6a6157 !important;}
 .df-inbox-more{width:100%;margin-top:12px}
 html[data-theme="light"] .df-inbox,html[data-theme="light"] .df-inbox-bell{--df-inbox-bg:#fff;--df-inbox-raise:#f4f2f0;--df-inbox-ink:#28242b;--df-inbox-muted:#5e5662;--df-inbox-border:#d5cfd7}
 .df-inbox :focus-visible,.df-inbox-bell:focus-visible{outline:2px solid #e6444a;outline-offset:2px}
+.df-inbox-pr{background:var(--df-inbox-raise)}
+.df-pr-card{margin-top:6px}
+.df-pr-lead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.df-inbox .df-pr-exercise{margin:0;font-size:16px;line-height:1.25;letter-spacing:-.015em;color:var(--df-inbox-ink)}
+.df-pr-achievement{font-size:12px}
+.df-inbox .df-pr-score{flex:none;margin:0;padding:4px 8px;border:1px solid #df565d;border-radius:8px;color:#ff9298;font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-theme="light"] .df-inbox .df-pr-score{color:#a71921}
+.df-pr-sets{display:grid;gap:4px;list-style:none;margin:7px 0 0;padding:0}
+.df-pr-set{display:grid;grid-template-columns:minmax(62px,1fr) auto auto;gap:9px;align-items:center;padding:3px 6px;border-radius:5px;background:var(--df-inbox-bg);font-size:12px;font-variant-numeric:tabular-nums}
+.df-pr-set-label,.df-pr-set-weight{color:var(--df-inbox-muted)}
+.df-pr-reps{font-weight:700}
+.df-pr-more summary{cursor:pointer;margin-top:7px;color:var(--df-inbox-muted);font-size:12px}
 
 /* Mobile browsers, especially Safari and installed iOS PWAs, zoom the entire
    page when a focused form control renders below 16px. Keep pinch-to-zoom and

@@ -98,14 +98,14 @@ const SHELL_HASHES = {
   "./report-engine.js": "bf996dac117eba05986907dab6de918e77a8b6e8d541db196a374223ff1f96b5",
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
-  "./theme.css": "b9248d02021902fc52c45ae7e8d9a8c0c4b99f925cca27ea9cbc0dc4760a1245",
+  "./theme.css": "efeda7dfb7136182fe81a8f429af280656951d877bd3a4578b6fcfddf4a3a442",
   "./coach.css": "4e36bd1ce70bc08daaa90379f933d400957f64dd4a487b3f2a8522e06424eb95",
   "./coach-api.js": "80ffab0b1c6a09b259ad9b4246ca4471e387f744dae155f8169eb897ebc615ef",
-  "./notifications.js": "97ec7bcfca9880533d96a6b8ef32986f5d102cdd60061a1732a64540e12aef82",
+  "./notifications.js": "6fcc12a9876f6899920c4740b6e1dd4592ed0f630335a4bbb68420a37d12f91d",
   "./coach.js": "020b0c446b7c940495890f06b5ecdd02f14622ef5f7bbb1f416b88f075de6417",
   "./theme.js": "e3f8156550f06bc900432207523dc0ef2b0e7cbc75f95b1939e1d739910688ef"
 };
-const RELEASE_ID = "063147029e855ac0e388394d1e5d7fb7c44c17d6ab6b732eb049afc571bc2aae";
+const RELEASE_ID = "88bbfb025e92454919d43e6392c47e99315a6bd6a68d8cb6b29fa99066102aa6";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

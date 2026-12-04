@@ -45,19 +45,35 @@ export function normalizeCoachPhone(value){
 
 export function coachPlan(input){
   const p=object(input),n=object(p.nutrition);
+  const decimal=(v,max)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>max)throw Error('invalid');return Math.round(v*100)/100;};
+  const macros=v=>Object.fromEntries(Object.entries({cal:20000,p:2500,c:3500,f:2000}).map(([key,max])=>[key,decimal(v[key],max)]));
   if(!Array.isArray(p.schedule)||p.schedule.length!==7)throw Error('invalid');
   const schedule=p.schedule.map(inputDay=>{
     const d=object(inputDay);
     if(!Array.isArray(d.exercises)||d.exercises.length>12)throw Error('invalid');
     return {name:clean(d.name,60),exercises:d.exercises.map(inputEx=>{
       const ex=object(inputEx);
+      const name=clean(ex.name,80,1);
+      if(ex.kind==='cardio')return {kind:'cardio',name,minutes:ex.minutes==null?null:decimal(ex.minutes,1440),km:ex.km==null?null:decimal(ex.km,1000)};
       const load=ex.load;
       if(load!==null&&(typeof load!=='number'||!Number.isFinite(load)||load<0||load>1500||Math.round(load*100)/100!==load))throw Error('invalid');
-      return {name:clean(ex.name,80,1),sets:integer(ex.sets,1,30),reps:integer(ex.reps,1,100),load};
+      return {name,sets:integer(ex.sets,1,30),reps:integer(ex.reps,1,1000),load};
     })};
   });
   const plan={schedule,nutrition:{kcal:target(n.kcal,1,15000),protein:target(n.protein,0,2000),carbs:target(n.carbs,0,3000),fat:target(n.fat,0,1500),
     guide:clean(n.guide,1800)},steps:target(p.steps,1,100000),sleepMinutes:target(p.sleepMinutes,1,1440),workoutNotes:clean(p.workoutNotes,1800)};
+  if(n.meals!==undefined){
+    if(!Array.isArray(n.meals)||n.meals.length>8)throw Error('invalid');
+    plan.nutrition.meals=n.meals.map(m=>{
+      m=object(m);
+      if(!Array.isArray(m.items)||m.items.length>16)throw Error('invalid');
+      return {name:clean(m.name,60,1),items:m.items.map(it=>{
+        it=object(it);
+        return {name:clean(it.name,150,1),brand:clean(it.brand??'',100),grams:it.grams==null?null:decimal(it.grams,10000),
+          base:it.base==null?null:macros(object(it.base)),...macros(it)};
+      })};
+    });
+  }
   if(Buffer.byteLength(JSON.stringify(plan))>20000)throw Error('invalid');
   return plan;
 }

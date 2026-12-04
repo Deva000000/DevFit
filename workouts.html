@@ -317,6 +317,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script defer src="theme.js"></script>
 <script src="input-limits.js"></script>
 <script src="devfit-auth.js"></script>
+<script src="coach-plan-bridge.js"></script>
 </head>
 <body>
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
@@ -368,7 +369,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- PLAN VIEW -->
   <div id="view-plan" style="display:none">
-    <div class="card">
+    <div class="card coach-native-personal">
       <div class="section-label">Program details</div>
       <input type="text" class="inp" id="plan-name" placeholder="Program name (e.g. 8-Week Hypertrophy)" style="margin-bottom:8px">
       <input type="text" class="inp" id="plan-client" placeholder="Client / athlete name (optional)">
@@ -380,7 +381,7 @@ html.nosplash #devfit-splash{display:none!important}
       <button class="add-btn" id="add-workout-btn">+ Add workout</button>
       <div style="font-size:11px;color:#aaa;margin-top:10px;line-height:1.4">Set up your routine. Update target sets/reps every few weeks as the client progresses.</div>
     </div>
-    <div class="card">
+    <div class="card coach-native-personal">
       <div class="section-label">Plan library</div>
       <div class="plan-lib-actions">
         <button class="lib-btn save" id="save-plan-btn" type="button">＋ Save current plan</button>
@@ -389,7 +390,7 @@ html.nosplash #devfit-splash{display:none!important}
       <div id="plan-lib-list"></div>
       <div class="lib-hint">Save your routine under a name — keep several mesocycles, or build a client's plan, share the PDF, then load your own back.</div>
     </div>
-    <div class="card">
+    <div class="card coach-native-personal">
       <div class="section-label">New mesocycle</div>
       <div id="meso-state" class="meso-state"></div>
       <button class="lib-btn save" id="new-meso-btn" type="button" style="width:100%">↻ Start a new mesocycle</button>
@@ -401,8 +402,8 @@ html.nosplash #devfit-splash{display:none!important}
     <div class="card">
       <div class="section-label">Summary / coach notes</div>
       <textarea id="plan-notes" class="inp" rows="3" placeholder="Add any guidance — warm-up, rest times, progression rules, cardio, diet reminders…" style="resize:vertical;min-height:70px;font-family:'DM Sans',system-ui,sans-serif"></textarea>
-      <button class="share-btn" id="share-plan-btn" style="margin-top:12px">⤓ Share Program PDF</button>
-      <div style="font-size:11px;color:#aaa;margin-top:8px;line-height:1.4">Generates a branded DevFit PDF of the full routine to send to your client or friends.</div>
+      <button class="share-btn coach-native-personal" id="share-plan-btn" style="margin-top:12px">⤓ Share Program PDF</button>
+      <div class="coach-native-personal" style="font-size:11px;color:#aaa;margin-top:8px;line-height:1.4">Generates a branded DevFit PDF of the full routine to send to your client or friends.</div>
     </div>
   </div>
 
@@ -502,6 +503,9 @@ function paywallHTML(featureName){
 }
 
 const KEY='devfitTrainingV1';
+const trainerDraft=new URLSearchParams(location.search).has('coachDraft');
+let assignedCoachPlan=null;
+let selectAssigned=new URLSearchParams(location.search).has('assigned');
 
 // ---------- LOCAL SAFETY NET ----------
 // This device is the only copy now, so the two ways storage silently eats a
@@ -521,6 +525,7 @@ function snapshots(){
   catch(e){ return []; }
 }
 function load(){
+  if(trainerDraft)return DevFitCoachPlan.draftTraining();
   let raw=null;
   try{ raw=localStorage.getItem(KEY); }catch(e){}
   if(raw){
@@ -560,6 +565,11 @@ function safetySnapshot(){
 let data=load();
 function save(){
   if(typeof invalidateExNames==='function') invalidateExNames();
+  if(trainerDraft){
+    try{DevFitCoachPlan.saveTraining(data);DevFitCoachPlan.setSaveError(false);}
+    catch(_){DevFitCoachPlan.setSaveError(true);}
+    return;
+  }
   // Stamp the day being edited. The cloud merge unions sessions from every
   // device, so it needs to know a session was touched just now — that is what
   // lets a real edit outrank a delete that happened elsewhere earlier.
@@ -613,7 +623,7 @@ document.querySelectorAll('.mode-btn').forEach(btn=>{
     document.getElementById('view-plan').style.display    = currentMode==='plan'?'':'none';
     document.getElementById('view-progress').style.display= currentMode==='progress'?'':'none';
     if(currentMode==='log')      renderLog(true);
-    if(currentMode==='plan')   { renderPlan(); loadPlanMeta(); renderPlanLibrary(); renderMesoCard(); }
+    if(currentMode==='plan')   { renderPlan(); loadPlanMeta(); if(!trainerDraft){renderPlanLibrary();renderMesoCard();} }
     // Progress was prepared above only after authoritative server approval.
   });
 });
@@ -760,6 +770,7 @@ function bindPlanReordering(list){
 
 function renderPlan(){
   const list=document.getElementById('plan-list');
+  document.getElementById('add-workout-btn').hidden=trainerDraft&&data.plan.workouts.length>0;
   list.innerHTML='';
   if(!data.plan.workouts.length){
     list.innerHTML='<div class="empty-msg">No workouts yet. Tap below to add your first one.</div>';
@@ -810,6 +821,7 @@ function renderPlan(){
   bindPlanReordering(list);
 
   list.querySelectorAll('input[data-f]').forEach(inp=>{
+    if(trainerDraft&&inp.dataset.f==='name')inp.maxLength=inp.dataset.ex?80:60;
     const bounds=window.DevFitLimits && DevFitLimits.ranges[inp.dataset.f];
     if(bounds){
       inp.min=bounds[0]; inp.max=bounds[1]; inp.step=bounds[2];
@@ -862,21 +874,25 @@ function renderPlan(){
   list.querySelectorAll('[data-add-ex]').forEach(b=>{
     b.addEventListener('click',()=>{
       const w=data.plan.workouts.find(x=>x.id===b.dataset.addEx);
-      if(!w) return;
-      w.exercises.push({id:uid(),name:'',tSets:'',tReps:''});
+      if(!w||(trainerDraft&&w.exercises.length>=12)) return;
+      w.exercises.push({id:uid(),name:'',...(trainerDraft?{type:'strength'}:{}),tSets:'',tReps:''});
       save(); renderPlan();
     });
   });
   list.querySelectorAll('[data-add-cardio]').forEach(b=>{
     b.addEventListener('click',()=>{
       const w=data.plan.workouts.find(x=>x.id===b.dataset.addCardio);
-      if(!w) return;
+      if(!w||(trainerDraft&&w.exercises.length>=12)) return;
       w.exercises.push({id:uid(),name:'',type:'cardio',tMin:'',tKm:''});
       save(); renderPlan();
     });
   });
+  if(trainerDraft&&data.plan.workouts[0]?.exercises.length>=12){
+    list.querySelectorAll('[data-add-ex],[data-add-cardio]').forEach(b=>{b.disabled=true;b.title='Maximum of 12 exercises per day';});
+  }
 }
 document.getElementById('add-workout-btn').addEventListener('click',()=>{
+  if(trainerDraft&&data.plan.workouts.length)return;
   data.plan.workouts.push({id:uid(),name:'',exercises:[]});
   save(); renderPlan();
 });
@@ -888,7 +904,7 @@ function loadPlanMeta(){
   const t=document.getElementById('plan-notes');
   if(n) n.value=data.plan.name||'';
   if(t) t.value=data.plan.notes||'';
-  if(c){
+  if(c&&!trainerDraft){
     let client=data.plan.client||'';
     if(!client){ try{ client=JSON.parse(localStorage.getItem('progressLog2')||'{}').clientName||''; }catch(e){} }
     c.value=client;
@@ -996,12 +1012,13 @@ function findSession(date,wId){
   if(!sameDay.length) return null;
   const byId=sameDay.find(s=>s.workoutId===wId);
   if(byId) return byId;
+  if(isAssignedWorkout(wId))return null;
   const w=data.plan.workouts.find(x=>x.id===wId);
   const key=exKey((w&&w.name)||'');
   if(!key) return null;
   // Only adopt a session that isn't already spoken for by a workout still in the plan.
   const live=new Set(data.plan.workouts.map(x=>x.id));
-  const byName=sameDay.find(s=>!live.has(s.workoutId) &&
+  const byName=sameDay.find(s=>!isAssignedWorkout(s.workoutId)&&!live.has(s.workoutId) &&
     exKey(s.workoutName||wkNameIndex().get(s.workoutId)||'')===key);
   if(byName){
     byName.workoutId=wId;
@@ -1213,7 +1230,7 @@ function isTimedActivity(name){ return activityCategory(name)!=='distance'; }
 // An exercise is cardio if explicitly tagged (type==='cardio') OR its name looks
 // like cardio. The explicit tag means users can add "Stairmaster" etc. via the
 // "+ Cardio" button without needing a magic keyword.
-function exIsCardio(ex){ return !!ex && (ex.type==='cardio' || isCardio(ex.name)); }
+function exIsCardio(ex){ return !!ex && (ex.type==='cardio' || (ex.type!=='strength'&&isCardio(ex.name))); }
 // One log "set" for cardio holds {min, km}; pace is derived.
 // The exercise NAME is stamped onto every log row. Ids are regenerated whenever a
 // plan is rebuilt, so the name is the only durable link back to the lift — without
@@ -1447,7 +1464,7 @@ let selectedWorkoutId='';
 const RESUME_KEY='devfit_logResume';
 function saveResume(){
   try{
-    if(currentMode!=='log') return;
+    if(trainerDraft||currentMode!=='log') return;
     localStorage.setItem(RESUME_KEY, JSON.stringify({
       wk: selectedWorkoutId,
       date: (document.getElementById('log-date')||{}).value || todayStr(),
@@ -1457,6 +1474,7 @@ function saveResume(){
   }catch(e){}
 }
 function readResume(){
+  if(trainerDraft)return null;
   try{
     const r=JSON.parse(localStorage.getItem(RESUME_KEY)||'null');
     if(!r || (Date.now()-(r.ts||0)) > 12*3600*1000) return null;  // ignore stale (>12h)
@@ -1472,8 +1490,16 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 window.addEventListener('pagehide',saveResume);
 // Auto-pick the workout to log: resume one already logged on this date, else the
 // least-recently trained (simple rotation), else the first in plan order.
-function autoPickWorkout(date){
-  const ws=data.plan.workouts;
+function isAssignedWorkout(id){return typeof id==='string'&&/^assigned-[a-f0-9-]{36}-[0-6]-r\d+$/.test(id);}
+function logWorkouts(date){
+  const assigned=window.DevFitCoach?.sameAccount()?DevFitCoachPlan.forDay(assignedCoachPlan,date):null;
+  const historical=data.sessions.filter(s=>s.date===date&&isAssignedWorkout(s.workoutId)&&s.workoutId!==assigned?.id).map(s=>({
+    id:s.workoutId,name:s.workoutName||'Coach workout',history:true,
+    exercises:(s.logs||[]).filter(logHasData).map(l=>({id:l.exId,name:l.name||'Exercise',type:l.sets?.some(set=>'min' in set)?'cardio':'strength'}))
+  })).filter(w=>w.exercises.length);
+  return [...(assigned?[assigned]:[]),...data.plan.workouts,...historical];
+}
+function autoPickWorkout(date,ws=logWorkouts(date)){
   if(!ws.length) return '';
   const existing=data.sessions.find(s=>s.date===date && ws.find(w=>w.id===s.workoutId));
   if(existing) return existing.workoutId;
@@ -1583,7 +1609,7 @@ document.getElementById('del-session-btn').addEventListener('click',()=>{
   const wId=selectedWorkoutId;
   const idx=data.sessions.findIndex(s=>s.date===date && s.workoutId===wId);
   if(idx<0){ toast('Nothing logged on this day'); return; }
-  const wName=(data.plan.workouts.find(w=>w.id===wId)||{}).name||'this workout';
+  const wName=data.sessions[idx].workoutName||(data.plan.workouts.find(w=>w.id===wId)||{}).name||'this workout';
   if(!confirm('Delete the '+wName+' log for '+date+'?\n\nThis removes just this one day. It cannot be undone.')) return;
   tombstone([data.sessions[idx]]);
   data.sessions.splice(idx,1);
@@ -1610,15 +1636,16 @@ function renderLog(jumpToLast){
   shareBtn.disabled=true;
   shareBtn.style.display='none';
 
-  if(!data.plan.workouts.length){
+  const choices=logWorkouts(date);
+  if(!choices.length){
     chips.innerHTML='';
     area.innerHTML='<div class="session-empty">No workouts in your plan yet.<br><br>Switch to <strong>Edit Plan</strong> to create one.</div>';
     return;
   }
 
   // Auto-select if nothing chosen yet (or the chosen one was deleted)
-  if(!selectedWorkoutId || !data.plan.workouts.find(w=>w.id===selectedWorkoutId)){
-    selectedWorkoutId=autoPickWorkout(date);
+  if(!selectedWorkoutId || !choices.find(w=>w.id===selectedWorkoutId)){
+    selectedWorkoutId=autoPickWorkout(date,choices);
   }
   const wId=selectedWorkoutId;
 
@@ -1633,12 +1660,12 @@ function renderLog(jumpToLast){
   if(_lbl){ const wk=weekOfDate(date); _lbl.textContent = wk===null ? "Today's session" : (wk<0 ? 'Session · before program start' : 'Session · Week '+(wk+1)); }
 
   // Render workout chips (tap to switch — no dropdown)
-  chips.innerHTML=data.plan.workouts.map(w=>
-    `<button type="button" class="wk-chip${w.id===wId?' active':''}" data-wid="${w.id}">${escapeHTML(w.name||'(unnamed)')}</button>`
+  chips.innerHTML=choices.map(w=>
+    `<button type="button" class="wk-chip${w.id===wId?' active':''}" data-wid="${w.id}">${isAssignedWorkout(w.id)?(w.history?'Past coach · ':'Coach · '):''}${escapeHTML(w.name||'(unnamed)')}</button>`
   ).join('');
   chips.querySelectorAll('.wk-chip').forEach(b=>b.addEventListener('click',()=>{ selectedWorkoutId=b.dataset.wid; saveResume(); renderLog(true); }));
 
-  const w=data.plan.workouts.find(x=>x.id===wId);
+  const w=choices.find(x=>x.id===wId);
   if(!w){area.innerHTML='';return;}
 
   let sess=findSession(date,wId);
@@ -1749,7 +1776,7 @@ function renderLog(jumpToLast){
 
     // ----- STRENGTH: sets × reps × weight -----
     let metaParts=[];
-    if(ex.tSets&&ex.tReps) metaParts.push(`<span class="log-ex-target">Target ${ex.tSets}×${ex.tReps}</span>`);
+    if(ex.tSets&&ex.tReps) metaParts.push(`<span class="log-ex-target">Target ${ex.tSets}×${ex.tReps}${Number(ex.tLoad)>0?' @ '+Number(ex.tLoad)+' kg':''}</span>`);
     if(last){
       const lb=bestSet(last.log.sets);
       // A set logged without a weight is "9 reps", not "9×0kg" — printing the zero
@@ -2075,7 +2102,7 @@ let currentShareTheme = 'light'; // light | dark | transparent
 async function openShareModal(){
   if(!currentSession || !currentSession.sess) return;
   const sess=currentSession.sess;
-  const w=data.plan.workouts.find(x=>x.id===sess.workoutId);
+  const w=logWorkouts(sess.date).find(x=>x.id===sess.workoutId);
   if(!w) return;
   // Ensure the Inter wordmark font is ready before the first canvas draw
   try{ await document.fonts.load('italic 700 75px "Inter"'); }catch(e){}
@@ -2094,7 +2121,7 @@ async function openShareModal(){
 function rerenderShareCard(){
   if(!currentSession || !currentSession.sess) return;
   const sess=currentSession.sess;
-  const w=data.plan.workouts.find(x=>x.id===sess.workoutId);
+  const w=logWorkouts(sess.date).find(x=>x.id===sess.workoutId);
   if(!w) return;
   const canvas=document.getElementById('export-canvas');
   drawExportCard(canvas, w, sess, currentShareTheme);
@@ -2604,6 +2631,7 @@ if('serviceWorker' in navigator){
 // Re-link anything a past plan rebuild orphaned BEFORE the first render, so the
 // log opens with the history already attached rather than showing blanks first.
 (function(){
+  if(trainerDraft)return;
   try{
     const r=repairHistory();
     if(r.changed){
@@ -2612,7 +2640,10 @@ if('serviceWorker' in navigator){
     }
   }catch(e){ console.warn('[DevFit] history repair skipped:',e); }
 })();
-renderLog(true);
+if(trainerDraft){
+  DevFitCoachPlan.mount('training',()=>{data=DevFitCoachPlan.draftTraining();renderPlan();loadPlanMeta();});
+  if(DevFitCoachPlan.active)document.querySelector('[data-mode="plan"]').click();
+}
 // Resume scroll position if the OS reloaded a backgrounded session (same day).
 (function(){
   const r=readResume();
@@ -2640,7 +2671,24 @@ body{padding-bottom:104px!important}
 <script src="coach-api.js"></script>
 <script src="notifications.js"></script>
 <script>
-if(typeof DevFitDB!=='undefined'){
+if(!trainerDraft){
+  renderLog(true);
+  DevFitCoach.watchAssignment(connection=>{
+    const changed=connection?.id!==assignedCoachPlan?.id||connection?.revision!==assignedCoachPlan?.revision;
+    assignedCoachPlan=connection;
+    if(!changed)return;
+    const assigned=DevFitCoachPlan.forDay(connection,document.getElementById('log-date').value||todayStr());
+    const draw=()=>{
+      if(currentMode!=='log')return;
+      if(selectAssigned&&assigned){selectedWorkoutId=assigned.id;selectAssigned=false;}
+      renderLog();
+    };
+    const editing=document.activeElement;
+    if(editing?.closest('#view-log')&&editing.matches('input,textarea'))editing.addEventListener('blur',draw,{once:true});
+    else draw();
+  });
+}
+if(!trainerDraft&&typeof DevFitDB!=='undefined'){
   DevFitDB.cloudSync('workouts','devfitTrainingV1',function(d){
     const previous=currentSession&&currentSession.sess;
     data=d;

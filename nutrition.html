@@ -268,6 +268,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script src="devfit-pdf.js"></script><!-- named PDF downloads -->
 <script defer src="theme.js"></script>
 <script src="devfit-auth.js"></script>
+<script src="coach-plan-bridge.js"></script>
 <script src="food-search-client.js"></script>
 </head>
 <body>
@@ -301,6 +302,10 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- ===== TODAY PANE ===== -->
   <div class="diet-pane" id="pane-today">
+    <details class="card coach-meals" id="coach-meals" hidden>
+      <summary>Your coach’s meal plan</summary>
+      <div id="coach-meal-list"></div>
+    </details>
     <div class="card">
       <div class="date-bar">
         <button id="prev-day" aria-label="Previous day">‹</button>
@@ -383,7 +388,7 @@ html.nosplash #devfit-splash{display:none!important}
   <div class="diet-pane" id="pane-targets" hidden>
 
     <!-- MACRO CALCULATOR -->
-    <div class="card">
+    <div class="card coach-native-personal">
       <div>
         <div class="section-label" style="margin-bottom:2px">Macro calculator</div>
         <div class="ch">Built for real life — your job and your training, counted separately.</div>
@@ -588,6 +593,8 @@ function applyNutritionTierGates(){
 }
 
 const KEY='devfitNutritionV2';
+const trainerDraft=new URLSearchParams(location.search).has('coachDraft');
+let assignedCoachPlan=null;
 
 // Unreadable data must never be handed back as an empty diary — the next edit
 // would save that emptiness straight over the only copy. Quarantine the bytes and
@@ -599,6 +606,7 @@ const KEY='devfitNutritionV2';
 // quarantine happened but saving was never actually paused.
 let loadFailed=false;
 function load(){
+  if(trainerDraft)return DevFitCoachPlan.draftNutrition(todayStr());
   try{
     const raw=localStorage.getItem(KEY);
     if(raw){
@@ -636,6 +644,11 @@ function load(){
 let data=load();
 let _saveWarned=false;
 function save(){
+  if(trainerDraft){
+    try{DevFitCoachPlan.saveNutrition(data,currentDate);DevFitCoachPlan.setSaveError(false);}
+    catch(_){DevFitCoachPlan.setSaveError(true);}
+    return;
+  }
   if(loadFailed) return;   // storage holds data we could not read — do not clobber it
   if(data.days&&data.days[currentDate]) data.days[currentDate].mts=Math.max(Date.now(),data.days[currentDate].mts||0);
   try{
@@ -737,7 +750,7 @@ document.getElementById('date-pick').value=currentDate;
 // so customising protein keeps the calorie total honest.
 ['cal','p','c','f'].forEach(k=>{
   const el=document.getElementById('t-'+k);
-  el.value=data.targets[k]||'';
+  el.value=data.targets[k]??'';
   el.addEventListener('input',e=>{
     data.targets[k]=e.target.value===''?'':Number(e.target.value);
     if(k==='p'||k==='c'||k==='f'){
@@ -756,6 +769,7 @@ document.getElementById('date-pick').value=currentDate;
 
 // ── MACRO CALCULATOR ──────────────────────────────────────────────
 (function(){
+  if(trainerDraft)return;
   if(!data.calc) data.calc={age:'',ht:'',wt:'',bf:'',sex:'',job:'',days:'',int:'',goal:'',adjust:''};
   const C=data.calc;
   if(C.bf===undefined) C.bf='';
@@ -882,11 +896,13 @@ document.getElementById('date-pick').value=currentDate;
 document.getElementById('prev-day').addEventListener('click',()=>shiftDate(-1));
 document.getElementById('next-day').addEventListener('click',()=>shiftDate(1));
 document.getElementById('date-pick').addEventListener('change',e=>{
+  if(trainerDraft)return;
   currentDate=e.target.value||todayStr();
   renderDay();
 });
 
 function shiftDate(delta){
+  if(trainerDraft)return;
   const d=new Date(currentDate);
   d.setDate(d.getDate()+delta);
   currentDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -909,9 +925,48 @@ function renderDay(){
   if(wb){ const wk=weekOfDate(currentDate); wb.textContent = wk===null ? '' : (wk<0 ? 'Before program start' : 'Program Week '+(wk+1)); }
   renderSummary();
   renderMeals();
+  renderAssignedMeals();
+  if(trainerDraft)return;
   renderTrend();
   renderMacroChart();
   renderDietLibrary();
+}
+function renderAssignedMeals(){
+  const section=document.getElementById('coach-meals');
+  const wrap=document.getElementById('coach-meal-list');
+  const n=!trainerDraft&&window.DevFitCoach?.sameAccount()?assignedCoachPlan?.plan?.nutrition:null;
+  const targets=n?[['kcal','kcal'],['protein','g protein'],['carbs','g carbs'],['fat','g fat']]
+    .filter(([k])=>n[k]!=null).map(([k,u])=>n[k]+' '+u):[];
+  const meals=n?DevFitCoachPlan.nutritionChoices(assignedCoachPlan):[];
+  section.hidden=!(targets.length||meals.length||n?.guide);
+  wrap.replaceChildren();
+  if(section.hidden)return;
+  const node=(tag,label,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=label;return el;};
+  if(targets.length)wrap.append(node('p','Coach targets: '+targets.join(' · ')));
+  if(n.guide)wrap.append(node('p',n.guide));
+  for(const meal of meals){
+    const card=node('div','','meal');
+    const head=node('div','','meal-head');
+    head.append(node('strong',meal.name),node('span',mealKcal(meal)+' kcal','meal-kcal'));
+    card.append(head);
+    for(const item of meal.items){
+      const row=node('div','','meal-item'), info=node('div','','mi-info');
+      info.append(node('div',item.name,'mi-name'),node('div',(item.grams?item.grams+'g · ':'')+'P:'+item.p+' C:'+item.c+' F:'+item.f,'mi-sub'));
+      row.append(info,node('div',Math.round(item.cal)+'','mi-cal'));card.append(row);
+    }
+    const day=ensureDay(currentDate);
+    const logged=day.meals.some(m=>m.id===meal.id||m.items.some(it=>meal.items.some(x=>x.id===it.id)));
+    const b=node('button',logged?'Already in diary':'Log planned meal','meal-add');
+    b.type='button';b.disabled=logged||loadFailed;
+    if(!b.disabled)b.addEventListener('click',()=>{
+      if(!window.DevFitCoach?.sameAccount()||!DevFitCoachPlan.nutritionChoices(assignedCoachPlan).some(m=>m.id===meal.id))return;
+      const live=ensureDay(currentDate);
+      if(live.meals.some(m=>m.id===meal.id||m.items.some(it=>meal.items.some(x=>x.id===it.id))))return;
+      live.meals.push(meal);save();renderDay();
+      wrap.querySelectorAll('.meal-add')[meals.indexOf(meal)]?.focus();
+    });
+    card.append(b);wrap.append(card);
+  }
 }
 
 // Calories-remaining hero + 3 macro progress bars (consumed vs target)
@@ -979,7 +1034,7 @@ function renderMeals(){
     }).join('');
     const body=items||'<div class="meal-empty">No food logged yet.</div>';
     const bookmark='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
-    const saveBtn=(meal.items&&meal.items.length) ? '<button class="meal-save" data-meal="'+meal.id+'" title="Save as reusable meal">'+bookmark+'</button>' : '';
+    const saveBtn=(!trainerDraft&&meal.items&&meal.items.length) ? '<button class="meal-save" data-meal="'+meal.id+'" title="Save as reusable meal">'+bookmark+'</button>' : '';
     return '<div class="meal">'+
       '<div class="meal-head">'+
         '<span class="meal-name" data-meal="'+meal.id+'">'+escHtml(meal.name)+pencil+'</span>'+
@@ -1004,7 +1059,16 @@ function renderMeals(){
 }
 
 // ── SAVED / CUSTOM MEALS (reusable bundles) ──
-function getSavedMeals(){ if(!Array.isArray(data.savedMeals)) data.savedMeals=[]; return data.savedMeals; }
+function getSavedMeals(){
+  if(trainerDraft){
+    try{
+      const saved=JSON.parse(localStorage.getItem(KEY)||'{}').savedMeals;
+      return Array.isArray(saved)?saved:[];
+    }catch(_){return [];}
+  }
+  if(!Array.isArray(data.savedMeals))data.savedMeals=[];
+  return data.savedMeals;
+}
 function saveMealTemplate(mealId){
   const meal=findMeal(currentDate,mealId); if(!meal||!meal.items.length){ alert('Add some food to this meal first.'); return; }
   const def=meal.name && meal.name!=='Breakfast'&&meal.name!=='Lunch'&&meal.name!=='Dinner'&&meal.name!=='Snacks' ? meal.name : '';
@@ -1019,6 +1083,7 @@ function saveMealTemplate(mealId){
   alert('Saved "'+nm+'" — find it under the "My Meals" tab when adding food.');
 }
 function deleteSavedMeal(savedId){
+  if(trainerDraft)return;
   data.savedMeals=getSavedMeals().filter(m=>m.id!==savedId);
   save();
 }
@@ -1026,6 +1091,7 @@ function deleteSavedMeal(savedId){
 function addSavedMealToSlot(savedId,targetMealId){
   const sm=getSavedMeals().find(m=>m.id===savedId); if(!sm) return false;
   const slot=findMeal(currentDate,targetMealId)||ensureDay(currentDate).meals[0];
+  if(trainerDraft&&slot.items.length+sm.items.length>16){alert('A planned meal can have up to 16 food items.');return false;}
   sm.items.forEach(it=>slot.items.push(Object.assign({id:uid()},it)));
   save(); renderDay();
   return true;
@@ -1061,6 +1127,7 @@ function deleteMeal(mealId){
 }
 document.getElementById('add-meal-btn').addEventListener('click',()=>{
   const day=ensureDay(currentDate);
+  if(trainerDraft&&day.meals.length>=8){alert('A coach meal plan can have up to 8 meals.');return;}
   const name=prompt('New meal name:','Meal '+(day.meals.length+1));
   if(name===null) return;
   day.meals.push({id:uid(),name:name.trim().slice(0,40)||('Meal '+(day.meals.length+1)),items:[]});
@@ -1334,7 +1401,10 @@ if('serviceWorker' in navigator){
 }
 
 renderDay();
-applyNutritionTierGates();
+if(trainerDraft){
+  DevFitCoachPlan.mount('nutrition');
+  document.querySelector('[data-pane="today"]').textContent='Meals';
+}else applyNutritionTierGates();
 
 // Wire Week/Month toggle for trend chart
 (function bindRangeToggle(){
@@ -2077,6 +2147,7 @@ applyNutritionTierGates();
     try{return JSON.parse(localStorage.getItem(RECENT_KEY))||[];}catch(e){return [];}
   }
   function pushRecent(f){
+    if(trainerDraft)return;
     try{
       if(!f||!f.name)return;
       const rec={name:f.name,brand:f.brand||'',cal100:f.cal100,p100:f.p100,c100:f.c100,f100:f.f100,
@@ -2249,6 +2320,7 @@ applyNutritionTierGates();
       if(ex){ Object.assign(ex,item); }
     } else {
       const meal=findMeal(currentDate,_targetMealId)||ensureDay(currentDate).meals[0];
+      if(trainerDraft&&meal.items.length>=16){toast('A planned meal can have up to 16 food items.');return;}
       item.id=uid(); meal.items.push(item);
     }
     pushRecent(_sel);   // remember so it's always findable again, even if its API is down
@@ -2288,7 +2360,7 @@ applyNutritionTierGates();
           '<div class="smeal-macros">'+Math.round(m.cal)+' kcal &middot; P:'+Math.round(m.p)+'g C:'+Math.round(m.c)+'g F:'+Math.round(m.f)+'g &middot; '+m.items.length+' item'+(m.items.length>1?'s':'')+'</div>'+
         '</div>'+
         '<button class="smeal-add" data-add="'+m.id+'">Add</button>'+
-        '<button class="smeal-del" data-del="'+m.id+'" aria-label="Delete">&times;</button>'+
+        (trainerDraft?'':'<button class="smeal-del" data-del="'+m.id+'" aria-label="Delete">&times;</button>')+
       '</div>'
     ).join('');
     function addOne(id){
@@ -2367,6 +2439,7 @@ applyNutritionTierGates();
       if(ex) Object.assign(ex,item);
     } else {
       const meal=findMeal(currentDate,_targetMealId)||ensureDay(currentDate).meals[0];
+      if(trainerDraft&&meal.items.length>=16){toast('A planned meal can have up to 16 food items.');return;}
       item.id=uid(); meal.items.push(item);
     }
     // Remember quick-adds too (stored as a fixed "1 serving" so re-adding is one tap)
@@ -2692,7 +2765,17 @@ body{padding-bottom:104px!important}
 <script src="coach-api.js"></script>
 <script src="notifications.js"></script>
 <script>
-if(typeof DevFitDB!=='undefined'){
+if(!trainerDraft)DevFitCoach.watchAssignment(connection=>{
+  const changed=connection?.id!==assignedCoachPlan?.id||connection?.revision!==assignedCoachPlan?.revision;
+  assignedCoachPlan=connection;
+  if(changed){
+    renderAssignedMeals();
+    if(location.hash==='#coach-meals'&&!document.getElementById('coach-meals').hidden){
+      const meals=document.getElementById('coach-meals');meals.open=true;meals.scrollIntoView({block:'start'});
+    }
+  }
+});
+if(!trainerDraft&&typeof DevFitDB!=='undefined'){
   DevFitDB.cloudSync('nutrition','devfitNutritionV2',function(d){
     // Calculator listeners hold this object. Keep it linked to the restored
     // document so subsequent edits are saved into the live account data.

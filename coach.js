@@ -3,14 +3,16 @@
   const $=x=>document.getElementById(x);
   const root=$('coach-content'),notice=$('coach-status'), tabs=$('coach-tabs');
   const api=window.DevFitCoach;
+  const bridge=window.DevFitCoachPlan;
   const clientView=new URLSearchParams(location.search).get('view')==='client';
+  let returning=new URLSearchParams(location.search).get('planDraft');
   const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const scopes={workouts:'Workout logs (exercises and sets)',nutrition:'Nutrition summary (calories and macros)',checkins:'Check-ins (weight, steps and sleep)'};
   const labels={logged:'Workout logged',missing:'No workout logged',rest:'Rest day',not_shared:'Not shared',invited:'Invite pending'};
   const number=(v,suffix='')=>v==null?'—':Number(v).toLocaleString('en-MY',{maximumFractionDigits:2})+suffix;
   const sleep=v=>v==null?'—':Math.floor(v/60)+' h '+(v%60)+' min';
   const blankPlan=()=>({schedule:days.map(()=>({name:'',exercises:[]})),nutrition:{kcal:null,protein:null,carbs:null,fat:null,guide:''},steps:null,sleepMinutes:null,workoutNotes:''});
-  let home, roster=[], view='dashboard', date='', selected=null, epoch=0, inviteOpen=false, mutating=false;
+  let home, roster=[], view=returning?'setup':'dashboard', date='', selected=returning, epoch=0, inviteOpen=false, mutating=false;
   let setupDraft=null,setupRevision=null,setupClient=null,setupDay=0,setupDirty=false;
 
   // All client content and messages are text nodes, never markup.
@@ -57,7 +59,11 @@
   }
   function leaveDraft(nextClient=selected,nextView=view){
     if(setupDirty&&(view!==nextView||selected!==nextClient)&&!confirm('Discard unsent plan edits?'))return false;
-    if(view!==nextView||selected!==nextClient){setupDirty=false;setupClient=null;setupDraft=null;}
+    if(view!==nextView||selected!==nextClient){
+      if(setupClient)bridge.clear(setupClient);
+      if(new URLSearchParams(location.search).has('planDraft'))history.replaceState(null,'',location.pathname);
+      returning=null;setupDirty=false;setupClient=null;setupDraft=null;
+    }
     return true;
   }
   function switchView(next,client=selected){
@@ -249,41 +255,41 @@
     const [wrapper,input]=field(title,{type:'number',min,max,step,value:obj[key]??''});
     input.addEventListener('input',()=>{obj[key]=input.value===''?null:Number(input.value);setupDirty=true;});return wrapper;
   }
-  function textField(title,obj,key,attributes={}){
-    const [wrapper,input]=field(title,{...attributes,value:obj[key]||''});
-    input.addEventListener('input',()=>{obj[key]=input.value;setupDirty=true;});return wrapper;
-  }
   function notesField(title,obj,key){
     const [wrapper,input]=textarea(title,obj[key]);input.addEventListener('input',()=>{obj[key]=input.value;setupDirty=true;});return wrapper;
   }
   function planEditor(client,record){
+    if(returning){
+      const saved=returning===client.id?bridge.read(returning):null;
+      if(saved?.revision===record.revision){
+        setupDraft=saved.plan;setupDay=saved.day;setupRevision=saved.revision;setupClient=client.id;setupDirty=true;
+        notice.textContent='Draft saved in this tab. Review and send it when ready.';
+      }else if(saved){
+        bridge.clear(client.id);
+        notice.textContent='The assigned plan changed while you were editing. The latest version has been loaded; review it before sending.';
+      }else{
+        notice.textContent='The draft is no longer available in this tab. You’re viewing the current plan.';
+      }
+      returning=null;
+      if(!setupDirty)history.replaceState(null,'',location.pathname);
+    }
     if(!setupDraft||setupClient!==client.id||(!setupDirty&&setupRevision!==record.revision)){
       setupDraft=record.revision?structuredClone(record.plan):blankPlan();
-      setupRevision=record.revision;setupClient=client.id;
+      setupRevision=record.revision;setupClient=client.id;setupDay=0;
     }
     const draft=setupDraft;
-    const workout=el('div',{class:'coach-fieldset'},h('Workout schedule',3));
-    const dayChoice=el('select',{'aria-label':'Schedule day',onchange:e=>{setupDay=Number(e.target.value);paintDay();}});
-    days.forEach((name,i)=>dayChoice.append(el('option',{value:i},name)));
-    dayChoice.value=setupDay;
-    const dayFields=el('div');
-    workout.append(label('Day',dayChoice),dayFields,notesField('Workout cues',draft,'workoutNotes'));
-    function paintDay(){
-      const d=draft.schedule[setupDay];
-      const add=btn('Add exercise',()=>{if(d.exercises.length<12){d.exercises.push({name:'',sets:3,reps:10,load:null});setupDirty=true;paintDay();}});
-      add.disabled=d.exercises.length>=12;
-      dayFields.replaceChildren(textField('Workout name (optional)',d,'name',{maxlength:60}),
-        ...d.exercises.map((ex,i)=>el('div',{class:'coach-exercise'},
-          textField('Exercise',ex,'name',{maxlength:80,required:''}),
-          numberField('Sets',ex,'sets',1,30),numberField('Reps',ex,'reps',1,100),numberField('Load (kg)',ex,'load',0,1500,.01),
-          btn('Remove',()=>{d.exercises.splice(i,1);setupDirty=true;paintDay();}))),
-        ...(!d.exercises.length?[muted('No exercises: rest day.')]:[]),actions(add));
-    }
-    paintDay();
-    const nutrition=el('div',{class:'coach-fieldset'},h('Nutrition targets',3),el('div',{class:'coach-grid'},
-      numberField('Calories (kcal)',draft.nutrition,'kcal',1,15000),numberField('Protein (g)',draft.nutrition,'protein',0,2000),
-      numberField('Carbs (g)',draft.nutrition,'carbs',0,3000),numberField('Fat (g)',draft.nutrition,'fat',0,1500)),
-      notesField('Meals and diet guidance',draft.nutrition,'guide'));
+    const open=kind=>{
+      if(mutating)return;
+      const dirty=setupDirty;setupDirty=false;
+      try{bridge.continueTo(kind,client.id,client.name,draft,setupRevision,setupDay);}
+      catch(e){setupDirty=dirty;fail(e);}
+    };
+    const workout=el('div',{class:'coach-fieldset'},h('Training',3),
+      muted(draft.schedule.filter(d=>d.exercises.length).length+' scheduled days · Weekly workout plan'),
+      actions(btn('Edit workout plan',()=>open('training'),true)));
+    const nutrition=el('div',{class:'coach-fieldset'},h('Nutrition',3),
+      muted((draft.nutrition.meals||[]).filter(m=>m.items.length).length+' meals · Daily template'),
+      actions(btn('Edit meal plan',()=>open('nutrition'),true)),notesField('Diet guidance',draft.nutrition,'guide'));
     const [sleepField,sleepInput]=field('Sleep (hours)',{type:'number',min:.25,max:24,step:'any',
       value:draft.sleepMinutes==null?'':Number((draft.sleepMinutes/60).toFixed(2)),placeholder:'e.g. 7.5'});
     sleepInput.addEventListener('input',()=>{draft.sleepMinutes=sleepInput.value===''?null:Math.round(Number(sleepInput.value)*60);setupDirty=true;});
@@ -293,24 +299,28 @@
     return panel(h(client.name+' – Plan'),
       muted('Set the weekly schedule, diet and daily targets. This publishes a coaching plan without overwriting personal logs or settings.'),
       el('form',{onsubmit:async e=>{e.preventDefault();await write(send,async()=>{
-        const invalid=draft.schedule.findIndex(d=>d.exercises.some(x=>!x.name.trim()||x.sets==null||x.reps==null));
-        if(invalid>=0){setupDay=invalid;dayChoice.value=invalid;paintDay();throw Error('Complete the exercise name, sets and reps for '+days[invalid]+'.');}
-        await api.request('publish',{id:client.id,revision:setupRevision,plan:draft});
+        const invalid=draft.schedule.findIndex(d=>d.exercises.some(x=>!x.name.trim()||(x.kind!=='cardio'&&(!x.sets||!x.reps))));
+        if(invalid>=0){setupDay=invalid;throw Error('Open the workout plan and complete the exercise names and strength sets/reps for '+days[invalid]+'.');}
+        const plan={...draft,nutrition:{...draft.nutrition,meals:draft.nutrition.meals?.filter(m=>m.items.length)}};
+        if(new TextEncoder().encode(JSON.stringify(plan)).length>20000)throw Error('This plan is too large. Shorten guidance or remove food items before sending.');
+        await api.request('publish',{id:client.id,revision:setupRevision,plan});
+        bridge.clear(client.id);
+        history.replaceState(null,'',location.pathname);
         setupDirty=false;setupDraft=null;await draw('Plan sent to '+client.name+'.');
       });}},el('div',{class:'coach-plan-grid'},workout,el('div',{},nutrition,check)),actions(send,
-        btn('Reload saved plan',()=>{if(!setupDirty||confirm('Discard unsent plan edits?')){setupDraft=null;setupDirty=false;draw();}}))));
+        btn('Reload saved plan',()=>{if(!setupDirty||confirm('Discard unsent plan edits?')){bridge.clear(client.id);history.replaceState(null,'',location.pathname);setupDraft=null;setupDirty=false;draw();}}))));
   }
   function planReadOnly(plan){
     if(!plan?.schedule?.length)return null;
     const out=panel(h('Your assigned plan'),muted('Follow this plan and record your progress as usual in DevFit.'));
     for(const [i,d] of plan.schedule.entries())out.append(el('details',{class:'coach-note'},el('summary',{},days[i]+(d.exercises.length?' · '+(d.name||'Workout'):' · Rest day')),
-      d.exercises.map(x=>detail(x.name,x.sets+' × '+x.reps+(x.load==null?'':' @ '+number(x.load,' kg'))))));
+      d.exercises.map(x=>detail(x.name,x.kind==='cardio'?[number(x.minutes,' min'),number(x.km,' km')].filter(v=>v!=='—').join(' · ')||'Cardio':x.sets+' × '+x.reps+(x.load==null?'':' @ '+number(x.load,' kg'))))));
     if(plan.workoutNotes)out.append(el('p',{class:'coach-notes'},plan.workoutNotes));
     out.append(el('hr',{class:'coach-divider'}),h('Daily targets',3),detail('Calories',number(plan.nutrition.kcal,' kcal')),
       detail('Protein',number(plan.nutrition.protein,' g')),detail('Carbs',number(plan.nutrition.carbs,' g')),detail('Fat',number(plan.nutrition.fat,' g')),
       detail('Steps',number(plan.steps)),detail('Sleep',sleep(plan.sleepMinutes)));
     if(plan.nutrition.guide)out.append(h('Diet guidance',3),el('p',{class:'coach-notes'},plan.nutrition.guide));
-    out.append(actions(el('a',{href:'workouts.html'},'Open Training'),el('a',{href:'nutrition.html'},'Open Nutrition')));
+    out.append(actions(el('a',{href:'workouts.html?assigned=1'},'Open Training'),el('a',{href:'nutrition.html#coach-meals'},'Open Nutrition')));
     return out;
   }
   function renderClient(){

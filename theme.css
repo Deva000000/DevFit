@@ -1218,6 +1218,27 @@ html[data-theme="light"] .df-inbox .df-pr-score{color:#a71921}
 .df-pr-reps{font-weight:700}
 .df-pr-more summary{cursor:pointer;margin-top:7px;color:var(--df-inbox-muted);font-size:12px}
 
+/* Coach drafts reuse the regular editors without exposing personal controls. */
+[data-coach-draft] .coach-native-personal,[data-coach-draft] .devfit-bottomnav,
+[data-coach-draft] .mode-switch,[data-coach-draft] #view-log,[data-coach-draft] #view-progress,
+[data-coach-draft] .date-bar,[data-coach-draft] #diet-week-badge,[data-coach-draft] .diet-action-btns,
+[data-coach-draft] .diet-lib-card,[data-coach-draft] [data-pane="trends"],
+[data-coach-draft] [data-reorder-kind="workout"],[data-coach-draft] #add-workout-btn[hidden],
+[data-coach-draft="unavailable"] #view-plan,[data-coach-draft="unavailable"] .diet-slicer,
+[data-coach-draft="unavailable"] .diet-pane{display:none!important}
+.coach-native-banner{margin:12px 0}
+.coach-native-banner h2{font-size:clamp(18px,3vw,24px);margin:0;overflow-wrap:anywhere}
+.coach-native-banner p{margin:6px 0;font-size:14px}
+.coach-native-banner label,.coach-native-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:14px}
+.coach-native-banner select{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:6px 9px}
+.coach-native-banner select option{color:#18161d;background:#fff}
+.coach-native-back{color:inherit;text-underline-offset:3px;font-weight:700}
+.coach-meals[hidden]{display:none!important}
+.coach-meals summary{font-weight:800;cursor:pointer;padding:4px 0;min-height:32px}
+.coach-meals p{margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.coach-meals .meal{margin-top:10px}
+.coach-meals button:disabled{opacity:.7}
+
 /* Mobile browsers, especially Safari and installed iOS PWAs, zoom the entire
    page when a focused form control renders below 16px. Keep pinch-to-zoom and
    other accessibility controls available; only normalize editable text on

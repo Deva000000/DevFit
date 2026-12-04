@@ -24,6 +24,19 @@
   const clientPage=coachPage&&new URLSearchParams(location.search).get('view')==='client';
   const sameAccount=()=>Boolean(owner&&owner===account()&&window.DevFitAuth?.getToken());
   let navRequest=null;
+  let rolesNow=null,assignmentRequest=null,assignmentListener=null;
+  function refreshAssignment(){
+    if(!assignmentListener)return;
+    if(!sameAccount()||!rolesNow?.client){assignmentListener(null);return;}
+    if(!assignmentRequest)assignmentRequest=request('home').then(value=>{
+      assignmentListener(sameAccount()&&rolesNow?.client?value.connection||null:null);
+    }).catch(()=>{if(!sameAccount()||!rolesNow?.client)assignmentListener(null);}).finally(()=>{assignmentRequest=null;});
+  }
+  function watchAssignment(listener){
+    assignmentListener=listener;refreshAssignment();
+    setInterval(()=>{if(!document.hidden)refreshAssignment();},60_000);
+    addEventListener('storage',e=>{if(e.key==='devfit_user'&&!sameAccount())refreshAssignment();});
+  }
   async function request(action,data={}){
     const token=window.DevFitAuth?.getToken();
     if(!owner||owner!==account()||!token)throw Error('Sign in again to open Coaching.');
@@ -66,8 +79,10 @@
   function rememberNavigation(roles){
     if(!sameAccount())return;
     const summary={trainer:Boolean(roles.trainer),client:Boolean(roles.client)};
+    rolesNow=summary;
     try{sessionStorage.setItem(navKey,JSON.stringify({owner,at:Date.now(),...summary}));}catch(_){}
     paintNavigation(summary);
+    refreshAssignment();
   }
   function refreshNavigation(force=false){
     if(!sameAccount()){paintNavigation();return;}
@@ -77,12 +92,12 @@
       const ttl=saved.trainer||saved.client?45_000:12_000;
       const age=Date.now()-saved.at;
       if(age>=0&&age<ttl){
-        paintNavigation(saved);if(!force)return;
+        rolesNow=saved;paintNavigation(saved);refreshAssignment();if(!force)return;
       }else paintNavigation();
     }
     if(!navRequest)navRequest=request('navigation').then(rememberNavigation).catch(()=>{}).finally(()=>{navRequest=null;});
   }
-  window.DevFitCoach=Object.freeze({request,sameAccount,rememberNavigation});
+  window.DevFitCoach=Object.freeze({request,sameAccount,rememberNavigation,watchAssignment});
   if(nav&&!coachPage){
     refreshNavigation(performance.getEntriesByType('navigation')[0]?.type==='reload');
     addEventListener('pageshow',e=>{if(e.persisted)refreshNavigation();});

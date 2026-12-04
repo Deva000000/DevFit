@@ -1217,6 +1217,10 @@ html[data-theme="light"] .df-inbox .df-pr-score{color:#a71921}
 .df-pr-set-label,.df-pr-set-weight{color:var(--df-inbox-muted)}
 .df-pr-reps{font-weight:700}
 .df-pr-more summary{cursor:pointer;margin-top:7px;color:var(--df-inbox-muted);font-size:12px}
+.df-pr-controls{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:10px}
+.df-inbox .df-pr-share{min-height:44px;padding-inline:14px;border-color:#be252e;background:#ac1a22;color:#fff;font-size:13px}
+.df-inbox .df-pr-share:hover:not(:disabled){background:#8e121a}
+.df-pr-feedback:empty{margin:0}
 
 /* Coach drafts reuse the regular editors without exposing personal controls. */
 [data-coach-draft] .coach-native-personal,[data-coach-draft] .devfit-bottomnav,

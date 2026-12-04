@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const $=x=>document.getElementById(x);
-  const root=$('coach-content'),notice=$('coach-status'), tabs=$('coach-tabs'), invite=$('coach-invite-open');
+  const root=$('coach-content'),notice=$('coach-status'), tabs=$('coach-tabs');
   const api=window.DevFitCoach;
   const clientView=new URLSearchParams(location.search).get('view')==='client';
   const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -10,7 +10,7 @@
   const number=(v,suffix='')=>v==null?'—':Number(v).toLocaleString('en-MY',{maximumFractionDigits:2})+suffix;
   const sleep=v=>v==null?'—':Math.floor(v/60)+' h '+(v%60)+' min';
   const blankPlan=()=>({schedule:days.map(()=>({name:'',exercises:[]})),nutrition:{kcal:null,protein:null,carbs:null,fat:null,guide:''},steps:null,sleepMinutes:null,workoutNotes:''});
-  let home, roster=[], view='today', date='', selected=null, epoch=0, inviteOpen=false, mutating=false;
+  let home, roster=[], view='dashboard', date='', selected=null, epoch=0, inviteOpen=false, mutating=false;
   let setupDraft=null,setupRevision=null,setupClient=null,setupDay=0,setupDirty=false;
 
   // All client content and messages are text nodes, never markup.
@@ -48,11 +48,11 @@
       onchange:e=>{if(e.target.value&&e.target.checkValidity()){date=e.target.value;draw();}}});
   }
   const fail=e=>{notice.textContent=e.message||'Something went wrong. Please retry.';};
-  async function write(control,fn){
+  async function write(control,fn,onError=fail){
     if(mutating)return;
     mutating=true;if(control)control.disabled=true;notice.textContent='Saving…';
     try{await fn();}
-    catch(e){fail(e);}
+    catch(e){onError(e);}
     finally{mutating=false;if(control)control.disabled=false;}
   }
   function leaveDraft(nextClient=selected,nextView=view){
@@ -62,6 +62,7 @@
   }
   function switchView(next,client=selected){
     if(mutating||!leaveDraft(client,next))return;
+    if(next!=='clients')inviteOpen=false;
     view=next;selected=client;draw();
   }
   async function boot(message=''){
@@ -77,7 +78,7 @@
   }
   function trainerHeader(){
     const on=Boolean(home.trainer&&!clientView);
-    tabs.hidden=!on;invite.hidden=!on;
+    tabs.hidden=!on;
     $('coach-trainer-badge').hidden=!on;
     $('coach-client-open').hidden=!(on&&(home.connection||home.invites?.length));
     $('coach-heading').textContent=on?'Coach workspace':'My Trainer';
@@ -97,10 +98,10 @@
       roster=rows.clients||[];
       if(!roster.some(c=>c.id===selected&&c.state==='active'))selected=roster.find(c=>c.state==='active')?.id||null;
       const frag=document.createDocumentFragment();
-      if(inviteOpen)frag.append(invitationForm());
-      if(view==='today')frag.append(todayPanel());
+      if(view==='dashboard')frag.append(dashboardPanel());
       else {
         if(view==='setup')frag.append(profileForm());
+        if(view==='clients')frag.append(invitationPanel());
         const client=roster.find(c=>c.id===selected);
         let record;
         if(client){
@@ -108,19 +109,19 @@
           if(g!==epoch)return;
         }
         frag.append(el('div',{class:'coach-split'},clientList(),client
-          ?(view==='setup'?planEditor(client,record):dayPanel(client,record)):panel(h(view==='setup'?'Client setup':'Daily updates'),muted('Accepted clients appear here. Invite a client to get started.'))));
+          ?(view==='setup'?planEditor(client,record):dayPanel(client,record)):panel(h(view==='setup'?'Client setup':'Daily updates'),muted('Accepted clients appear here. Invitations are managed in Clients.'))));
       }
       root.replaceChildren(frag);
     }catch(e){
       if(g!==epoch)return;
       // Do not retain another client's data after an access failure.
       if(e.code==='forbidden'||e.code==='not_found'){
-        tabs.hidden=true;invite.hidden=true;$('coach-team').textContent='';setupDraft=null;setupClient=null;setupDirty=false;
+        tabs.hidden=true;inviteOpen=false;$('coach-trainer-badge').hidden=true;$('coach-team').textContent='';setupDraft=null;setupClient=null;setupDirty=false;
       }
       root.replaceChildren(btn('Refresh workspace',()=>boot()));fail(e);
     }
   }
-  function todayPanel(){
+  function dashboardPanel(){
     const live=roster.filter(c=>c.state==='active');
     const counters=[['logged','Trained'],['missing','No workout logged'],['rest','Rest day'],['not_shared','Not shared']];
     const list=el('div',{class:'coach-table'},el('div',{class:'coach-table-head'},el('span',{},'Client'),el('span',{},'Status')));
@@ -129,23 +130,55 @@
       const c=live[i];
       row.append(el('strong',{},c.name),el('span',{class:'coach-pill '+c.training},labels[c.training]||'—'),chevron());
     });
-    const pending=roster.filter(r=>r.state==='invited');
-    const out=panel(el('div',{class:'coach-toolbar'},h('Team activity'),el('div',{class:'coach-actions',style:'margin:0'},dateInput(),btn('Refresh',()=>boot()))),
+    return panel(el('div',{class:'coach-toolbar'},h('Team activity'),el('div',{class:'coach-actions',style:'margin:0'},dateInput(),btn('Refresh',()=>boot()))),
       el('div',{class:'coach-counts'},counters.map(([k,s])=>el('div',{},el('strong',{},live.filter(c=>c.training===k).length),s))),
-      live.length?list:muted('No connected clients yet. Send your first invite.'),
+      live.length?list:muted('No connected clients yet. Manage invitations in Clients.'),
       muted('Activity is based on synced logs in Malaysia time. No workout logged does not mean a session was missed.'));
+  }
+  function invitationPanel(){
+    const out=panel();
+    const toolbar=el('div',{class:'coach-toolbar'},h('Client invitations'));
+    const controls=el('div');
+    const canInvite=Boolean(home.trainer.team);
+    const open=btn('Invite client',()=>{
+      if(mutating)return;
+      inviteOpen=true;paint();controls.querySelector('input')?.focus();
+    },true,{'aria-expanded':'false','aria-controls':'coach-invitation-controls'});
+    controls.id='coach-invitation-controls';
+    function paint(){
+      open.hidden=!canInvite||inviteOpen;
+      open.setAttribute('aria-expanded',String(canInvite&&inviteOpen));
+      controls.replaceChildren(...(canInvite
+        ?(inviteOpen?[invitationForm(()=>{inviteOpen=false;paint();open.focus();})]:[])
+        :[muted('Save your trainer profile in Setup before inviting clients.'),actions(btn('Go to Setup',()=>switchView('setup')))]));
+    }
+    toolbar.append(open);
+    out.append(toolbar,controls);
+    const pending=roster.filter(r=>r.state==='invited');
     if(pending.length)out.append(h('Pending invitations',3),...pending.map(c=>el('div',{class:'coach-line'},el('span',{},c.email),btn('Cancel invite',async e=>{
       if(confirm('Cancel this invitation?'))await write(e.currentTarget,async()=>{await api.request('disconnect',{id:c.id});await draw('Invitation cancelled.');});
     }))));
+    paint();
     return out;
   }
-  function invitationForm(){
+  function invitationForm(onClose){
     const [entry,input]=field('Client’s DevFit email',{type:'email',required:'',maxlength:254,autocomplete:'email'});
     const send=submit('Send invitation');
-    return panel(h('Invite client'),muted('The invite appears in My Trainer for that exact account. No logs are shared on acceptance.'),
+    const feedback=el('p',{class:'coach-feedback',role:'alert',id:'coach-invite-feedback',hidden:''});
+    input.setAttribute('aria-describedby',feedback.id);
+    input.addEventListener('input',()=>{feedback.hidden=true;input.removeAttribute('aria-invalid');});
+    return el('div',{class:'coach-invitation-form'},muted('The invite appears in My Trainer for that exact account. No logs are shared on acceptance.'),
       el('form',{class:'coach-form-stack',onsubmit:async e=>{
-        e.preventDefault();await write(send,async()=>{await api.request('invite',{email:input.value});inviteOpen=false;await draw('Invitation ready. Ask your client to open My Trainer in the DevFit bottom navigation.');});
-      }},entry,actions(send,btn('Close',()=>{inviteOpen=false;draw();}))));
+        e.preventDefault();feedback.hidden=true;input.removeAttribute('aria-invalid');
+        await write(send,async()=>{
+          const result=await api.request('invite',{email:input.value});
+          inviteOpen=false;
+          await draw(result.already?'This client already has an invitation or an active connection.':'Invitation ready. Ask your client to open My Trainer in the DevFit bottom navigation.');
+        },error=>{
+          notice.textContent='';feedback.textContent=error.message;feedback.hidden=false;
+          if(error.code==='invite_email'||error.code==='self_invite'){input.setAttribute('aria-invalid','true');input.focus();}
+        });
+      }},entry,feedback,actions(send,btn('Close',()=>{if(!mutating)onClose();}))));
   }
   function clientList(){
     const list=el('div',{class:'coach-roster'});
@@ -189,16 +222,28 @@
     const t=home.trainer;
     const [team,name]=field('Team name',{maxlength:60,minlength:2,required:'',value:t.team,placeholder:'A8fitness'});
     const [contact,email]=field('Coaching contact email',{type:'email',maxlength:254,value:t.contactEmail});
-    const [tel,phone]=field('Coaching WhatsApp (with country code)',{type:'tel',maxlength:16,value:t.phone,placeholder:'+60123456789'});
+    const [tel,phone]=field('Coaching WhatsApp (optional)',{type:'tel',maxlength:40,value:t.phone,placeholder:'012-345 6789 or +60 12 345 6789',autocomplete:'tel'});
+    const help=el('small',{id:'coach-phone-help',class:'coach-muted'},'Malaysian numbers can start with 01 or +60. For other countries, include + and the country code.');
+    tel.append(help);
+    const feedback=el('p',{class:'coach-feedback',role:'alert',id:'coach-profile-feedback',hidden:''});
+    phone.setAttribute('aria-describedby',help.id+' '+feedback.id);
+    const profileInputs={profile_team:name,profile_email:email,profile_phone:phone};
+    for(const input of Object.values(profileInputs))input.addEventListener('input',()=>{feedback.hidden=true;input.removeAttribute('aria-invalid');});
     const send=submit('Save trainer profile');
     return panel(el('details',{open:t.team?null:''},el('summary',{},'Trainer profile · '+(t.team||'not set')),muted('Clients see these contact details after accepting. '+t.seats+' client slots.'),
       el('form',{class:'coach-form-stack',onsubmit:async e=>{e.preventDefault();
         if(setupDirty&&!confirm('Save your profile and discard unsent client plan edits?'))return;
+        feedback.hidden=true;
+        for(const input of Object.values(profileInputs))input.removeAttribute('aria-invalid');
         await write(send,async()=>{
-          await api.request('profile',{team:name.value,contactEmail:email.value,phone:phone.value.trim().replace(/[ ()-]/g,'')});
+          await api.request('profile',{team:name.value,contactEmail:email.value,phone:phone.value});
           setupDirty=false;setupDraft=null;await boot('Trainer profile saved.');
+        },error=>{
+          notice.textContent='';feedback.textContent=error.message;feedback.hidden=false;
+          const input=profileInputs[error.code];
+          if(input){input.setAttribute('aria-invalid','true');input.focus();}
         });
-      }},el('div',{class:'coach-grid'},team,contact,tel),actions(send))));
+      }},el('div',{class:'coach-grid'},team,contact,tel),feedback,actions(send))));
   }
   function numberField(title,obj,key,min,max,step=1){
     const [wrapper,input]=field(title,{type:'number',min,max,step,value:obj[key]??''});
@@ -312,9 +357,6 @@
     root.replaceChildren(main);
   }
   tabs.addEventListener('click',e=>{const next=e.target.closest('button')?.dataset.view;if(next&&next!==view)switchView(next);});
-  invite.addEventListener('click',()=>{
-    if(mutating)return;inviteOpen=!inviteOpen;draw();
-  });
   addEventListener('beforeunload',e=>{if(setupDirty){e.preventDefault();e.returnValue='';}});
   addEventListener('pagehide',()=>{epoch++;root.replaceChildren();});
   addEventListener('pageshow',e=>{if(e.persisted)boot();});

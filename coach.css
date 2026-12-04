@@ -61,6 +61,10 @@ html[data-theme="light"]{--c-bg:#f6f6f8;--c-panel:#fff;--c-raised:#f0f0f4;--c-bo
 .coach-page form{margin:0}
 .coach-label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px;font-weight:650}
 .coach-label textarea,.coach-label input,.coach-label select{width:100%;font-size:16px}
+.coach-label small{font-size:12px;font-weight:400;margin:0}
+.coach-invitation-form{max-width:580px;padding:10px 0 16px}
+.coach-feedback{margin:0;color:var(--c-red);font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.coach-page [aria-invalid="true"]{border-color:var(--c-red)}
 .coach-label textarea{min-height:78px;resize:vertical}
 .coach-review{display:flex;gap:12px;align-items:end}
 .coach-review .coach-label{flex:1}

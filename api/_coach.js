@@ -6,6 +6,7 @@ const reads=new Set(['home','navigation','roster','day']);
 const ops=new Set([...reads,'profile','invite','accept','disconnect','sharing','publish','review']);
 const messages={forbidden:403,not_found:404,invalid:400,account_unavailable:404,
   conflict:409,seat_limit:409,team_required:409,already_connected:409};
+const inputErrors=new Set(['profile_team','profile_email','profile_phone','invite_email']);
 const clean=(v,max,min=0)=>{
   if(typeof v!=='string')throw Error('invalid');
   const s=v.trim();
@@ -27,6 +28,20 @@ const date=v=>{
   return v;
 };
 const bool=v=>{if(typeof v!=='boolean')throw Error('invalid');return v;};
+const namedError=(code,validate)=>{
+  try{return validate();}catch(_){throw Error(code);}
+};
+
+export function normalizeCoachPhone(value){
+  const input=clean(value,40);
+  if(!input)return '';
+  const compact=input.replace(/[\p{Zs}().-]/gu,'');
+  // Malaysian mobile numbers can be entered as 01…, 601…, or +601….
+  const phone=/^01\d{8,9}$/.test(compact)?'+60'+compact.slice(1):
+    /^601\d{8,9}$/.test(compact)?'+'+compact:compact;
+  if(!/^\+[1-9]\d{6,14}$/.test(phone)||(/^\+60/.test(phone)&&!/^\+60[1-9]/.test(phone)))throw Error('invalid');
+  return phone;
+}
 
 export function coachPlan(input){
   const p=object(input),n=object(p.nutrition);
@@ -53,13 +68,16 @@ function args(op,b){
     case 'roster': return b.day===undefined?{}:{day:date(b.day)};
     case 'day': return b.day===undefined?{id:id(b.id)}:{id:id(b.id),day:date(b.day)};
     case 'profile': {
-      const phone=clean(b.phone,16);
-      if(phone&&!/^\+[1-9][0-9]{6,14}$/.test(phone))throw Error('invalid');
-      const team=clean(b.team,60,2);
-      if(/[\r\n\t]/.test(team))throw Error('invalid');
-      return {team,contactEmail:email(b.contactEmail,true),phone};
+      const team=namedError('profile_team',()=>{
+        const name=clean(b.team,60,2);
+        if(/[\r\n\t]/.test(name))throw Error('invalid');
+        return name;
+      });
+      const contactEmail=namedError('profile_email',()=>email(b.contactEmail,true));
+      const phone=namedError('profile_phone',()=>normalizeCoachPhone(b.phone));
+      return {team,contactEmail,phone};
     }
-    case 'invite':return {email:email(b.email)};
+    case 'invite':return {email:namedError('invite_email',()=>email(b.email))};
     case 'accept':case 'disconnect':return {id:id(b.id)};
     case 'sharing':return {id:id(b.id),workouts:bool(b.workouts),nutrition:bool(b.nutrition),checkins:bool(b.checkins)};
     case 'publish':return {id:id(b.id),revision:integer(b.revision,0,2147483646),plan:coachPlan(b.plan)};
@@ -79,7 +97,8 @@ export async function handleCoach(res,actor,body) {
   const op=body.action;
   let values;
   try{if(!ops.has(op))throw Error('invalid');values=args(op,body);}
-  catch(_){res.status(400).json({error:'invalid'});return;}
+  catch(e){res.status(400).json({error:inputErrors.has(e.message)?e.message:'invalid'});return;}
+  if(op==='invite'&&values.email===actor){res.status(400).json({error:'self_invite'});return;}
   const stopsSharing=op==='disconnect'||(op==='sharing'&&!values.workouts&&!values.nutrition&&!values.checkins);
   if(!reads.has(op)&&!stopsSharing){
     const limit=await rateLimit('coach:'+op+':'+sha256Hex(actor),op==='invite'?12:45,60,{failClosed:true});

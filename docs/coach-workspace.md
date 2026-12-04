@@ -3,9 +3,9 @@
 ## Pilot workflow
 
 1. Owner checks an existing email in **Admin → Trainers**, then approves it and sets 1–50 slots. The role is separate from Pro and does not change any billing.
-2. The approved trainer opens **Coach** from the bottom navigation. In **Setup → Trainer profile**, set the team name and optional contact email and WhatsApp. Use **Invite client** with the client's exact sign-in email.
+2. The approved trainer opens **Coach** from the bottom navigation. In **Setup → Trainer profile**, save the team name and optional contact details. Malaysian WhatsApp numbers can start with `01` or `+60`. In **Clients → Invite client**, enter the client's exact DevFit sign-in email. Pending invites and cancellations are managed in Clients.
 3. The invited client signs into their own account and opens **My Trainer** from the bottom navigation. The invitation is in-app, expires after seven days, and does not send email. The client accepts; nothing is shared until they select categories and tap **Sync with trainer**.
-4. **Today** reflects synced workout logs and separates logged sets, no log, a coach-assigned rest day, and unavailable/withheld data. Dates use Malaysia time and can be reviewed up to 90 days back where consent allows. **Clients** shows selected daily data and sends reviews. **Setup** publishes the selected client's weekly schedule, diet guide, calorie and macro targets, steps and sleep.
+4. **Dashboard** reflects synced workout logs and separates logged sets, no log, a coach-assigned rest day, and unavailable/withheld data. Dates use Malaysia time and can be reviewed up to 90 days back where consent allows. **Clients** shows selected daily data and sends reviews. **Setup** publishes the selected client's weekly schedule, diet guide, calorie and macro targets, steps and sleep.
 5. **My Trainer** shows the team's contact details, latest assigned plan and recent reviews. Assigned targets and routines remain separate from the client's personal editor; the client can follow them and log in the usual tabs without replacing saved programs or logs.
 
 ## Access and operations

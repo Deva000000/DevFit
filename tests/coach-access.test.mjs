@@ -8,7 +8,7 @@ process.env.DEVFIT_ADMIN_PASSWORD='synthetic-owner-only';
 const {signToken,signAdminSession}=await import('../api/_lib.js');
 const data=domainHandler((await import('../api/data.js')).default);
 const admin=(await import('../api/admin.js')).default;
-const {coachPlan}=await import('../api/_coach.js');
+const {coachPlan,normalizeCoachPhone}=await import('../api/_coach.js');
 const client='coach-client@example.invalid';
 const validId='c3c5014a-de80-48c4-8809-333f3accd6ae';
 const res=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;}});
@@ -93,4 +93,32 @@ test('structured plan permits one week and bounded values without admitting unre
   const p=plan();p.schedule[0].exercises=[{name:'Lateral raise',sets:3,reps:15,load:7.5}];
   assert.equal(coachPlan(p).schedule[0].exercises[0].load,7.5);
   p.schedule[0].exercises[0].reps=null;assert.throws(()=>coachPlan(p));
+});
+test('coach WhatsApp accepts local Malaysian, international and optional values',()=>{
+  for(const [input,expected] of [['0123456789','+60123456789'],['011-2345 6789','+601123456789'],['60123456789','+60123456789'],
+    ['+60 (12) 345-6789','+60123456789'],['+44 7700 900123','+447700900123'],['','']]){
+    assert.equal(normalizeCoachPhone(input),expected);
+  }
+  for(const input of ['12', '---', '+600123456789', '012abc56789', '01234567890000', '+1234567890123456', null]){
+    assert.throws(()=>normalizeCoachPhone(input));
+  }
+});
+test('profile save passes canonical phone to the database and invalid inputs have field-specific errors',async()=>{
+  const saved=fetch;let writes=0;
+  globalThis.fetch=async(u,o)=>{
+    if(String(u).includes('consume_devfit_rate_limit'))return mock({allowed:true});
+    assert.match(String(u),/\/devfit_coach_workspace$/);
+    assert.deepEqual(JSON.parse(o.body),{p_actor:client,p_op:'profile',p_args:{team:'Test team',contactEmail:'',phone:'+60123456789'}});
+    writes++;return mock({status:'ok'});
+  };
+  try{
+    const profile={op:'coach',action:'profile',team:'Test team',contactEmail:'',phone:'012-345 6789'};
+    for(const [patch,code] of [[{phone:'123'},'profile_phone'],[{team:'A'},'profile_team'],[{contactEmail:'bad email'},'profile_email']]){
+      const r=res();await data(request({...profile,...patch}),r);assert.equal(r.code,400);assert.equal(r.body.error,code);
+    }
+    for(const [email,code] of [[client.toUpperCase(),'self_invite'],['bad email','invite_email']]){
+      const r=res();await data(request({op:'coach',action:'invite',email}),r);assert.equal(r.code,400);assert.equal(r.body.error,code);
+    }
+    const r=res();await data(request(profile),r);assert.equal(r.code,200);assert.equal(writes,1);
+  }finally{globalThis.fetch=saved;}
 });

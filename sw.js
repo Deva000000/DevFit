@@ -65,7 +65,7 @@ const SHELL_HASHES = {
   "./nutrition.html": "99dfacee5e61998f32056715dc22a19007b07913fc6ece2233eaea7882b1deba",
   "./workouts.html": "648ec08cb775db5e70192851ef36caa99eb572aaf576336711cfa5aa78f6b2b5",
   "./settings.html": "eb40bd97fc15448e87331c954b98c964145c2c1833427b76e3bd0b7bd4aa41ae",
-  "./coach.html": "24ef734f4d7e7d693b9ce2ff3c093bf342185559691f55e4c8fb116599fd819b",
+  "./coach.html": "80d7fe5b90fc72b68b97a82ca345cba01044abf3f136114e2bc323ad9997fc24",
   "./landing.html": "5bd79fc0d33a1ff8055e6b43f9606a772eec8347cf26dfad1117c9207c6e62fc",
   "./pricing.html": "a08650808411b2ebf2c53e99539ddcacf090fc3302df725390ac035f772777d9",
   "./privacy.html": "21d1819ab675c3f8989c711e4a331cb2dcab1e98b867bd90761be1b1398a9fc6",
@@ -98,12 +98,12 @@ const SHELL_HASHES = {
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
   "./theme.css": "4a0b3a9064131ef40f80cfed8c1318098d3cef7cc9b48f36022a30d1423b6148",
-  "./coach.css": "21e2f78c8b7abdf3b4ebba8b4b1750474671b1072225ebe337242fce9431bd72",
-  "./coach-api.js": "5ec56c390fba6a895fb7cecb7ffd2ab1c04b8c4be6d84a6dae8442f7c2e54166",
-  "./coach.js": "f89412707922a8ed2cba877e5aaca9f2afe525ff26d24c1c8897075f360bb902",
+  "./coach.css": "4e36bd1ce70bc08daaa90379f933d400957f64dd4a487b3f2a8522e06424eb95",
+  "./coach-api.js": "80ffab0b1c6a09b259ad9b4246ca4471e387f744dae155f8169eb897ebc615ef",
+  "./coach.js": "020b0c446b7c940495890f06b5ecdd02f14622ef5f7bbb1f416b88f075de6417",
   "./theme.js": "e3f8156550f06bc900432207523dc0ef2b0e7cbc75f95b1939e1d739910688ef"
 };
-const RELEASE_ID = "3dc0e692907affda970d0c257b6b92ecf7e150b4fe2b8832c282cd996fb57477";
+const RELEASE_ID = "629ce33701df47c714fbc3c1201743f0a33bb61bb91bfec7600764e427bd0caf";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

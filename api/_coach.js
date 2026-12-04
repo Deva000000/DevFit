@@ -2,7 +2,7 @@ import {rateLimit,sbRpc,sha256Hex} from './_lib.js';
 
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const EMAIL=/^[a-z0-9.!#$%&'*+/=?^_{}|~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i;
-const reads=new Set(['home','roster','day']);
+const reads=new Set(['home','navigation','roster','day']);
 const ops=new Set([...reads,'profile','invite','accept','disconnect','sharing','publish','review']);
 const messages={forbidden:403,not_found:404,invalid:400,account_unavailable:404,
   conflict:409,seat_limit:409,team_required:409,already_connected:409};
@@ -49,7 +49,7 @@ export function coachPlan(input){
 
 function args(op,b){
   switch(op){
-    case 'home': return {};
+    case 'home':case 'navigation': return {};
     case 'roster': return b.day===undefined?{}:{day:date(b.day)};
     case 'day': return b.day===undefined?{id:id(b.id)}:{id:id(b.id),day:date(b.day)};
     case 'profile': {
@@ -85,7 +85,11 @@ export async function handleCoach(res,actor,body) {
     const limit=await rateLimit('coach:'+op+':'+sha256Hex(actor),op==='invite'?12:45,60,{failClosed:true});
     if(!limit.ok){res.status(limit.unavailable?503:429).json({error:limit.unavailable?'coach_unavailable':'coach_busy'});return;}
   }
-  send(res,await sbRpc('devfit_coach_workspace',{p_actor:actor,p_op:op,p_args:values}));
+  const result=await sbRpc('devfit_coach_workspace',{p_actor:actor,p_op:op==='navigation'?'home':op,p_args:values});
+  if(op==='navigation'&&result?.status==='ok'){
+    send(res,{status:'ok',trainer:Boolean(result.trainer),client:Boolean(result.connection||result.invites?.length)});return;
+  }
+  send(res,result);
 }
 
 export async function handleCoachOwner(res,action,body) {

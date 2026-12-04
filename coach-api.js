@@ -13,6 +13,12 @@
   };
   const account=()=>String(window.DevFitAuth?.getUser()?.email||'').toLowerCase();
   const owner=account();
+  const navKey='devfit_coaching_nav_v1';
+  const nav=document.querySelector('.devfit-bottomnav');
+  const coachPage=Boolean(document.getElementById('coach-content'));
+  const clientPage=coachPage&&new URLSearchParams(location.search).get('view')==='client';
+  const sameAccount=()=>Boolean(owner&&owner===account()&&window.DevFitAuth?.getToken());
+  let navRequest=null;
   async function request(action,data={}){
     const token=window.DevFitAuth?.getToken();
     if(!owner||owner!==account()||!token)throw Error('Sign in again to open Coaching.');
@@ -28,5 +34,54 @@
       return payload;
     }finally{clearTimeout(timer);}
   }
-  window.DevFitCoach=Object.freeze({request,sameAccount:()=>Boolean(owner&&owner===account())});
+  function paintNavigation(roles){
+    if(!nav)return;
+    const current=nav.querySelector('a[data-coach-nav]');
+    if(!roles||!sameAccount()||(!roles.trainer&&!roles.client)){
+      current?.remove();nav.classList.remove('has-coach-tab');return;
+    }
+    const link=current||document.createElement('a');
+    if(!current){
+      link.dataset.coachNav='';
+      const ns='http://www.w3.org/2000/svg';
+      const icon=document.createElementNS(ns,'svg');
+      const lines=document.createElementNS(ns,'path');
+      icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
+      lines.setAttribute('d','M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.9M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm2-3.9a4 4 0 0 1 0 7.8');
+      icon.append(lines);link.append(icon,document.createElement('span'));
+      nav.insertBefore(link,nav.querySelector('[href="settings.html"]'));
+    }
+    const trainer=roles.trainer&&!clientPage;
+    link.querySelector('span').textContent=trainer?'Coach':'My Trainer';
+    link.href=trainer?'coach.html':'coach.html?view=client';
+    link.classList.toggle('active',coachPage);
+    if(coachPage)link.setAttribute('aria-current','page');
+    nav.classList.add('has-coach-tab');
+  }
+  function rememberNavigation(roles){
+    if(!sameAccount())return;
+    const summary={trainer:Boolean(roles.trainer),client:Boolean(roles.client)};
+    try{sessionStorage.setItem(navKey,JSON.stringify({owner,at:Date.now(),...summary}));}catch(_){}
+    paintNavigation(summary);
+  }
+  function refreshNavigation(force=false){
+    if(!sameAccount()){paintNavigation();return;}
+    let saved;
+    try{saved=JSON.parse(sessionStorage.getItem(navKey)||'null');}catch(_){}
+    if(saved?.owner===owner&&typeof saved.trainer==='boolean'&&typeof saved.client==='boolean'){
+      const ttl=saved.trainer||saved.client?45_000:12_000;
+      const age=Date.now()-saved.at;
+      if(age>=0&&age<ttl){
+        paintNavigation(saved);if(!force)return;
+      }else paintNavigation();
+    }
+    if(!navRequest)navRequest=request('navigation').then(rememberNavigation).catch(()=>{}).finally(()=>{navRequest=null;});
+  }
+  window.DevFitCoach=Object.freeze({request,sameAccount,rememberNavigation});
+  if(nav&&!coachPage){
+    refreshNavigation(performance.getEntriesByType('navigation')[0]?.type==='reload');
+    addEventListener('pageshow',e=>{if(e.persisted)refreshNavigation();});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNavigation();});
+    addEventListener('storage',e=>{if(e.key==='devfit_user'&&!sameAccount())paintNavigation();});
+  }
 })();

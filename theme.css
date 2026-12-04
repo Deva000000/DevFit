@@ -1168,6 +1168,17 @@ details.setup-card,
 .app-sub{color:var(--df-ink-3) !important;}
 html[data-theme="light"] .app-sub{color:#6a6157 !important;}
 
+/* The same bottom navigation is used across the main app and Coach. */
+.devfit-bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:4px;padding:8px;background:rgba(20,20,24,0.55);border:1px solid rgba(255,255,255,0.10);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-radius:36px;box-shadow:0 16px 44px rgba(0,0,0,0.55),0 1px 0 rgba(255,255,255,0.08) inset;z-index:9000;max-width:calc(100vw - 16px)}
+.devfit-bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:rgba(255,255,255,0.72);padding:10px 16px;border-radius:28px;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;transition:all .25s cubic-bezier(.2,.8,.2,1);min-width:64px}
+.devfit-bottomnav a svg{width:22px;height:22px;margin-bottom:3px;display:block;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.devfit-bottomnav a:hover{color:#fff}
+.devfit-bottomnav a.active{background:#cc0000;color:#fff;box-shadow:0 6px 18px rgba(204,0,0,0.45)}
+.devfit-bottomnav a:active{transform:scale(0.94)}
+@media(max-width:380px){.devfit-bottomnav a{padding:9px 11px;min-width:56px;font-size:9px}.devfit-bottomnav a svg{width:20px;height:20px}}
+.devfit-bottomnav.has-coach-tab{width:min(440px,calc(100% - 16px));gap:2px}
+.devfit-bottomnav.has-coach-tab a{flex:1 1 0;min-width:0;min-height:48px;padding-inline:3px;white-space:nowrap}
+
 /* Mobile browsers, especially Safari and installed iOS PWAs, zoom the entire
    page when a focused form control renders below 16px. Keep pinch-to-zoom and
    other accessibility controls available; only normalize editable text on

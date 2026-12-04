@@ -70,6 +70,7 @@
       const next=await api.request('home');
       if(g!==epoch)return;
       const followedToday=!date||date===home?.today;
+      api.rememberNavigation({trainer:next.trainer,client:next.connection||next.invites?.length});
       home=next;if(followedToday)date=home.today;
       await draw(message);
     }catch(e){if(g===epoch){root.replaceChildren(btn('Try again',()=>boot()));fail(e);}}
@@ -77,6 +78,8 @@
   function trainerHeader(){
     const on=Boolean(home.trainer&&!clientView);
     tabs.hidden=!on;invite.hidden=!on;
+    $('coach-trainer-badge').hidden=!on;
+    $('coach-client-open').hidden=!(on&&(home.connection||home.invites?.length));
     $('coach-heading').textContent=on?'Coach workspace':'My Trainer';
     $('coach-team').textContent=on?(home.trainer.team||'Set up your team'):(home.connection?'Coached by '+home.connection.team:'');
     for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
@@ -141,7 +144,7 @@
     const send=submit('Send invitation');
     return panel(h('Invite client'),muted('The invite appears in My Trainer for that exact account. No logs are shared on acceptance.'),
       el('form',{class:'coach-form-stack',onsubmit:async e=>{
-        e.preventDefault();await write(send,async()=>{await api.request('invite',{email:input.value});inviteOpen=false;await draw('Invitation ready. Ask your client to open DevFit → Settings → My Trainer.');});
+        e.preventDefault();await write(send,async()=>{await api.request('invite',{email:input.value});inviteOpen=false;await draw('Invitation ready. Ask your client to open My Trainer in the DevFit bottom navigation.');});
       }},entry,actions(send,btn('Close',()=>{inviteOpen=false;draw();}))));
   }
   function clientList(){
@@ -304,7 +307,7 @@
           if(confirm('Disconnect from '+c.team+'? Sharing stops and your personal logs stay intact.'))await write(e.currentTarget,async()=>{
             await api.request('disconnect',{id:c.id});await boot('Disconnected. Your personal logs are unchanged.');
           });
-        }))),planReadOnly(c.plan),reviewList(c.reviews));
+        }))),...[planReadOnly(c.plan),reviewList(c.reviews)].filter(Boolean));
     }
     root.replaceChildren(main);
   }

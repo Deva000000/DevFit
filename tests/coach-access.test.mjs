@@ -42,6 +42,20 @@ test('unsigned, invalid, and owner-only coaching requests are rejected before th
     assert.equal(calls,0);
   }finally{globalThis.fetch=saved;}
 });
+test('navigation sends only the signed account’s two role flags, not plans, names, or invitations',async()=>{
+  const saved=fetch;
+  globalThis.fetch=async(u,o)=>{
+    assert.match(String(u),/\/devfit_coach_workspace$/);
+    assert.deepEqual(JSON.parse(o.body),{p_actor:client,p_op:'home',p_args:{}});
+    return mock({status:'ok',trainer:{team:'Private team'},connection:{plan:{private:true}},invites:[{id:validId}]});
+  };
+  try{
+    const r=res();await data(request({op:'coach',action:'navigation',actor:'someone-else@example.invalid'}),r);
+    assert.equal(r.code,200);
+    assert.deepEqual(r.body,{trainer:true,client:true});
+    assert.match(r.headers['Cache-Control'],/no-store/);
+  }finally{globalThis.fetch=saved;}
+});
 test('owner cookie is the only path to trainer-role writes',async()=>{
   const saved=fetch;
   globalThis.fetch=async(u,o)=>{

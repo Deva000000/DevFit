@@ -214,8 +214,8 @@
         <label>Pro price (shown on pricing page &amp; receipts)</label>
         <input type="text" id="pay-price" placeholder="RM19.90" autocomplete="off">
         <label>WhatsApp number for receipts (digits only)</label>
-        <input type="text" id="pay-whatsapp" placeholder="60183679177" inputmode="numeric" autocomplete="off">
-        <label>DuitNow QR image</label>
+        <input type="text" id="pay-whatsapp" placeholder="—" inputmode="numeric" autocomplete="off">
+        <label>DuitNow business QR image</label>
         <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
           <img id="pay-qr-preview" alt="" style="display:none;width:92px;height:92px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;flex:none">
           <label for="pay-qr-file" style="flex:1;padding:12px;background:var(--neutral);border:1px dashed var(--control-line);border-radius:9px;text-align:center;color:var(--link);cursor:pointer;font-size:13px;margin:0">Tap to upload new QR</label>
@@ -647,7 +647,6 @@ async function buildInvoiceDoc(sub, opts){
   if(!jsPDFctor) throw new Error('PDF library not loaded — check your connection.');
   var doc = new jsPDFctor({ unit:'mm', format:'a4' });
   var M=18, RIGHT=210-M;
-  var waNum = ($('pay-whatsapp').value || '60183679177').replace(/[^0-9]/g,'') || '60183679177';
   var name  = sub.name || String(sub.email||'').split('@')[0];
   var email = sub.email || '';
   var start = sub.start_date || '';
@@ -727,7 +726,7 @@ async function buildInvoiceDoc(sub, opts){
   var fy=282;
   doc.setDrawColor(230,230,230); doc.setLineWidth(0.3); doc.line(M, fy-6, RIGHT, fy-6);
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(140,140,140);
-  doc.text('DevFit · WhatsApp +'+waNum+' · devfitportal.vercel.app', M, fy);
+  doc.text('Support: DevFit Settings', M, fy);
   doc.text('Thank you for training with DevFit.', RIGHT, fy, {align:'right'});
 
   return { doc:doc, filename:'DevFit-Invoice-'+invNo+'.pdf', invNo:invNo, name:name, total:totalStr, type:opts.type };

@@ -14,7 +14,7 @@
   }
 }catch(e){}})();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Progress</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -454,7 +454,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script defer src="theme.js"></script>
 <script src="devfit-auth.js"></script>
 </head>
-<body>
+<body class="df-app">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
 <script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},560);},2000);})();</script>
 <div class="page">
@@ -479,7 +479,7 @@ html.nosplash #devfit-splash{display:none!important}
   <!-- RENEWAL BANNER -->
   <div id="renewal-banner" style="display:none;" class="renewal-banner">
     <div class="renewal-text" id="renewal-text">Your program ends soon!</div>
-    <a href="https://wa.me/60183679177" class="renewal-btn">Renew Now</a>
+    <a href="settings.html#payment-checkout" class="renewal-btn">Renew Now</a>
   </div>
 
   <!-- CLIENT INFO + GOAL (collapsible — day-1 setup, not needed daily) -->
@@ -2664,10 +2664,8 @@ document.addEventListener('visibilitychange',function(){
     try{
       const cn=(localStorage.getItem('devfit_displayName')||'').trim();
       if(cn) return '@'+cn.replace(/^@+/,'');
-      const u=JSON.parse(localStorage.getItem('devfit_user')||'{}');
-      if(u.email) return '@'+u.email.split('@')[0];
     }catch(e){}
-    return '@user';
+    return '';
   }
 
   function drawWeekCard(){
@@ -2952,7 +2950,6 @@ document.addEventListener('visibilitychange',function(){
 <!-- DEVFIT GLASS BOTTOM NAV -->
 <style>
 nav.devfit-tabnav{display:none!important}
-body{padding-bottom:104px!important}
 </style>
 <nav class="devfit-bottomnav" aria-label="Main navigation">
   <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Progress</span></a>

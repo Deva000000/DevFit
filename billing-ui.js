@@ -42,7 +42,7 @@
   }
   async function load(){
     try{const data=await request('billingHistory');enabled=data.enabled;offer=data.offers?.find(o=>o.code===appOffer)||null;
-      $('billing-account').textContent='Pro will be added to '+data.email+'.';
+      $('billing-account').textContent='Pro will be added to your signed-in account.';
       history(data.orders||[]);selection();
       if(!enabled)$('billing-result').textContent='Online payments are being set up. No payment can be taken yet.';
       else $('billing-result').textContent=data.test?'TEST MODE: no real money is charged and Pro is not activated.':'';

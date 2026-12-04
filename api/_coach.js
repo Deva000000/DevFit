@@ -89,8 +89,8 @@ function args(op,b){
         if(/[\r\n\t]/.test(name))throw Error('invalid');
         return name;
       });
-      const contactEmail=namedError('profile_email',()=>email(b.contactEmail,true));
-      const phone=namedError('profile_phone',()=>normalizeCoachPhone(b.phone));
+      const contactEmail=b.contactEmail===undefined?undefined:namedError('profile_email',()=>email(b.contactEmail,true));
+      const phone=b.phone===undefined?undefined:namedError('profile_phone',()=>normalizeCoachPhone(b.phone));
       return {team,contactEmail,phone};
     }
     case 'invite':return {email:namedError('invite_email',()=>email(b.email))};
@@ -120,9 +120,20 @@ export async function handleCoach(res,actor,body) {
     const limit=await rateLimit('coach:'+op+':'+sha256Hex(actor),op==='invite'?12:45,60,{failClosed:true});
     if(!limit.ok){res.status(limit.unavailable?503:429).json({error:limit.unavailable?'coach_unavailable':'coach_busy'});return;}
   }
+  if(op==='profile'&&(values.contactEmail===undefined||values.phone===undefined)){
+    const current=await sbRpc('devfit_coach_workspace',{p_actor:actor,p_op:'home',p_args:{}});
+    if(current?.status!=='ok'){send(res,current);return;}
+    if(!current.trainer){send(res,{status:'forbidden'});return;}
+    values.contactEmail??=current.trainer.contactEmail||'';
+    values.phone??=current.trainer.phone||'';
+  }
   const result=await sbRpc('devfit_coach_workspace',{p_actor:actor,p_op:op==='navigation'?'home':op,p_args:values});
   if(op==='navigation'&&result?.status==='ok'){
     send(res,{status:'ok',trainer:Boolean(result.trainer),client:Boolean(result.connection||result.invites?.length)});return;
+  }
+  // Contact values are private profile settings, not client-facing account data.
+  if(op==='home'&&result?.status==='ok'){
+    for(const record of [result.trainer,result.connection])if(record){delete record.contactEmail;delete record.phone;}
   }
   send(res,result);
 }

@@ -31,7 +31,7 @@
   function continueTo(kind,link,name,plan,revision,day=0){
     store({id:link,name,plan,revision,day});
     history.replaceState(null,'','coach.html?planDraft='+encodeURIComponent(link));
-    location.assign((kind==='nutrition'?'nutrition.html':'workouts.html')+'?coachDraft='+encodeURIComponent(link));
+    location.assign((kind==='nutrition'?'nutrition.html':'workouts.html')+'?coachDraft='+encodeURIComponent(link)+(kind==='training-library'?'#training-library':''));
   }
   function workout(day,tag){
     if(!day?.name&&!day?.exercises?.length)return null;
@@ -54,6 +54,46 @@
         :{name:e.name.trim(),sets:num(e.tSets),reps:num(e.tReps),load:num(e.tLoad)})};
     active.plan.workoutNotes=data.plan.notes||'';
     store(active);
+  }
+  function mapLibraryPlan(plan,assignments){
+    const workouts=plan?.workouts;
+    if(!Array.isArray(workouts)||!workouts.length||workouts.length>7||assignments.length!==workouts.length)
+      throw Error('A coach schedule can use 1–7 saved workouts.');
+    if(new Set(assignments).size!==assignments.length||assignments.some(i=>!Number.isInteger(i)||i<0||i>6))
+      throw Error('Choose a different weekday for each workout.');
+    const schedule=days.map(()=>({name:'',exercises:[]}));
+    workouts.forEach((w,i)=>{
+      if(!Array.isArray(w?.exercises)||w.exercises.length>12)throw Error('Each coach workout can contain up to 12 exercises.');
+      const text=(value,max)=>String(value??'').trim().slice(0,max);
+      const value=(v,min,max,whole=false)=>{
+        const n=Number(v);
+        return v!==''&&v!=null&&Number.isFinite(n)&&n>=min&&n<=max&&(!whole||Number.isInteger(n))?Math.round(n*100)/100:null;
+      };
+      schedule[assignments[i]]={name:text(w.name,60),exercises:w.exercises.map(e=>{
+        const name=text(e?.name,80);
+        return e?.type==='cardio'
+          ?{kind:'cardio',name,minutes:value(e.tMin,0,1440),km:value(e.tKm,0,1000)}
+          :{name,sets:value(e?.tSets,1,30,true),reps:value(e?.tReps,1,1000,true),load:value(e?.tLoad,0,1500)};
+      })};
+    });
+    return {schedule,workoutNotes:String(plan.notes??'').slice(0,1800)};
+  }
+  function importLibraryPlan(plan,assignments){
+    if(!active)throw Error('This draft isn’t available.');
+    const old=active.plan,day=active.day;
+    active.plan={...old,...mapLibraryPlan(plan,assignments)};active.day=assignments[0];
+    try{store(active);}catch(e){active.plan=old;active.day=day;throw e;}
+  }
+  function snapshotTraining(){
+    if(!active||!safeOwner())throw Error('This draft isn’t available.');
+    return {name:'',client:'',notes:active.plan.workoutNotes||'',workouts:active.plan.schedule
+      .map((day,i)=>workout(day,'coach-template-'+i)).filter(Boolean)};
+  }
+  function clearTraining(){
+    if(!active)throw Error('This draft isn’t available.');
+    const old=active.plan;
+    active.plan={...old,schedule:days.map(()=>({name:'',exercises:[]})),workoutNotes:''};
+    try{store(active);}catch(e){active.plan=old;throw e;}
   }
   function draftNutrition(date){
     const plan=active?.plan.nutrition;
@@ -123,5 +163,5 @@
       return {...m,id,items:m.items.map((it,j)=>({...it,id:id+'-'+j,source:'coach'}))};
     });
   }
-  window.DevFitCoachPlan=Object.freeze({requested,active,read,store,clear,continueTo,draftTraining,saveTraining,draftNutrition,saveNutrition,mount,forDay,nutritionChoices,safeOwner,setSaveError});
+  window.DevFitCoachPlan=Object.freeze({requested,active,read,store,clear,continueTo,draftTraining,saveTraining,draftNutrition,saveNutrition,mount,forDay,nutritionChoices,safeOwner,setSaveError,mapLibraryPlan,importLibraryPlan,snapshotTraining,clearTraining,days});
 })();

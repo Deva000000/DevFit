@@ -7,6 +7,7 @@ process.env.DEVFIT_JWT_SECRET = 'payment-test-secret';
 process.env.SUPABASE_SERVICE_KEY = 'payment-test-service';
 const { default: rawHandler } = await import('../api/data.js?payment-tests');
 const handler=domainHandler(rawHandler);
+const {default:publicConfig}=await import('../api/config.js');
 
 function token(email='payer@gmail.com') {
   const h=Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url');
@@ -26,6 +27,31 @@ test('payment history requires a signed account and never trusts a body email',a
   try{const r=await run({op:'paymentHistory'},false);assert.equal(r.status,401);assert.ok(calls.every(x=>x.includes('/rpc/consume_devfit_rate_limit')));}finally{globalThis.fetch=original;}
 });
 
+test('public payment config hides personal contact, notes and unapproved QR images',async()=>{
+  const original=globalThis.fetch,previous=process.env.DEVFIT_PUBLIC_BUSINESS_QR;
+  const approved='data:image/png;base64,c3ludGhldGlj';
+  let qr=approved;
+  globalThis.fetch=async url=>{
+    assert.match(String(url),/select=price,qr$/);
+    return Response.json([{price:'RM19.90',qr,whatsapp:'private-test',note:'private-test'}]);
+  };
+  try{
+    delete process.env.DEVFIT_PUBLIC_BUSINESS_QR;
+    let r=capture();await publicConfig({method:'GET'},r);
+    assert.deepEqual(r.out.body,{price:'RM19.90',qr:''});
+    process.env.DEVFIT_PUBLIC_BUSINESS_QR='true';
+    r=capture();await publicConfig({method:'GET'},r);
+    assert.deepEqual(r.out.body,{price:'RM19.90',qr:approved});
+    qr='/old-personal.jpg';
+    r=capture();await publicConfig({method:'GET'},r);
+    assert.deepEqual(r.out.body,{price:'RM19.90',qr:''});
+  }finally{
+    globalThis.fetch=original;
+    if(previous===undefined)delete process.env.DEVFIT_PUBLIC_BUSINESS_QR;
+    else process.env.DEVFIT_PUBLIC_BUSINESS_QR=previous;
+  }
+});
+
 test('customer payment history exposes metadata but never receipt paths',async(t)=>{
   t.mock.timers.enable({apis:['Date'],now:new Date('2026-09-22T01:00:00Z')});
   const original=globalThis.fetch;
@@ -36,7 +62,13 @@ test('customer payment history exposes metadata but never receipt paths',async(t
     if(u.includes('/devfit_payments?'))return {ok:true,json:async()=>[{id:'1',reference:'DEVFIT_SEP26_PAYER',status:'pending',byte_size:120000,uploaded_at:'2026-09-22T01:00:00Z'}]};
     throw new Error('unexpected '+u);
   };
-  try{const r=await run({op:'paymentHistory',email:'victim@gmail.com'});assert.equal(r.status,200);assert.equal(r.body.reference,'DEVFIT_SEP26_PAYER_APP');assert.equal(r.body.payments[0].storage_path,undefined);assert.deepEqual(r.body.offers.map(o=>o.code),['app_pro']);}finally{globalThis.fetch=original;}
+  try{
+    const r=await run({op:'paymentHistory',email:'victim@gmail.com'});
+    const token=crypto.createHmac('sha256',process.env.DEVFIT_JWT_SECRET).update('devfit-qr-reference\0payer@gmail.com').digest('hex').slice(0,12).toUpperCase();
+    assert.equal(r.status,200);assert.equal(r.body.reference,'DEVFIT_SEP26_'+token+'_APP');
+    assert.equal(r.body.email,undefined);assert.equal(r.body.ownerWhatsapp,undefined);
+    assert.equal(r.body.payments[0].storage_path,undefined);assert.deepEqual(r.body.offers.map(o=>o.code),['app_pro']);
+  }finally{globalThis.fetch=original;}
 });
 
 test('valid receipt is rate-limited, stored privately and linked to signed Gmail',async()=>{

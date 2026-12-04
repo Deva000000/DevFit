@@ -21,6 +21,7 @@
   const navKey='devfit_coaching_nav_v1';
   const nav=document.querySelector('.devfit-bottomnav');
   const coachPage=Boolean(document.getElementById('coach-content'));
+  const coachDraft=new URLSearchParams(location.search).get('coachDraft');
   const clientPage=coachPage&&new URLSearchParams(location.search).get('view')==='client';
   const sameAccount=()=>Boolean(owner&&owner===account()&&window.DevFitAuth?.getToken());
   let navRequest=null;
@@ -71,9 +72,10 @@
     }
     const trainer=roles.trainer&&!clientPage;
     link.querySelector('span').textContent=trainer?'Coach':'My Trainer';
-    link.href=trainer?'coach.html':'coach.html?view=client';
-    link.classList.toggle('active',coachPage);
-    if(coachPage)link.setAttribute('aria-current','page');
+    link.href=trainer?(coachDraft?'coach.html?planDraft='+encodeURIComponent(coachDraft):'coach.html'):'coach.html?view=client';
+    link.classList.toggle('active',coachPage||Boolean(coachDraft&&trainer));
+    if(coachDraft&&trainer)nav.querySelector('.active:not([data-coach-nav])')?.classList.remove('active');
+    if(coachPage||(coachDraft&&trainer))link.setAttribute('aria-current','page');
     nav.classList.add('has-coach-tab');
   }
   function rememberNavigation(roles){
@@ -98,6 +100,9 @@
     if(!navRequest)navRequest=request('navigation').then(rememberNavigation).catch(()=>{}).finally(()=>{navRequest=null;});
   }
   window.DevFitCoach=Object.freeze({request,sameAccount,rememberNavigation,watchAssignment});
+  if(nav&&coachPage){
+    try{const saved=JSON.parse(sessionStorage.getItem(navKey)||'null');if(saved?.owner===owner)paintNavigation(saved);}catch(_){}
+  }
   if(nav&&!coachPage){
     refreshNavigation(performance.getEntriesByType('navigation')[0]?.type==='reload');
     addEventListener('pageshow',e=>{if(e.persisted)refreshNavigation();});

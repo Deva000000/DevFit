@@ -25,12 +25,11 @@ function appPriceCents(raw) {
 }
 
 export async function paymentOffers() {
-  const rows = await sbSelect('devfit_config', 'id=eq.1&select=price,whatsapp&limit=1', 4000);
+  const rows = await sbSelect('devfit_config', 'id=eq.1&select=price&limit=1', 4000);
   if (!Array.isArray(rows) || !rows[0]) return null;
   const config = rows[0];
   return {
     offers: [{ code: 'app_pro', label: 'DevFit Pro · 1 calendar month', amountCents: appPriceCents(config.price) }],
-    ownerWhatsapp: String(config.whatsapp || '60183679177').replace(/\D/g, '').slice(0, 15)
   };
 }
 
@@ -113,9 +112,10 @@ function validImage(bytes, mime) {
 function paymentReference(email, offerCode = 'app_pro', when = new Date()) {
   const month = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Kuala_Lumpur', month: 'short', year: '2-digit' })
     .format(when).replace(/[^a-z0-9]/gi, '').toUpperCase();
-  const gmailName = String(email || '').split('@')[0].replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 24) || 'ACCOUNT';
+  const accountRef=crypto.createHmac('sha256', process.env.DEVFIT_JWT_SECRET)
+    .update('devfit-qr-reference\0'+String(email).trim().toLowerCase()).digest('hex').slice(0,12).toUpperCase();
   const suffix = offerCode === 'app_pro' ? 'APP' : COACHING_OFFERS[offerCode]?.referenceCode || 'APP';
-  return `DEVFIT_${month}_${gmailName}_${suffix}`;
+  return `DEVFIT_${month}_${accountRef}_${suffix}`;
 }
 
 async function activeAccount(email) {
@@ -135,7 +135,7 @@ export async function handlePaymentOperation(req, res, email, op, body) {
     if (!Array.isArray(rows)) { res.status(503).json({ error: 'payment_history_unavailable' }); return; }
     const catalog = await paymentOffers();
     if (!catalog) { res.status(503).json({ error: 'payment_settings_unavailable' }); return; }
-    res.status(200).json({ email, reference: paymentReference(email), payments: rows, ...catalog });
+    res.status(200).json({ reference: paymentReference(email), payments: rows, ...catalog });
     return;
   }
 
@@ -208,6 +208,5 @@ export async function handlePaymentOperation(req, res, email, op, body) {
     id: row.id, reference: row.reference, offer_code: row.offer_code,
     expected_amount_cents: row.expected_amount_cents, status: row.status, byte_size: row.byte_size,
     uploaded_at: row.uploaded_at, reviewed_at: row.reviewed_at
-  }, emailDelivered: notification.ok, emailPending: !notification.ok,
-  ownerWhatsapp: catalog.ownerWhatsapp });
+  }, emailDelivered: notification.ok, emailPending: !notification.ok });
 }

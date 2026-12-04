@@ -1169,15 +1169,14 @@ details.setup-card,
 html[data-theme="light"] .app-sub{color:#6a6157 !important;}
 
 /* The same bottom navigation is used across the main app and Coach. */
-.devfit-bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:4px;padding:8px;background:rgba(20,20,24,0.55);border:1px solid rgba(255,255,255,0.10);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-radius:36px;box-shadow:0 16px 44px rgba(0,0,0,0.55),0 1px 0 rgba(255,255,255,0.08) inset;z-index:9000;max-width:calc(100vw - 16px)}
-.devfit-bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:rgba(255,255,255,0.72);padding:10px 16px;border-radius:28px;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;transition:all .25s cubic-bezier(.2,.8,.2,1);min-width:64px}
-.devfit-bottomnav a svg{width:22px;height:22px;margin-bottom:3px;display:block;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.df-app{--df-dock-height:68px;--df-dock-bottom:calc(10px + env(safe-area-inset-bottom,0px));font-family:'DM Sans',system-ui,sans-serif;padding-bottom:calc(var(--df-dock-height) + var(--df-dock-bottom) + 24px)!important}
+.df-app > .page,.df-app > .coach-shell{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.devfit-bottomnav{box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:var(--df-dock-bottom,14px);width:min(440px,calc(100% - 20px));height:var(--df-dock-height,68px);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:6px;background:rgba(20,20,24,.55);border:1px solid rgba(255,255,255,.10);backdrop-filter:saturate(150%) blur(20px);-webkit-backdrop-filter:saturate(150%) blur(20px);border-radius:36px;box-shadow:0 16px 44px #0008;z-index:9000}
+.devfit-bottomnav a{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:rgba(255,255,255,.76);min-width:0;padding:0 2px;border-radius:28px;font:700 clamp(9px,2.65vw,11px)/1.2 'DM Sans',system-ui,sans-serif;white-space:nowrap}
+.devfit-bottomnav a svg{width:21px;height:21px;margin-bottom:4px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .devfit-bottomnav a:hover{color:#fff}
 .devfit-bottomnav a.active{background:#cc0000;color:#fff;box-shadow:0 6px 18px rgba(204,0,0,0.45)}
 .devfit-bottomnav a:active{transform:scale(0.94)}
-@media(max-width:380px){.devfit-bottomnav a{padding:9px 11px;min-width:56px;font-size:9px}.devfit-bottomnav a svg{width:20px;height:20px}}
-.devfit-bottomnav.has-coach-tab{width:min(440px,calc(100% - 16px));gap:2px}
-.devfit-bottomnav.has-coach-tab a{flex:1 1 0;min-width:0;min-height:48px;padding-inline:3px;white-space:nowrap}
 
 /* Account notification bell and inbox, shared across app pages. */
 .header.df-inbox-ready > div{min-width:0}
@@ -1223,7 +1222,7 @@ html[data-theme="light"] .df-inbox .df-pr-score{color:#a71921}
 .df-pr-feedback:empty{margin:0}
 
 /* Coach drafts reuse the regular editors without exposing personal controls. */
-[data-coach-draft] .coach-native-personal,[data-coach-draft] .devfit-bottomnav,
+[data-coach-draft] .coach-native-personal,
 [data-coach-draft] .mode-switch,[data-coach-draft] #view-log,[data-coach-draft] #view-progress,
 [data-coach-draft] .date-bar,[data-coach-draft] #diet-week-badge,[data-coach-draft] .diet-action-btns,
 [data-coach-draft] .diet-lib-card,[data-coach-draft] [data-pane="trends"],
@@ -1242,6 +1241,40 @@ html[data-theme="light"] .df-inbox .df-pr-score{color:#a71921}
 .coach-meals p{margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .coach-meals .meal{margin-top:10px}
 .coach-meals button:disabled{opacity:.7}
+
+/* Apply the Progress ink/surface pairing to the remaining app panels. */
+.df-app{color-scheme:dark}
+html[data-theme="light"] .df-app{color-scheme:light}
+.df-app .payment-proof-box,.df-app .support-account,.df-app .group-toggle,.df-app .usage-cell,
+.df-app .log-ex,.df-app .workout-card{
+  background:var(--df-surface-2)!important;
+  border-color:var(--df-line)!important;
+  color:var(--df-ink)!important;
+}
+.df-app .support-title,.df-app .support-account strong,.df-app .log-ex-name,
+.df-app .workout-head input,.df-app .payment-history-item .ref{color:var(--df-ink)!important}
+.df-app .support-sub,.df-app .support-field>span,.df-app .support-count,.df-app .support-safety,
+.df-app .card-sub,.df-app .log-ex-meta,.df-app .log-ex .sets-grid .h,.df-app .log-ex .sets-grid .last-cell,
+.df-app .log-ex .set-num,.df-app .log-ex .cardio-fld label,.df-app .ex-head{color:var(--df-ink-3)!important}
+.df-app .support-field input,.df-app .support-field select,.df-app .support-field textarea,
+.df-app .workout-card input,.df-app .log-ex input{
+  background:var(--df-surface-1)!important;
+  border-color:var(--df-line)!important;
+  color:var(--df-ink)!important;
+}
+.df-app .log-ex-target,.df-app .log-ex-last{background:var(--df-surface-1);color:var(--df-ink-2)}
+.df-app .log-ex-target,.df-app .payment-proof-box a{color:var(--df-accent-ink)}
+html:not([data-theme="light"]) .df-app .wk-chip:not(.active){background:var(--df-surface-2);color:var(--df-ink);border-color:var(--df-line)}
+.df-app [id="support-group-title"],.df-app [id="payment-checkout"]{scroll-margin:calc(12px + env(safe-area-inset-top,0px))}
+#training-library{scroll-margin-block:20px}
+.coach-library-dialog{box-sizing:border-box;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 36px);padding:20px;border:1px solid var(--df-line);border-radius:16px;background:var(--df-surface-2);color:var(--df-ink);box-shadow:0 16px 44px #0006}
+.coach-library-dialog::backdrop{background:#15121acc}
+.coach-library-dialog h2{font-size:20px;margin:0 0 8px;overflow-wrap:anywhere}
+.coach-library-dialog p{font-size:13px;color:var(--df-ink-3);margin:0 0 12px}
+.coach-library-dialog #coach-library-error:not(:empty){color:var(--df-accent-ink);margin-top:8px}
+.coach-library-dialog #coach-library-days{display:grid;gap:8px;margin:12px 0}
+.coach-library-dialog label{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(106px,auto);gap:8px;align-items:center;font-size:14px;overflow-wrap:anywhere}
+.coach-library-dialog select{border:1px solid var(--df-line);background:var(--df-surface-1);color:var(--df-ink);border-radius:8px;min-height:42px;font:inherit;padding:6px}
 
 /* Mobile browsers, especially Safari and installed iOS PWAs, zoom the entire
    page when a focused form control renders below 16px. Keep pinch-to-zoom and

@@ -16,7 +16,7 @@ export function paymentInvoice(order) {
   doc.text(doc.splitTextToSize(ascii(order.email),88),20,119);
   doc.text(doc.splitTextToSize(ascii(process.env.DEVFIT_INVOICE_BUSINESS_NAME||'DEVFIT'),71),119,106);
   doc.text(doc.splitTextToSize(ascii(process.env.DEVFIT_INVOICE_BUSINESS_ADDRESS||''),71),119,119);
-  doc.text('devaa1024@gmail.com',119,139);
+  doc.text('Support: DevFit Settings',119,139);
   doc.setFillColor(245,245,247);doc.roundedRect(20,153,170,39,3,3,'F');
   doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(ascii(order.offer_label),115),26,165);
   doc.text('MYR '+(order.amount_cents/100).toFixed(2),184,165,{align:'right'});

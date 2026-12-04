@@ -106,18 +106,19 @@
   }
   // Render only the information on this PR, never the account name, email, or other workouts.
   function recordImage({exercise,metric,unit,sets},stamp){
-    const canvas=el('canvas');canvas.width=canvas.height=1080;
+    const canvas=el('canvas');canvas.width=canvas.height=2160;
     const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
-    const accent='#c00',ink='#17151b',muted='#5d5762',left=64,right=1016,width=right-left;
+    ctx.scale(2,2);
+    const accent='#ff3b43',ink='#fff',muted='#efecf0',left=64,right=1016,width=right-left;
     const font=(size,weight=700)=>{ctx.font=weight+' '+size+'px "DM Sans", system-ui, sans-serif';};
     const text=(s,x,y,color=ink,maxWidth)=>{
+      ctx.lineJoin='round';
+      ctx.lineWidth=Math.max(2.5,parseInt(ctx.font.match(/\d+(?=px)/)?.[0]||'24',10)*.052);
+      ctx.strokeStyle='#18151b';
       ctx.fillStyle=color;
-      if(maxWidth)ctx.fillText(s,x,y,maxWidth);else ctx.fillText(s,x,y);
+      if(maxWidth){ctx.strokeText(s,x,y,maxWidth);ctx.fillText(s,x,y,maxWidth);}
+      else{ctx.strokeText(s,x,y);ctx.fillText(s,x,y);}
     };
-    const rule=(x,y,w,h=2,color='#e7e1e5')=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
-    const wash=ctx.createLinearGradient(0,360,1080,0);
-    wash.addColorStop(0,'#ffffff');wash.addColorStop(.72,'#ffffff');wash.addColorStop(1,'#fceced');
-    ctx.fillStyle=wash;ctx.fillRect(0,0,1080,1080);
 
     font(30,800);text('PERSONAL RECORD',left,100,accent);
     ctx.textAlign='right';font(29,600);text(stamp,right,100,muted,340);
@@ -140,7 +141,6 @@
         titleEnd+=71;
       }
     }
-    rule(left,titleEnd+24,132,8,accent);
     font(128,800);text(recordScore({unit,metric}),left,titleEnd+170,accent,width);
     font(33,600);text('Achieved a new personal record',left,titleEnd+231,muted);
 
@@ -158,7 +158,6 @@
       font(24,800);text('LOGGED SETS',left,heading,muted);
       rows.forEach((s,i)=>{
         const x=left+Math.floor(i/perColumn)*(colWidth+gap),y=heading+45+(i%perColumn)*rowHeight;
-        rule(x,y+14,colWidth,1);
         font(27,700);text('Set '+s.number,x,y);
         ctx.textAlign='center';text(reps(s.reps),x+colWidth/2,y,ink,colWidth*.36);
         ctx.textAlign='right';font(26,600);
@@ -169,7 +168,6 @@
       if(more>0){font(23,600);text('+ '+more+' more logged '+(more===1?'set':'sets'),left,heading+perColumn*rowHeight+36,muted);}
     }
 
-    rule(left,951,width);
     ctx.font='italic 800 52px Inter, system-ui, sans-serif';
     text('DEV',left,1023);text('FIT',left+ctx.measureText('DEV').width,1023,accent);
     ctx.textAlign='right';font(24,700);text('DOMINANCE THROUGH DISCIPLINE',right,1018,muted,570);

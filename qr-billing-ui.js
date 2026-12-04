@@ -13,8 +13,8 @@ function paintPaymentHistory(rows){
     var status=String(p.status||'pending');
     var label=status==='verified'?'Verified':status==='rejected'?'Needs attention':'Under review';
     var offer=p.offer_code==='app_pro'?{label:'DevFit Pro'}:null;
-    return '<div class="qr-payment-history-item"><div class="ref">'+paymentEscape((offer&&offer.label)||p.reference||'DevFit payment')+'</div>'+
-      '<div class="status '+status+'">'+label+'</div><div class="when">'+paymentEscape(paymentDate(p.uploaded_at))+' · '+Math.max(1,Math.round((p.byte_size||0)/1024))+' KB</div></div>';
+    return '<div class="qr-payment-history-item"><div class="ref">'+paymentEscape((offer&&offer.label)||'DevFit payment')+'</div>'+
+      '<div class="status '+paymentEscape(status)+'">'+label+'</div><div class="when">'+paymentEscape(paymentDate(p.uploaded_at))+' · '+Math.max(1,Math.round((p.byte_size||0)/1024))+' KB</div></div>';
   }).join('');
 }
 async function paymentRequest(op,payload){
@@ -40,9 +40,12 @@ async function loadPaymentHistory(){
     if(!response.ok)throw Error('The payment QR could not load. Please retry before transferring.');
     const cfg=await response.json();
     if(DevFitAuth.getUser().email!==qrOwner)throw Error('Account changed. Reopen Billing.');
-    $('qr-payment-offer-summary').textContent='Pay '+paymentAmount(offer.amountCents)+' for one calendar month.';
-    $('qr-payment-reference').textContent=data.reference;
-    $('qr-payment-qr').src=cfg.qr||'duitnow-qr.jpg';
+    const canTransfer=Boolean(cfg.qr);
+    $('qr-payment-offer-summary').textContent=canTransfer?'Pay '+paymentAmount(offer.amountCents)+' for one calendar month.':'New DuitNow transfers are unavailable. Use secure checkout above, or upload your receipt if you already transferred.';
+    $('qr-payment-transfer').hidden=!canTransfer;
+    $('qr-payment-reference').textContent=canTransfer?data.reference:'';
+    if(canTransfer)$('qr-payment-qr').src=cfg.qr;
+    else $('qr-payment-qr').removeAttribute('src');
     $('qr-payment-controls').hidden=false;
     paintPaymentHistory(data.payments||[]);
     ready=true;

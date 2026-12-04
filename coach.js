@@ -226,30 +226,26 @@
   }
   function profileForm(){
     const t=home.trainer;
-    const [team,name]=field('Team name',{maxlength:60,minlength:2,required:'',value:t.team,placeholder:'A8fitness'});
-    const [contact,email]=field('Coaching contact email',{type:'email',maxlength:254,value:t.contactEmail});
-    const [tel,phone]=field('Coaching WhatsApp (optional)',{type:'tel',maxlength:40,value:t.phone,placeholder:'012-345 6789 or +60 12 345 6789',autocomplete:'tel'});
-    const help=el('small',{id:'coach-phone-help',class:'coach-muted'},'Malaysian numbers can start with 01 or +60. For other countries, include + and the country code.');
-    tel.append(help);
+    const [team,name]=field('Team name',{maxlength:60,minlength:2,required:'',value:t.team,placeholder:'—'});
     const feedback=el('p',{class:'coach-feedback',role:'alert',id:'coach-profile-feedback',hidden:''});
-    phone.setAttribute('aria-describedby',help.id+' '+feedback.id);
-    const profileInputs={profile_team:name,profile_email:email,profile_phone:phone};
+    name.setAttribute('aria-describedby',feedback.id);
+    const profileInputs={profile_team:name};
     for(const input of Object.values(profileInputs))input.addEventListener('input',()=>{feedback.hidden=true;input.removeAttribute('aria-invalid');});
     const send=submit('Save trainer profile');
-    return panel(el('details',{open:t.team?null:''},el('summary',{},'Trainer profile · '+(t.team||'not set')),muted('Clients see these contact details after accepting. '+t.seats+' client slots.'),
+    return panel(el('details',{open:t.team?null:''},el('summary',{},'Trainer profile · '+(t.team||'not set')),muted('Clients see your team name, not your personal contact details. '+t.seats+' client slots.'),
       el('form',{class:'coach-form-stack',onsubmit:async e=>{e.preventDefault();
         if(setupDirty&&!confirm('Save your profile and discard unsent client plan edits?'))return;
         feedback.hidden=true;
         for(const input of Object.values(profileInputs))input.removeAttribute('aria-invalid');
         await write(send,async()=>{
-          await api.request('profile',{team:name.value,contactEmail:email.value,phone:phone.value});
+          await api.request('profile',{team:name.value});
           setupDirty=false;setupDraft=null;await boot('Trainer profile saved.');
         },error=>{
           notice.textContent='';feedback.textContent=error.message;feedback.hidden=false;
           const input=profileInputs[error.code];
           if(input){input.setAttribute('aria-invalid','true');input.focus();}
         });
-      }},el('div',{class:'coach-grid'},team,contact,tel),feedback,actions(send))));
+      }},team,feedback,actions(send))));
   }
   function numberField(title,obj,key,min,max,step=1){
     const [wrapper,input]=field(title,{type:'number',min,max,step,value:obj[key]??''});
@@ -286,7 +282,7 @@
     };
     const workout=el('div',{class:'coach-fieldset'},h('Training',3),
       muted(draft.schedule.filter(d=>d.exercises.length).length+' scheduled days · Weekly workout plan'),
-      actions(btn('Edit workout plan',()=>open('training'),true)));
+      actions(btn('Edit workout plan',()=>open('training'),true),btn('Workout library',()=>open('training-library'))));
     const nutrition=el('div',{class:'coach-fieldset'},h('Nutrition',3),
       muted((draft.nutrition.meals||[]).filter(m=>m.items.length).length+' meals · Daily template'),
       actions(btn('Edit meal plan',()=>open('nutrition'),true)),notesField('Diet guidance',draft.nutrition,'guide'));
@@ -334,9 +330,6 @@
       if(!home.invites?.length)list.append(muted('No invitations yet.'),btn('Refresh invitations',()=>boot()));
       main.append(list);
     }else{
-      const contact=actions();
-      if(c.contactEmail)contact.append(el('a',{href:'mailto:'+encodeURIComponent(c.contactEmail).replace('%40','@')},'Email trainer'));
-      if(/^\+[1-9]\d{6,14}$/.test(c.phone||''))contact.append(el('a',{href:'https://wa.me/'+c.phone.slice(1),target:'_blank',rel:'noopener noreferrer'},'WhatsApp trainer'));
       const boxes={};
       const sync=submit('Sync with trainer');
       const form=el('form',{onsubmit:async e=>{
@@ -355,7 +348,7 @@
       form.append(actions(sync,btn('Pause sharing',e=>write(e.currentTarget,async()=>{
         await api.request('sharing',{id:c.id,workouts:false,nutrition:false,checkins:false});await boot('Sharing paused. Your trainer cannot view your logs.');
       }))));
-      main.append(panel(h(c.team),contact.children.length?contact:null,
+      main.append(panel(h(c.team),
         el('hr',{class:'coach-divider'}),h('Sharing controls',3),
         muted(c.sharedFrom?'Sharing selected categories from '+c.sharedFrom+'. Changing categories starts a new sharing period from today.':'Sharing is off. Choose what your trainer can see, then sync. Logs dated before the sharing start date stay private.'),
         form,actions(btn('Disconnect trainer',async e=>{

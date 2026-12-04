@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101014">
+  <meta name="theme-color" content="#16151b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DevFit">
   <meta name="robots" content="noindex">
   <title>DevFit · Coaching</title>
   <link rel="icon" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-touch.png">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem('devfit_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="coach.css">
   <script src="theme.js" defer></script>
@@ -21,9 +27,9 @@
   <script src="coach-plan-bridge.js" defer></script>
   <script src="coach.js" defer></script>
 </head>
-<body class="coach-page">
+<body class="df-app coach-page">
   <main class="coach-shell">
-    <header class="coach-head">
+    <header class="header coach-head">
       <a class="coach-brand" href="index.html" aria-label="DEVFIT Progress">
         <img src="logo-header.png" alt="" width="50" height="50">
         <span><span class="coach-wordmark">DEV<b>FIT</b></span><span class="coach-slogan">Dominance Through Discipline</span></span>

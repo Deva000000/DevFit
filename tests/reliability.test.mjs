@@ -705,7 +705,9 @@ test('sensitive APIs are never cached and public routes accept only intended met
     assert.match(source, /setApiSecurityHeaders\(res\)/);
   }
   const config = fs.readFileSync(new URL('../api/config.js', import.meta.url), 'utf8');
-  assert.match(config, /s-maxage=300, stale-while-revalidate=3600/);
+  assert.match(config, /s-maxage=60/);
+  assert.match(config, /select=price,qr/);
+  assert.doesNotMatch(config, /select=[^']*(?:whatsapp|note)/);
   assert.match(config, /req\.method !== 'GET' && req\.method !== 'HEAD'/);
   for (const name of ['usda.js', 'off.js', 'kalori.js']) {
     const source = fs.readFileSync(new URL('../api/' + name, import.meta.url), 'utf8');

@@ -56,6 +56,18 @@ test('navigation sends only the signed account’s two role flags, not plans, na
     assert.match(r.headers['Cache-Control'],/no-store/);
   }finally{globalThis.fetch=saved;}
 });
+test('coach home returns team and plan but not private contact values',async()=>{
+  const saved=fetch;
+  globalThis.fetch=async()=>mock({status:'ok',trainer:{team:'Example',contactEmail:'trainer@example.invalid',phone:'+12025550101'},
+    connection:{team:'Other team',contactEmail:'other@example.invalid',phone:'+12025550102',plan:{schedule:[]}}});
+  try{
+    const r=res();
+    await data(request({op:'coach',action:'home'}),r);
+    assert.equal(r.code,200);
+    assert.deepEqual(r.body.trainer,{team:'Example'});
+    assert.deepEqual(r.body.connection,{team:'Other team',plan:{schedule:[]}});
+  }finally{globalThis.fetch=saved;}
+});
 test('owner cookie is the only path to trainer-role writes',async()=>{
   const saved=fetch;
   globalThis.fetch=async(u,o)=>{

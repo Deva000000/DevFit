@@ -14,7 +14,7 @@
   }
 }catch(e){}})();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Settings</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -330,7 +330,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script defer src="theme.js"></script>
 <script src="devfit-auth.js"></script>
 </head>
-<body>
+<body class="df-app">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
 <script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},560);},2000);})();</script>
 <div class="page">
@@ -406,7 +406,7 @@ html.nosplash #devfit-splash{display:none!important}
     </div>
     <div class="cloud-note">
       <svg viewBox="0 0 24 24"><path d="M20 17.6A4 4 0 0 0 18 10a6 6 0 0 0-11.6-1.6A4.5 4.5 0 0 0 6 17.6"/><path d="M9 13l2 2 4-4"/></svg>
-      <div>Signed in as <b id="cloud-email">your email</b>. Supported records are saved to this account whenever DevFit is online.</div>
+      <div>Supported records are saved to your signed-in account whenever DevFit is online.</div>
     </div>
   </div>
 
@@ -464,13 +464,15 @@ html.nosplash #devfit-splash{display:none!important}
       <button type="button" class="setting-btn" id="billing-refresh" hidden>Refresh payment status</button>
 
       <details class="billing-details" id="qr-method-panel">
-        <summary>Use DuitNow QR instead</summary>
-        <p class="card-sub">Pay in your banking app, then upload the receipt. DevFit verifies the transfer before activating Pro.</p>
+        <summary>DuitNow receipts</summary>
+        <p class="card-sub">If you transferred already, upload your receipt here. DevFit verifies the transfer before activating Pro.</p>
         <div class="payment-offer-summary" id="qr-payment-offer-summary" role="status">Checking current price…</div>
         <div id="qr-payment-controls" hidden>
-          <img class="payment-qr" id="qr-payment-qr" loading="lazy" alt="DevFit DuitNow payment QR">
-          <p class="card-sub">Pay the exact amount. Use this reference if your bank allows it.</p>
-          <div class="payment-ref"><code id="qr-payment-reference"></code><button id="copy-qr-payment-reference" type="button">Copy</button></div>
+          <div id="qr-payment-transfer" hidden>
+            <img class="payment-qr" id="qr-payment-qr" loading="lazy" alt="DevFit DuitNow payment QR">
+            <p class="card-sub">Pay the exact amount. Use this reference if your bank allows it.</p>
+            <div class="payment-ref"><code id="qr-payment-reference"></code><button id="copy-qr-payment-reference" type="button">Copy</button></div>
+          </div>
           <div class="receipt-actions">
             <button id="choose-qr-payment-proof" type="button">Choose receipt</button>
             <button id="submit-qr-payment-proof" class="primary" type="button" disabled>Submit receipt</button>
@@ -621,7 +623,7 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="support-icon" aria-hidden="true">?</div>
       <div><div class="support-title">Help, feedback &amp; issue reports</div><div class="support-sub">Requests are accepted 24/7 and saved securely for DevFit to review.</div></div>
     </div>
-    <div class="support-account"><span>Signed-in Gmail</span><strong id="support-email">Loading…</strong></div>
+    <div class="support-account"><span>Account</span><strong>Linked to your sign-in</strong></div>
     <label class="support-field" for="support-category"><span>What do you need help with?</span>
       <select id="support-category">
         <option value="feedback">Feedback or suggestion</option>
@@ -632,7 +634,7 @@ html.nosplash #devfit-splash{display:none!important}
       </select>
     </label>
     <label class="support-field" for="support-whatsapp"><span>WhatsApp number</span>
-      <input id="support-whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="Example: +60 18 367 9177">
+      <input id="support-whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="—">
     </label>
     <label class="support-field" for="support-message"><span>Tell us what happened</span>
       <textarea id="support-message" rows="5" minlength="10" maxlength="2000" placeholder="Describe what you expected, what happened, and which page you were using."></textarea>
@@ -645,7 +647,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <div class="footer">
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.99.1
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.100.0
   </div>
 
 
@@ -868,11 +870,10 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
 (function renderAccount(){
   try{
     const user = JSON.parse(localStorage.getItem('devfit_user')||'{}');
-    const name = user.name || appData.clientName || 'Client';
+    const name = 'Your account';
     document.getElementById('profile-name').textContent = name;
-    document.getElementById('profile-email').textContent = user.email || '—';
-    document.getElementById('profile-avatar').textContent = (name[0]||'D').toUpperCase();
-    const ce = document.getElementById('cloud-email'); if(ce) ce.textContent = user.email || 'your account';
+    document.getElementById('profile-email').textContent = user.email ? '••••••••' : '—';
+    document.getElementById('profile-avatar').textContent = 'DF';
 
     // ---------- PLAN / BILLING ----------
     const rawTier  = (user.tier||'pro').toLowerCase();
@@ -950,15 +951,10 @@ function paymentToken(){return DevFitAuth.getToken()||'';}
 
 // ---------- CUSTOMER SUPPORT ----------
 (function customerSupport(){
-  var emailEl=document.getElementById('support-email');
   var messageEl=document.getElementById('support-message');
   var countEl=document.getElementById('support-count');
   var resultEl=document.getElementById('support-result');
   var sendBtn=document.getElementById('support-send');
-  try{
-    var user=window.DevFitAuth&&DevFitAuth.getUser?DevFitAuth.getUser():JSON.parse(localStorage.getItem('devfit_user')||'{}');
-    emailEl.textContent=user&&user.email?user.email:'Sign in again to continue';
-  }catch(e){emailEl.textContent='Sign in again to continue';}
   function showResult(message,type){resultEl.textContent=message;resultEl.className='support-result '+type;}
   function updateCount(){countEl.textContent=String(messageEl.value.length)+' / 2000';}
   messageEl.addEventListener('input',updateCount);updateCount();
@@ -1107,8 +1103,6 @@ function saveClientName(){
     if(typeof DevFitDB!=='undefined') DevFitDB.cloudSave('progress',canonical);
     loadReportData();
     // refresh display name in profile
-    document.getElementById('profile-name').textContent=appData.clientName||'Client';
-    document.getElementById('profile-avatar').textContent=(appData.clientName[0]||'D').toUpperCase();
   }catch(e){}
 }
 
@@ -1528,7 +1522,6 @@ if('serviceWorker' in navigator){
 <!-- DEVFIT GLASS BOTTOM NAV -->
 <style>
 nav.devfit-tabnav{display:none!important}
-body{padding-bottom:104px!important}
 </style>
 <nav class="devfit-bottomnav" aria-label="Main navigation">
   <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Progress</span></a>

@@ -14,7 +14,7 @@
   }
 }catch(e){}})();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Training</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -319,7 +319,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script src="devfit-auth.js"></script>
 <script src="coach-plan-bridge.js"></script>
 </head>
-<body>
+<body class="df-app">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
 <script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},560);},2000);})();</script>
 <div class="page">
@@ -381,14 +381,14 @@ html.nosplash #devfit-splash{display:none!important}
       <button class="add-btn" id="add-workout-btn">+ Add workout</button>
       <div style="font-size:11px;color:#aaa;margin-top:10px;line-height:1.4">Set up your routine. Update target sets/reps every few weeks as the client progresses.</div>
     </div>
-    <div class="card coach-native-personal">
-      <div class="section-label">Plan library</div>
+    <div class="card" id="training-library">
+      <div class="section-label">Workout library</div>
       <div class="plan-lib-actions">
         <button class="lib-btn save" id="save-plan-btn" type="button">＋ Save current plan</button>
         <button class="lib-btn clear" id="clear-plan-btn" type="button">Clear / new blank</button>
       </div>
       <div id="plan-lib-list"></div>
-      <div class="lib-hint">Save your routine under a name — keep several mesocycles, or build a client's plan, share the PDF, then load your own back.</div>
+      <div class="lib-hint" id="plan-library-hint">Save a routine as a reusable template.</div>
     </div>
     <div class="card coach-native-personal">
       <div class="section-label">New mesocycle</div>
@@ -406,6 +406,19 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="coach-native-personal" style="font-size:11px;color:#aaa;margin-top:8px;line-height:1.4">Generates a branded DevFit PDF of the full routine to send to your client or friends.</div>
     </div>
   </div>
+
+  <dialog class="coach-library-dialog" id="coach-library-map" aria-labelledby="coach-library-title">
+    <form id="coach-library-form">
+      <h2 id="coach-library-title">Load workout plan</h2>
+      <p>Choose the weekday for each workout. Loading replaces only this client’s unsent workout draft. Other days become rest days.</p>
+      <div id="coach-library-days"></div>
+      <p id="coach-library-error" role="alert"></p>
+      <div class="plan-lib-actions">
+        <button type="submit" class="lib-btn save">Load into draft</button>
+        <button type="button" class="lib-btn clear" id="coach-library-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- PROGRESS VIEW -->
   <div id="view-progress" style="display:none">
@@ -623,7 +636,7 @@ document.querySelectorAll('.mode-btn').forEach(btn=>{
     document.getElementById('view-plan').style.display    = currentMode==='plan'?'':'none';
     document.getElementById('view-progress').style.display= currentMode==='progress'?'':'none';
     if(currentMode==='log')      renderLog(true);
-    if(currentMode==='plan')   { renderPlan(); loadPlanMeta(); if(!trainerDraft){renderPlanLibrary();renderMesoCard();} }
+    if(currentMode==='plan')   { renderPlan(); loadPlanMeta(); renderPlanLibrary(); if(!trainerDraft)renderMesoCard(); }
     // Progress was prepared above only after authoritative server approval.
   });
 });
@@ -920,7 +933,22 @@ function loadPlanMeta(){
 });
 
 // ---------- PLAN LIBRARY (save / load named routines) ----------
-function getPlanLibrary(){ if(!Array.isArray(data.planLibrary)) data.planLibrary=[]; return data.planLibrary; }
+function libraryDocument(){
+  if(!trainerDraft)return data;
+  if(!DevFitCoachPlan.safeOwner())throw Error('Sign in again to edit your workout library.');
+  const raw=localStorage.getItem(KEY);
+  const personal=raw?JSON.parse(raw):{plan:{workouts:[]},sessions:[]};
+  if(!personal||typeof personal!=='object'||!Array.isArray(personal.sessions))throw Error('Personal training data is unreadable. Nothing was changed.');
+  return personal;
+}
+function getPlanLibrary(doc){return Array.isArray(doc.planLibrary)?doc.planLibrary:[];}
+function writePlanLibrary(doc,library){
+  doc.planLibrary=library;
+  if(!trainerDraft){save();return;}
+  if(!DevFitCoachPlan.safeOwner())throw Error('Sign in again to edit your workout library.');
+  localStorage.setItem(KEY,JSON.stringify(doc));
+  window.DevFitDB?.cloudSave('workouts',doc);
+}
 function snapshotPlan(){
   return JSON.parse(JSON.stringify({
     name:data.plan.name||'', client:data.plan.client||'', notes:data.plan.notes||'',
@@ -931,30 +959,38 @@ function planExCount(p){ return (p.workouts||[]).reduce((s,w)=>s+(w.exercises?w.
 
 function renderPlanLibrary(){
   const el=document.getElementById('plan-lib-list'); if(!el) return;
-  const lib=getPlanLibrary();
+  let lib;
+  try{lib=getPlanLibrary(libraryDocument()).filter(p=>p&&typeof p.name==='string'&&p.plan);}
+  catch(_){el.textContent='Workout library could not be read. Your plans have not been changed.';return;}
+  if(trainerDraft)document.getElementById('plan-library-hint').textContent='Use your regular Training library. Load copies a template into this draft; Save stores a reusable template without the client’s name.';
   if(!lib.length){ el.innerHTML='<div class="lib-empty">No saved plans yet. Build a routine below, then tap “Save current plan”.</div>'; return; }
   el.innerHTML=lib.map(p=>{
     const wc=(p.plan.workouts||[]).length;
     const ec=planExCount(p.plan);
-    const meta=wc+' workout'+(wc!==1?'s':'')+' · '+ec+' exercise'+(ec!==1?'s':'')+(p.plan.client?' · '+escapeHTML(p.plan.client):'');
+    const meta=wc+' workout'+(wc!==1?'s':'')+' · '+ec+' exercise'+(ec!==1?'s':'');
     return '<div class="lib-row">'+
-      '<div class="lib-info" data-load="'+p.id+'"><div class="lib-name">'+escapeHTML(p.name)+'</div><div class="lib-meta">'+meta+'</div></div>'+
-      '<button class="lib-load" data-load="'+p.id+'">Load</button>'+
-      '<button class="lib-del" data-del="'+p.id+'" aria-label="Delete">×</button>'+
+      '<div class="lib-info" data-load="'+escapeHTML(p.id)+'"><div class="lib-name">'+escapeHTML(p.name)+'</div><div class="lib-meta">'+meta+'</div></div>'+
+      '<button class="lib-load" data-load="'+escapeHTML(p.id)+'">Load</button>'+
+      '<button class="lib-del" data-del="'+escapeHTML(p.id)+'" aria-label="Delete saved plan">×</button>'+
     '</div>';
   }).join('');
   el.querySelectorAll('[data-load]').forEach(b=>b.addEventListener('click',()=>loadPlanFromLibrary(b.dataset.load)));
   el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>deletePlanFromLibrary(b.dataset.del)));
 }
 function saveCurrentPlan(){
-  const hasContent=(data.plan.workouts||[]).some(w=>w.name||(w.exercises&&w.exercises.some(e=>e.name)));
+  let snap;
+  try{snap=trainerDraft?DevFitCoachPlan.snapshotTraining():snapshotPlan();}
+  catch(e){toast(e.message);return;}
+  const hasContent=(snap.workouts||[]).some(w=>w.name||(w.exercises&&w.exercises.some(e=>e.name)));
   if(!hasContent){ toast('Add at least one workout first'); return; }
   const def=(data.plan.name||'').trim();
   const name=prompt('Save this plan as:',def||'My Plan');
   if(name===null) return;
   const nm=name.trim().slice(0,50); if(!nm) return;
-  const lib=getPlanLibrary();
-  const snap=snapshotPlan(); snap.name=nm;
+  snap.name=nm;
+  let doc,lib;
+  try{doc=libraryDocument();lib=getPlanLibrary(doc);}
+  catch(_){toast('Could not load the workout library. Nothing was changed.');return;}
   const existing=lib.find(p=>p.name.toLowerCase()===nm.toLowerCase());
   if(existing){
     if(!confirm('A plan named "'+nm+'" already exists. Overwrite it?')) return;
@@ -962,10 +998,13 @@ function saveCurrentPlan(){
   } else {
     lib.unshift({id:uid(),name:nm,savedAt:Date.now(),plan:snap});
   }
-  save(); renderPlanLibrary(); toast('Saved “'+nm+'”');
+  try{writePlanLibrary(doc,lib);renderPlanLibrary();toast('Saved “'+nm+'”');}
+  catch(_){toast('Could not save this template. Your draft is unchanged.');}
 }
 function loadPlanFromLibrary(id){
-  const lib=getPlanLibrary(); const p=lib.find(x=>x.id===id); if(!p) return;
+  let p;try{p=getPlanLibrary(libraryDocument()).find(x=>x.id===id);}catch(_){toast('Workout library unavailable.');return;}
+  if(!p)return;
+  if(trainerDraft){mapCoachWorkout(p);return;}
   if(!confirm('Load “'+p.name+'”? This replaces the plan in the editor. Your saved plans and past sessions are kept.')) return;
   const snap=JSON.parse(JSON.stringify(p.plan));
   data.plan.name=snap.name||''; data.plan.client=snap.client||''; data.plan.notes=snap.notes||'';
@@ -973,16 +1012,52 @@ function loadPlanFromLibrary(id){
   save(); renderPlan(); loadPlanMeta(); toast('Loaded “'+p.name+'”');
 }
 function deletePlanFromLibrary(id){
-  const lib=getPlanLibrary(); const p=lib.find(x=>x.id===id); if(!p) return;
+  let doc,lib;
+  try{doc=libraryDocument();lib=getPlanLibrary(doc);}catch(_){toast('Workout library unavailable.');return;}
+  const p=lib.find(x=>x.id===id);if(!p)return;
   if(!confirm('Delete saved plan “'+p.name+'”? This cannot be undone.')) return;
-  data.planLibrary=lib.filter(x=>x.id!==id);
-  save(); renderPlanLibrary();
+  try{writePlanLibrary(doc,lib.filter(x=>x.id!==id));renderPlanLibrary();}
+  catch(_){toast('Could not delete this template. Try again.');}
 }
 function clearCurrentPlan(){
+  if(trainerDraft){
+    if(!confirm('Clear this client’s unsent workout draft for all seven days? Your own plan, history and templates are kept.'))return;
+    try{DevFitCoachPlan.clearTraining();refreshCoachTraining();toast('Blank draft ready');}
+    catch(_){toast('Could not clear the workout draft.');}
+    return;
+  }
   const hasContent=(data.plan.workouts||[]).some(w=>w.name||(w.exercises&&w.exercises.length));
   if(hasContent && !confirm('Clear the current plan to start blank? Save it first if you want to keep it — past sessions are untouched.')) return;
   data.plan.name=''; data.plan.client=''; data.plan.notes=''; data.plan.workouts=[];
   save(); renderPlan(); loadPlanMeta(); renderPlanLibrary(); toast('Blank plan ready');
+}
+function refreshCoachTraining(){
+  data=DevFitCoachPlan.draftTraining();renderPlan();loadPlanMeta();renderPlanLibrary();
+  document.getElementById('coach-native-day').value=DevFitCoachPlan.active.day;
+}
+function mapCoachWorkout(template){
+  const ws=template.plan?.workouts;
+  if(!Array.isArray(ws)||!ws.length||ws.length>7){toast('Choose a template with 1–7 workouts.');return;}
+  const dlg=document.getElementById('coach-library-map');
+  const fields=document.getElementById('coach-library-days'),err=document.getElementById('coach-library-error');
+  document.getElementById('coach-library-title').textContent='Load “'+template.name+'”';
+  fields.replaceChildren();err.textContent='';
+  const selects=ws.map((w,i)=>{
+    const label=document.createElement('label'),select=document.createElement('select');
+    label.textContent=w.name||('Workout '+(i+1));
+    DevFitCoachPlan.days.forEach((day,k)=>{const o=document.createElement('option');o.value=k;o.textContent=day;select.append(o);});
+    select.value=i;label.append(select);fields.append(label);return select;
+  });
+  document.getElementById('coach-library-cancel').onclick=()=>dlg.close();
+  document.getElementById('coach-library-form').onsubmit=e=>{
+    e.preventDefault();
+    try{
+      const plan={...template.plan,workouts:ws.map(w=>({...w,exercises:w.exercises.map(ex=>({...ex,type:exIsCardio(ex)?'cardio':'strength'}))}))};
+      DevFitCoachPlan.importLibraryPlan(plan,selects.map(s=>Number(s.value)));refreshCoachTraining();dlg.close();toast('Template copied into the client draft');
+    }
+    catch(e){err.textContent=e.message||'Could not load the template.';}
+  };
+  dlg.showModal();
 }
 document.getElementById('save-plan-btn').addEventListener('click',saveCurrentPlan);
 document.getElementById('clear-plan-btn').addEventListener('click',clearCurrentPlan);
@@ -2378,10 +2453,9 @@ function drawExportCard(canvas, workout, session, theme){
     ctx.fillStyle=devColor; ctx.fillText('DEV', PAD, fy);
     ctx.fillStyle=p.accent; ctx.fillText('FIT', PAD+dW, fy);
     ctx.textAlign='right'; ctx.font=F(BW,36); ctx.fillStyle=p.sub;
-    let handle='@user';
+    let handle='';
     try{ const cn=(localStorage.getItem('devfit_displayName')||'').trim();
       if(cn) handle='@'+cn.replace(/^@+/,'');
-      else { const u=JSON.parse(localStorage.getItem('devfit_user')||'{}'); if(u.email) handle='@'+u.email.split('@')[0]; }
     }catch(e){}
     ctx.fillText(handle, W-PAD, fy);
     return;
@@ -2543,18 +2617,15 @@ function drawExportCard(canvas, workout, session, theme){
   ctx.fillStyle = fitColor;
   ctx.fillText('FIT', PAD + devW, fy);
 
-  // @handle — Settings display name first, falls back to email prefix.
+  // Show only an explicitly chosen share handle, never account details.
   ctx.fillStyle = p.sub;
   ctx.font = F(BW, 36);
   ctx.textAlign = 'right';
-  let handle = '@user';
+  let handle = '';
   try {
     const customName = (localStorage.getItem('devfit_displayName')||'').trim();
     if(customName){
       handle = '@' + customName.replace(/^@+/,'');
-    } else {
-      const u = JSON.parse(localStorage.getItem('devfit_user') || '{}');
-      if(u.email) handle = '@' + u.email.split('@')[0];
     }
   } catch(e){}
   ctx.fillText(handle, W - PAD, fy);
@@ -2586,7 +2657,7 @@ document.getElementById('btn-download').addEventListener('click',()=>{
     if(!blob) return;
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
-    const wName=(currentSession&&currentSession.sess?(data.plan.workouts.find(x=>x.id===currentSession.sess.workoutId)||{}).name:'workout')||'workout';
+      const wName=currentSession?.sess?.workoutName||'workout';
     a.href=url;
     a.download='DevFit_'+wName.replace(/\s+/g,'_')+'_'+(currentSession.sess.date||todayStr())+'.png';
     document.body.appendChild(a);
@@ -2642,7 +2713,10 @@ if('serviceWorker' in navigator){
 })();
 if(trainerDraft){
   DevFitCoachPlan.mount('training',()=>{data=DevFitCoachPlan.draftTraining();renderPlan();loadPlanMeta();});
-  if(DevFitCoachPlan.active)document.querySelector('[data-mode="plan"]').click();
+  if(DevFitCoachPlan.active){
+    document.querySelector('[data-mode="plan"]').click();
+    if(location.hash==='#training-library')requestAnimationFrame(()=>document.getElementById('training-library').scrollIntoView());
+  }
 }
 // Resume scroll position if the OS reloaded a backgrounded session (same day).
 (function(){
@@ -2656,7 +2730,6 @@ if(trainerDraft){
 <!-- DEVFIT GLASS BOTTOM NAV -->
 <style>
 nav.devfit-tabnav{display:none!important}
-body{padding-bottom:104px!important}
 </style>
 <nav class="devfit-bottomnav" aria-label="Main navigation">
   <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Progress</span></a>

@@ -90,3 +90,25 @@ test('server rejects out-of-bounds coaching plans and accepts legacy plans witho
   p.nutrition.meals=Array.from({length:8},()=>({name:'Long name '.repeat(6).trim(),items:Array.from({length:16},()=>({...food,name:'X'.repeat(150)}))}));
   assert.throws(()=>coachPlan(p),/invalid/);
 });
+
+test('normal workout templates map to distinct weekdays and round-trip without a personal plan name',()=>{
+  const storage=new Map(),{bridge}=open(storage,'training');
+  const personal={name:'Reusable split',client:'Private label',notes:'Start with warm-up sets',workouts:[
+    {name:'Upper',exercises:[{name:'Bench',tSets:3,tReps:8}]},
+    {name:'Cardio',exercises:[{name:'Cycling',type:'cardio',tMin:22,tKm:7.25}]}
+  ]};
+  const untouched=structuredClone(personal);
+  assert.throws(()=>bridge.importLibraryPlan(personal,[4,4]),/different weekday/);
+  assert.throws(()=>bridge.importLibraryPlan({...personal,workouts:[{exercises:Array(13).fill({name:'X'})}]},[0]),/12 exercises/);
+  bridge.importLibraryPlan(personal,[1,4]);
+  const draft=coachPlan(plain(bridge.read(id).plan));
+  assert.deepEqual(draft.schedule[1].exercises,[{name:'Bench',sets:3,reps:8,load:null}]);
+  assert.deepEqual(draft.schedule[4].exercises,[{name:'Cycling',kind:'cardio',minutes:22,km:7.25}]);
+  assert.equal(draft.schedule[0].exercises.length,0);
+  assert.equal(draft.nutrition.guide,'');
+  const reusable=bridge.snapshotTraining();
+  assert.equal(reusable.client,'');assert.equal(reusable.workouts.length,2);
+  assert.deepEqual(personal,untouched);
+  bridge.clearTraining();
+  assert.equal(bridge.snapshotTraining().workouts.length,0);
+});

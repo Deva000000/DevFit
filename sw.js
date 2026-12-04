@@ -53,6 +53,7 @@ const SHELL_FILES = [
   './theme.css',
   './coach.css',
   './coach-api.js',
+  './notifications.js',
   './coach.js',
   './theme.js'
 ];
@@ -61,11 +62,11 @@ const SHELL_FILES = [
 // RELEASE_HASHES_START
 const SHELL_HASHES = {
   "./login.html": "06e978f5e71b440c7498af34c02e11f23e37728ec2488873a581832f872a977b",
-  "./index.html": "47a2c498f9ce357c499af7fdb7a663697aebfea65a505e20438cce0b7c442bb7",
-  "./nutrition.html": "99dfacee5e61998f32056715dc22a19007b07913fc6ece2233eaea7882b1deba",
-  "./workouts.html": "648ec08cb775db5e70192851ef36caa99eb572aaf576336711cfa5aa78f6b2b5",
-  "./settings.html": "eb40bd97fc15448e87331c954b98c964145c2c1833427b76e3bd0b7bd4aa41ae",
-  "./coach.html": "80d7fe5b90fc72b68b97a82ca345cba01044abf3f136114e2bc323ad9997fc24",
+  "./index.html": "8c60b664387c43706971733a20a44f7eada9e93f7067a4d41568b59d430afbd9",
+  "./nutrition.html": "7b8d0770d868863cb6dddc07b2c4bd8d8f0508544079f359b16e4e524b5e0193",
+  "./workouts.html": "d36bf2a40764390462aaf3bbc78eae5e8a217f123648b048391fc7028161317a",
+  "./settings.html": "8f808d5a855e0d09d27c5850db764f439cc97eb215d89eacbdf1abd6344b477c",
+  "./coach.html": "036c1e47c9d491d4f7284711f1cb8136b981742840db504db653ff7e1cca6515",
   "./landing.html": "5bd79fc0d33a1ff8055e6b43f9606a772eec8347cf26dfad1117c9207c6e62fc",
   "./pricing.html": "a08650808411b2ebf2c53e99539ddcacf090fc3302df725390ac035f772777d9",
   "./privacy.html": "21d1819ab675c3f8989c711e4a331cb2dcab1e98b867bd90761be1b1398a9fc6",
@@ -82,7 +83,7 @@ const SHELL_HASHES = {
   "./favicon.ico": "91fa6dbfe049c74ea62e0dcdf3326b40e05481eb3928541ae946385c2510520b",
   "./devfit-db.js": "be4d69bcae29356b62da785a3d00759c44bb3bf451c9e6a4ec1b3024cbd7a8bc",
   "./devfit-auth.js": "24591a74395d20cd0ed5b1cacd8ff5171ad078df55e60619fd2919766560f2a8",
-  "./billing-ui.js": "fb4e0fa525c1b1a6f4d1f73a87aabe1f2412c168bcd806a1da299f909e59e02f",
+  "./billing-ui.js": "65fa503f0d6bf050b86913fe1ce00c4f7c1d2a2776aedbcda88899d5c98552a2",
   "./qr-billing-ui.js": "248c639615fbee0e7d9f45dfd934d4070e1c0c5438be12b26426a507ec552301",
   "./input-limits.js": "05b91043997e9c813f4390115c6d1db37f30e97a398855faabb8b6cd58b7521b",
   "./receipt-amount.js": "46facc92dc8e931a8b51c17f6f72a2483f455dbc438a442f5f703fe6a04e40ec",
@@ -97,13 +98,14 @@ const SHELL_HASHES = {
   "./report-engine.js": "bf996dac117eba05986907dab6de918e77a8b6e8d541db196a374223ff1f96b5",
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
-  "./theme.css": "4a0b3a9064131ef40f80cfed8c1318098d3cef7cc9b48f36022a30d1423b6148",
+  "./theme.css": "b9248d02021902fc52c45ae7e8d9a8c0c4b99f925cca27ea9cbc0dc4760a1245",
   "./coach.css": "4e36bd1ce70bc08daaa90379f933d400957f64dd4a487b3f2a8522e06424eb95",
   "./coach-api.js": "80ffab0b1c6a09b259ad9b4246ca4471e387f744dae155f8169eb897ebc615ef",
+  "./notifications.js": "97ec7bcfca9880533d96a6b8ef32986f5d102cdd60061a1732a64540e12aef82",
   "./coach.js": "020b0c446b7c940495890f06b5ecdd02f14622ef5f7bbb1f416b88f075de6417",
   "./theme.js": "e3f8156550f06bc900432207523dc0ef2b0e7cbc75f95b1939e1d739910688ef"
 };
-const RELEASE_ID = "629ce33701df47c714fbc3c1201743f0a33bb61bb91bfec7600764e427bd0caf";
+const RELEASE_ID = "063147029e855ac0e388394d1e5d7fb7c44c17d6ab6b732eb049afc571bc2aae";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

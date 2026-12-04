@@ -56,6 +56,10 @@ export default async function handler(req, res) {
   } };
 
   try {
+    if (op === 'notificationInbox') {
+      const {handleNotificationInbox}=await import('./_notification-inbox.js');
+      await handleNotificationInbox(res,email,access,body);return;
+    }
     if (op === 'coach') {
       const {handleCoach}=await import('./_coach.js');
       await handleCoach(res,email,body);return;

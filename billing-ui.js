@@ -74,5 +74,7 @@
   }
   $('billing-pay').onclick=pay;
   $('billing-refresh').onclick=async()=>{await load();await confirm();};
+  const focusHistory=()=>{if(location.hash==='#billing-history')$('billing-history').open=true;};
+  focusHistory();window.addEventListener('hashchange',focusHistory);
   load().then(confirm);
 })();

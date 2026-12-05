@@ -158,13 +158,13 @@ html:not([data-theme="light"]) .input-cell input,
 html:not([data-theme="light"]) .page input[style*="background:#fff"],
 html:not([data-theme="light"]) .page select[style*="background:#fff"],
 html:not([data-theme="light"]) .page textarea[style*="background:#fff"]{
-  background:#2b2933 !important;
-  color:#f2f1f5 !important;
-  border-color:rgba(255,255,255,0.16) !important;
+  background:var(--app-field,#2b2933) !important;
+  color:var(--app-ink,#f2f1f5) !important;
+  border-color:var(--app-field-line,rgba(255,255,255,0.16)) !important;
 }
 html:not([data-theme="light"]) .inp::placeholder,
 html:not([data-theme="light"]) .text-input::placeholder,
-html:not([data-theme="light"]) .page input::placeholder{ color:rgba(255,255,255,0.42) !important; }
+html:not([data-theme="light"]) .page input::placeholder{ color:var(--app-muted,rgba(255,255,255,0.42)) !important; }
 /* Date/number picker glyphs are black by default — invert so they show on dark */
 html:not([data-theme="light"]) .page input[type="date"]::-webkit-calendar-picker-indicator{ filter:invert(1); opacity:.6; }
 
@@ -1278,9 +1278,12 @@ html:not([data-theme="light"]) .df-app .wk-chip:not(.active){background:var(--df
 
 /* App shell, matching geometry and shared controls on every tab. */
 .df-app{
-  --app-canvas:#111217;--app-surface:#1b1e26;--app-raised:#222630;
-  --app-field:#2c3240;--app-line:#393f4d;--app-field-line:#4e5667;
-  --app-ink:#f4f5f7;--app-muted:#bbc1ce;--app-accent:#ff687b;--app-action:#b6112a;
+  /* Neutral, layered dark gray. Keep color for brand and status, not surfaces. */
+  --app-canvas:#161616;--app-surface:#262626;--app-raised:#303030;
+  --app-field:#393939;--app-line:#474747;--app-field-line:#848484;
+  --app-ink:#f4f4f4;--app-muted:#c6c6c6;--app-accent:#ff8389;--app-action:#cc0000;
+  --app-dock:#262626f0;
+  --app-section-heading:1.0625rem;--app-card-heading:.9375rem;--app-control-text:.8125rem;
   --df-ink:var(--app-ink);--df-ink-2:var(--app-ink);--df-ink-3:var(--app-muted);
   --df-surface-1:var(--app-surface);--df-surface-2:var(--app-raised);--df-line:var(--app-line);
   --df-accent-ink:var(--app-accent);--df-accent:var(--app-action);
@@ -1311,8 +1314,9 @@ html[data-theme="light"] .df-app .header,html:not([data-theme="light"]) .df-app 
 .df-app .header .app-title>span:first-child:not(.coach-wordmark){margin-inline-end:.15em}
 .df-app .header .app-sub{font:500 12px/1.25 'DM Sans',system-ui,sans-serif;color:var(--app-muted)!important}
 .df-app .df-inbox-bell{--df-inbox-border:var(--app-line);--df-inbox-raise:var(--app-raised);--df-inbox-ink:var(--app-ink)}
-.df-app .devfit-bottomnav{gap:3px;backdrop-filter:saturate(125%) blur(14px);-webkit-backdrop-filter:saturate(125%) blur(14px);box-shadow:0 8px 24px #0003!important}
-html:not([data-theme="light"]) .df-app .devfit-bottomnav{background:#1d222ceb!important;box-shadow:0 8px 24px #0005!important}
+.df-app .devfit-bottomnav{gap:3px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px #0003!important}
+html:not([data-theme="light"]) .df-app .devfit-bottomnav{background:var(--app-dock)!important;box-shadow:0 8px 24px #0005!important}
+.df-app .df-inbox{--df-inbox-bg:var(--app-surface);--df-inbox-raise:var(--app-raised);--df-inbox-ink:var(--app-ink);--df-inbox-muted:var(--app-muted);--df-inbox-border:var(--app-line)}
 html[data-theme="light"] .df-app .devfit-bottomnav{background:#fffffff0!important;box-shadow:0 8px 24px #171c2621!important;border-color:var(--app-line)!important}
 .df-app .devfit-bottomnav a.active,html[data-theme="light"] .df-app .devfit-bottomnav a.active{background:var(--app-action)!important;box-shadow:none}
 html .df-app .card,html[data-theme="light"] .df-app .card,html:not([data-theme="light"]) .df-app .card,
@@ -1337,7 +1341,8 @@ html:not([data-theme="light"]) .df-app :is(.mode-switch,.diet-slicer,.prog-subna
   background:var(--app-surface)!important;border:1px solid var(--app-line)!important;box-shadow:none!important
 }
 .df-app #coach-tabs{max-width:none;margin-bottom:14px}
-.df-app .mode-btn,.df-app .ds-tab,.df-app #coach-tabs button{min-height:42px;box-shadow:none!important;line-height:1.2;transition:background-color .15s ease!important}
+.df-app .mode-btn,.df-app .ds-tab,.df-app #coach-tabs button{min-height:42px;box-shadow:none!important;line-height:1.2;transition:none!important}
+.df-app #coach-tabs button{font-size:var(--app-control-text);min-height:44px}
 .df-app .mode-btn.active,.df-app .ds-tab.active,.df-app #coach-tabs button[aria-pressed="true"]{background:var(--app-action)!important;color:#fff!important}
 html[data-theme="light"] .df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button):not(.active,[aria-pressed="true"]){color:var(--app-muted)!important}
 html[data-theme="light"] .df-app :is(.mode-btn,.ds-tab,.prog-subnav button).active,
@@ -1354,6 +1359,7 @@ html[data-theme="light"] .df-app #coach-tabs button[aria-pressed="true"]{backgro
   background:var(--app-field)!important;color:var(--app-ink)!important;scroll-margin-block:100px 112px
 }
 .df-app .workout-card .workout-head input{font-weight:750}
+.df-app :is(.workout-card,.log-ex,#view-plan,.support-field,.coach-label) :is(input,textarea)::placeholder{color:var(--app-muted);opacity:1}
 .df-app :is(.workout-card,.log-ex,#view-plan,.support-field,.coach-label) :is(input,select,textarea):focus-visible{
   outline:2px solid var(--app-accent);outline-offset:-1px
 }
@@ -1366,6 +1372,12 @@ html[data-theme="light"] .df-app #coach-tabs button[aria-pressed="true"]{backgro
   min-height:40px;border:1px solid var(--app-field-line);background:var(--app-field);color:var(--app-ink);border-radius:9px
 }
 .df-app .log-ex .add-btn:hover,.df-app #view-plan .add-btn:hover{border-color:var(--app-accent);color:var(--app-accent)}
+.df-app .wk-chips{flex-wrap:wrap;gap:6px;overflow:visible}
+html .df-app .wk-chip{box-sizing:border-box;max-inline-size:100%;min-block-size:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:7px 12px}
+html .df-app .wk-chip.active{background:var(--app-action)!important;border-color:var(--app-action)!important;color:#fff!important;box-shadow:none!important}
+.df-app input.log-date{background:var(--app-field)!important;color:var(--app-ink)!important;border-color:var(--app-field-line)!important}
+html:not([data-theme="light"]) .df-app input.log-date::-webkit-calendar-picker-indicator{filter:none}
+.df-app .coach-native-banner h2,.df-app .coach-library-dialog h2{font-size:var(--app-section-heading)}
 .df-app .log-context{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:36px;margin:5px 0 8px}
 .df-app .log-context p{font:600 13px/1.3 'DM Sans',system-ui,sans-serif;color:var(--app-muted);margin:0}
 .df-app #log-today{border:1px solid var(--app-field-line);background:var(--app-field);color:var(--app-ink);font:700 13px/1.2 'DM Sans',system-ui,sans-serif;border-radius:8px;padding:7px 11px;min-height:36px;cursor:pointer}

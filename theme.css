@@ -1308,6 +1308,7 @@ html[data-theme="light"] .df-app .header,html:not([data-theme="light"]) .df-app 
 }
 .df-app .header-logo{box-sizing:border-box;width:43px;height:43px;flex:0 0 43px;object-fit:contain;border-radius:10px;background:#fff}
 .df-app .header .app-title{font:800 clamp(16px,3vw,19px)/1.14 'DM Sans',system-ui,sans-serif;letter-spacing:-.015em;color:var(--app-ink)!important}
+.df-app .header .app-title>span:first-child:not(.coach-wordmark){margin-inline-end:.15em}
 .df-app .header .app-sub{font:500 12px/1.25 'DM Sans',system-ui,sans-serif;color:var(--app-muted)!important}
 .df-app .df-inbox-bell{--df-inbox-border:var(--app-line);--df-inbox-raise:var(--app-raised);--df-inbox-ink:var(--app-ink)}
 .df-app .devfit-bottomnav{gap:3px;backdrop-filter:saturate(125%) blur(14px);-webkit-backdrop-filter:saturate(125%) blur(14px);box-shadow:0 8px 24px #0003!important}
@@ -1317,6 +1318,7 @@ html[data-theme="light"] .df-app .devfit-bottomnav{background:#fffffff0!importan
 html .df-app .card,html[data-theme="light"] .df-app .card,html:not([data-theme="light"]) .df-app .card,
 .df-app .coach-panel,.df-app .coach-aside{background:var(--app-surface)!important;border:1px solid var(--app-line)!important;border-radius:16px;box-shadow:none!important}
 .df-app .section-label,.df-app .ov-title{font-size:12px;line-height:1.3;color:var(--app-muted)!important;letter-spacing:.065em}
+html[data-theme="light"] .df-app :is(.section-label,.ov-title){color:var(--app-muted)!important}
 .df-app .app-sub,.df-app .ov-sub,.df-app .ts-reason{color:var(--app-muted)!important}
 .df-app .ov-date{color:var(--app-muted);font-size:12px;font-weight:600}
 .df-app .ov-val{font-variant-numeric:tabular-nums}
@@ -1335,10 +1337,11 @@ html:not([data-theme="light"]) .df-app :is(.mode-switch,.diet-slicer,.prog-subna
   background:var(--app-surface)!important;border:1px solid var(--app-line)!important;box-shadow:none!important
 }
 .df-app #coach-tabs{max-width:none;margin-bottom:14px}
-.df-app .mode-btn,.df-app .ds-tab,.df-app #coach-tabs button{min-height:42px;box-shadow:none!important;line-height:1.2}
+.df-app .mode-btn,.df-app .ds-tab,.df-app #coach-tabs button{min-height:42px;box-shadow:none!important;line-height:1.2;transition:background-color .15s ease!important}
 .df-app .mode-btn.active,.df-app .ds-tab.active,.df-app #coach-tabs button[aria-pressed="true"]{background:var(--app-action)!important;color:#fff!important}
-html[data-theme="light"] .df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button){color:var(--app-muted)!important}
+html[data-theme="light"] .df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button):not(.active,[aria-pressed="true"]){color:var(--app-muted)!important}
 html[data-theme="light"] .df-app :is(.mode-btn,.ds-tab,.prog-subnav button).active,
+html:not([data-theme="light"]) .df-app :is(.mode-btn,.ds-tab,.prog-subnav button).active,
 html[data-theme="light"] .df-app #coach-tabs button[aria-pressed="true"]{background:var(--app-action)!important;color:#fff!important}
 
 /* Flat separators and distinct input wells are intentional in both themes. */

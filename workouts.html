@@ -22,7 +22,7 @@
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#161616">
+<meta name="theme-color" content="#101010">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-touch.png">
@@ -85,15 +85,6 @@
     padding:6px 10px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.72);
     border:1px solid rgba(255,255,255,0.14);border-radius:9px;cursor:pointer;white-space:nowrap}
   .log-date-lock:hover{border-color:#cc0000;color:#ff6b6b}
-  /* Day selector — single horizontal scroll row (saves space with many days) */
-  .wk-chips{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:12px;overflow-x:auto;overflow-y:hidden;
-    padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#cc0000 transparent;-webkit-overflow-scrolling:touch}
-  .wk-chips::-webkit-scrollbar{height:5px}
-  .wk-chips::-webkit-scrollbar-thumb{background:#cc0000;border-radius:3px}
-  .wk-chips::-webkit-scrollbar-track{background:transparent}
-  .wk-chip{flex:0 0 auto;font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:700;padding:9px 16px;border-radius:22px;border:1.5px solid var(--bd);background:#fff;color:#333;cursor:pointer;transition:all .15s;white-space:nowrap}
-  .wk-chip.active{background:#cc0000;border-color:#cc0000;color:#fff;box-shadow:0 4px 12px rgba(204,0,0,0.3)}
-
   /* PLAN MODE */
   .workout-card{background:#fff;border:1px solid var(--bd);border-radius:var(--radius);padding:12px;margin-bottom:10px}
   .workout-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -320,7 +311,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script src="devfit-auth.js"></script>
 <script src="coach-plan-bridge.js"></script>
 </head>
-<body class="df-app">
+<body class="df-app df-training">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
 <script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},240);},500);})();</script>
 <div class="page">
@@ -351,14 +342,24 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- LOG SESSION VIEW -->
   <div id="view-log">
-    <div class="card">
+    <div class="card training-session">
       <div class="log-head">
         <div class="section-label" id="log-session-label">Today's session</div>
         <input type="date" class="inp log-date" id="log-date" aria-label="Workout log date">
         <button type="button" class="log-date-lock" id="log-date-lock" style="display:none">Today 🔒</button>
       </div>
-      <div id="log-workout-chips" class="wk-chips"></div>
-      <div class="log-context"><p id="log-date-context" aria-live="polite"></p><button type="button" id="log-today" hidden>Log today</button></div>
+      <div class="training-picker" id="training-picker" hidden>
+        <div class="training-picker-top">
+          <label for="log-workout">Workout</label>
+          <button type="button" class="training-picker-action" id="log-today" hidden>Log today</button>
+          <button type="button" class="training-picker-action" id="log-recent" hidden>Last session</button>
+        </div>
+        <div class="training-select-wrap">
+          <select id="log-workout" aria-describedby="log-date-context"></select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+      <p id="log-date-context" class="training-sr-only" aria-live="polite"></p>
       <div id="log-area"></div>
       <button class="share-btn" id="share-btn" disabled>
         <span class="sb-main">Share today's win</span>
@@ -376,7 +377,7 @@ html.nosplash #devfit-splash{display:none!important}
       <input type="text" class="inp" id="plan-name" placeholder="Program name (e.g. 8-Week Hypertrophy)" style="margin-bottom:8px">
       <input type="text" class="inp" id="plan-client" placeholder="Client / athlete name (optional)">
     </div>
-    <div class="card">
+    <div class="card training-plan">
       <div class="section-label">Workout plan</div>
       <div class="reorder-hint"><span class="reorder-symbol" aria-hidden="true">⠿</span><span>Hold and drag the dotted handle to reorder workout days or exercises. Changes save automatically.</span></div>
       <div id="plan-list"></div>
@@ -1596,19 +1597,23 @@ function autoPickWorkout(date,ws=logWorkouts(date)){
   });
   return best;
 }
-async function openWorkoutFromChip(workoutId){
+function recentWorkoutDate(workout,selected,today){
+  const workoutId=workout.id;
+  const index=new Set(data.plan.workouts.map(w=>w.id));
+  const name=exKey(workout.name);
+  const unambiguous=name&&data.plan.workouts.filter(w=>exKey(w.name)===name).length===1;
+  const matches=s=>(s.logs||[]).some(logHasData)&&(s.workoutId===workoutId||
+    (unambiguous&&!isAssignedWorkout(workoutId)&&!isAssignedWorkout(s.workoutId)&&!index.has(s.workoutId)&&exKey(s.workoutName)===name));
+  return DevFitDaily.latestSessionDate(data.sessions,selected,today,matches);
+}
+async function selectLogWorkout(workoutId){
   const request=++workoutSelection;
   const picker=document.getElementById('log-date'),today=todayStr(),selected=picker.value||today;
   const workout=logWorkouts(selected).find(w=>w.id===workoutId);
   if(!workout)return;
   let target=calendarChosen?selected:today;
   if(!dateNavLocked()&&!calendarChosen){
-    const index=new Set(data.plan.workouts.map(w=>w.id));
-    const name=exKey(workout.name);
-    const unambiguous=name&&data.plan.workouts.filter(w=>exKey(w.name)===name).length===1;
-    const matches=s=>(s.logs||[]).some(logHasData)&&(s.workoutId===workoutId||
-      (unambiguous&&!isAssignedWorkout(workoutId)&&!isAssignedWorkout(s.workoutId)&&!index.has(s.workoutId)&&exKey(s.workoutName)===name));
-    const latest=DevFitDaily.latestSessionDate(data.sessions,selected,today,matches);
+    const latest=recentWorkoutDate(workout,selected,today);
     // The date selector and auto-open use the same authoritative entitlement check.
     if(latest&&latest!==today){
       try{if(await window.DevFitAuth?.requirePro())target=latest;}catch(_){}
@@ -1619,6 +1624,8 @@ async function openWorkoutFromChip(workoutId){
   selectedWorkoutId=workoutId;
   renderLog();saveResume();
 }
+document.getElementById('log-workout').addEventListener('change',e=>selectLogWorkout(e.target.value));
+document.getElementById('log-recent').addEventListener('click',()=>selectLogWorkout(selectedWorkoutId));
 
 // Reset all logged sessions (clears test data) — keeps the workout plan
 document.getElementById('reset-history-btn').addEventListener('click',()=>{
@@ -1731,7 +1738,8 @@ document.getElementById('del-session-btn').addEventListener('click',()=>{
 
 function renderLog(jumpToLast){
   // Log session + share (light/dark) are FREE; transparent theme is locked elsewhere
-  const chips=document.getElementById('log-workout-chips');
+  const picker=document.getElementById('training-picker');
+  const workoutSelect=document.getElementById('log-workout');
   let date=document.getElementById('log-date').value||todayStr();
   // FREE is pinned to today no matter what put a date in the field (resume,
   // a stale value, an old cloud sync) — the single place that guarantees it.
@@ -1743,15 +1751,19 @@ function renderLog(jumpToLast){
   const area=document.getElementById('log-area');
   const context=document.getElementById('log-date-context');
   const logToday=document.getElementById('log-today');
+  const logRecent=document.getElementById('log-recent');
   logToday.hidden=date===todayStr();
+  logRecent.hidden=true;
   context.textContent=date===todayStr()?'Logging today':'Viewing '+fmtDate(date);
+  if(_lbl){const wk=weekOfDate(date);_lbl.textContent=wk===null?"Today's session":(wk<0?'Session · before program start':'Session · Week '+(wk+1));}
   const shareBtn=document.getElementById('share-btn');
   shareBtn.disabled=true;
   shareBtn.style.display='none';
 
   const choices=logWorkouts(date);
+  picker.hidden=choices.length===0;
   if(!choices.length){
-    chips.innerHTML='';
+    workoutSelect.replaceChildren();
     currentSession=null;
     area.innerHTML='<div class="session-empty">No workouts in your plan yet.<br><br>Switch to <strong>Edit Plan</strong> to create one.</div>';
     return;
@@ -1770,14 +1782,19 @@ function renderLog(jumpToLast){
   }
   if(_lbl){ const wk=weekOfDate(date); _lbl.textContent = wk===null ? "Today's session" : (wk<0 ? 'Session · before program start' : 'Session · Week '+(wk+1)); }
 
-  // Render workout chips (tap to switch — no dropdown)
-  chips.innerHTML=choices.map(w=>
-    `<button type="button" class="wk-chip${w.id===wId?' active':''}" aria-pressed="${w.id===wId}" data-wid="${escapeHTML(w.id)}">${isAssignedWorkout(w.id)?(w.history?'Past coach · ':'Coach · '):''}${escapeHTML(w.name||'(unnamed)')}</button>`
-  ).join('');
-  chips.querySelectorAll('.wk-chip').forEach(b=>b.addEventListener('click',()=>openWorkoutFromChip(b.dataset.wid)));
+  // Native on iPhone and Android: the menu keeps all routine names without
+  // making the logging view taller as the program grows.
+  const options=choices.map(w=>new Option((isAssignedWorkout(w.id)?(w.history?'Past coach · ':'Coach · '):'')+(w.name||'(unnamed)'),w.id));
+  workoutSelect.replaceChildren(...options);
+  workoutSelect.value=wId;
+  workoutSelect.title=workoutSelect.selectedOptions[0]?.text||'';
 
   const w=choices.find(x=>x.id===wId);
   if(!w){area.innerHTML='';return;}
+  if(date===todayStr()&&!dateNavLocked()&&!calendarChosen){
+    const last=recentWorkoutDate(w,date,date);
+    logRecent.hidden=!last||last===date;
+  }
 
   let sess=findSession(date,wId);
   // exercise id → the log row showing its numbers. Built here rather than looked

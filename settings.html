@@ -647,7 +647,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <div class="footer">
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.101.1
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.101.2
   </div>
 
 
@@ -1398,8 +1398,7 @@ async function checkForUpdates(){
       if(reg){
         await reg.update();
         if(reg.waiting){
-          toast('Update ready — tap the update banner when you are ready');
-          if(window.DevFitShowUpdate) window.DevFitShowUpdate(reg);
+          if(window.DevFitShowUpdate) window.DevFitShowUpdate(reg,true);
           return;
         }
       }
@@ -1499,24 +1498,6 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('keydown', (ev) => { if(ev.key==='Escape') closeInstallGuide(); });
 document.getElementById('ios-hint-modal').addEventListener('click', function(ev){ if(ev.target===this) closeInstallGuide(); });
 
-// ---------- SERVICE WORKER ----------
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js').then(reg => {
-      // Auto-detect updates and offer reload
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if(!nw) return;
-        nw.addEventListener('statechange', () => {
-          if(nw.state === 'installed' && navigator.serviceWorker.controller){
-            // A new version is ready
-            toast('New version available — tap "Check for Updates"');
-          }
-        });
-      });
-    }).catch(()=>{});
-  });
-}
 </script>
 
 <!-- DEVFIT GLASS BOTTOM NAV -->

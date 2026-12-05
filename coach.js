@@ -360,6 +360,7 @@
     root.replaceChildren(main);
   }
   tabs.addEventListener('click',e=>{const next=e.target.closest('button')?.dataset.view;if(next&&next!==view)switchView(next);});
+  document.addEventListener('devfit:before-update',e=>{if(setupDirty||mutating)e.preventDefault();});
   addEventListener('beforeunload',e=>{if(setupDirty){e.preventDefault();e.returnValue='';}});
   addEventListener('pagehide',()=>{epoch++;root.replaceChildren();});
   addEventListener('pageshow',e=>{if(e.persisted)boot();});

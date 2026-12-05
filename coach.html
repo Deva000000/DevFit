@@ -30,14 +30,13 @@
 <body class="df-app coach-page">
   <main class="coach-shell">
     <header class="header coach-head">
-      <a class="coach-brand" href="index.html" aria-label="DEVFIT Progress">
-        <img src="logo-header.png" alt="" width="50" height="50">
-        <span><span class="coach-wordmark">DEV<b>FIT</b></span><span class="coach-slogan">Dominance Through Discipline</span></span>
-      </a>
-      <div class="coach-title"><h1 id="coach-heading">Coaching</h1><span id="coach-trainer-badge" class="coach-trainer-badge" hidden>Trainer</span><p id="coach-team"></p>
-        <a id="coach-client-open" href="coach.html?view=client" hidden>My Trainer</a>
+      <img src="logo-header.png" alt="DevFit" class="header-logo" width="50" height="50">
+      <div class="coach-heading-copy">
+        <div class="app-title coach-title-line"><span class="coach-wordmark" aria-hidden="true">DEV<b>FIT</b></span><h1 id="coach-heading">Coaching</h1></div>
+        <div class="app-sub">Dominance Through Discipline</div>
       </div>
     </header>
+    <div class="coach-context"><span id="coach-trainer-badge" class="coach-trainer-badge" hidden>Trainer</span><p id="coach-team"></p><a id="coach-client-open" href="coach.html?view=client" hidden>My Trainer</a></div>
     <nav id="coach-tabs" aria-label="Coach workspace" hidden>
       <button type="button" data-view="dashboard" aria-pressed="true">Dashboard</button>
       <button type="button" data-view="clients" aria-pressed="false">Clients</button>

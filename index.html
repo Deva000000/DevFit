@@ -450,13 +450,14 @@ html.nosplash #devfit-splash{display:none!important}
 <!-- Shared theme: early-apply (no flash) + override stylesheet + controller -->
 <script>try{if(localStorage.getItem('devfit_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="theme.css">
+<script src="daily-view.js"></script>
 <script src="devfit-errorlog.js"></script>
 <script defer src="theme.js"></script>
 <script src="devfit-auth.js"></script>
 </head>
 <body class="df-app">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
-<script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},560);},2000);})();</script>
+<script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},240);},500);})();</script>
 <div class="page">
 
   <!-- HEADER -->
@@ -534,7 +535,7 @@ html.nosplash #devfit-splash{display:none!important}
   <!-- TODAY OVERVIEW — front-page snapshot -->
   <div class="card today-ov" id="today-overview">
     <div class="ov-head">
-      <div class="ov-title">Today Overview</div>
+      <div><div class="ov-title">Today Overview</div><time id="ov-date" class="ov-date"></time></div>
       <button class="ov-viewall" type="button" onclick="showProgSection('daily');var n=document.getElementById('prog-subnav');if(n)n.scrollIntoView({behavior:'smooth',block:'start'});">View all</button>
     </div>
     <div class="ov-grid">
@@ -1485,23 +1486,30 @@ function buildGrid(id,key,dotFn){
   const row=(appData[key]&&appData[key][currentWeek])||Array(7).fill('');
   const programArg=esc(JSON.stringify(appData.activeProgramId));
   DAYS.forEach((d,i)=>{
-    const val=row[i]===undefined?'':row[i];
-    const dot=val!==''?dotFn(parseFloat(val)):'';
+    const val=DevFitDaily.entry(row[i],DevFitDaily.limits[key]);
+    const dot=val!==null?dotFn(val):'';
     const dt=weekDayDate(currentWeek,i);
-    let control='';
-    if(key==='steps'){
-      let opts='<option value="">—</option>';
-      for(let n=1000;n<=20000;n+=1000) opts+='<option value="'+n+'"'+(String(val)===String(n)?' selected':'')+'>'+n/1000+'k</option>';
-      control='<select aria-label="'+d+' steps" onchange="setDay(\'steps\','+currentWeek+','+i+',this.value,'+programArg+')">'+opts+'</select>';
-    }else if(key==='sleep'){
-      let opts='<option value="">—</option>';
-      for(let n=1;n<=12;n+=0.5){const label=(n%1?n.toFixed(1):n.toFixed(0))+'h';opts+='<option value="'+n+'"'+(String(val)===String(n)?' selected':'')+'>'+label+'</option>';}
-      control='<select aria-label="'+d+' sleep" onchange="setDay(\'sleep\','+currentWeek+','+i+',this.value,'+programArg+')">'+opts+'</select>';
-    }else{
-      control='<input aria-label="'+d+' bodyweight" type="number" value="'+val+'" placeholder="—" step="0.1" inputmode="decimal" oninput="setDay(\'bw\','+currentWeek+','+i+',this.value,'+programArg+',false)" onblur="render()">';
-    }
-    el.innerHTML+='<div class="day-card"><div class="day-lbl">'+d+'</div><div class="day-date">'+dt.getDate()+' '+mon(dt)+'</div>'+control+'<div class="day-dot '+dot+'"></div></div>';
+    const name={bw:'bodyweight in kg',steps:'steps',sleep:'sleep in hours'}[key];
+    const range=DevFitDaily.limits[key];
+    const control='<input aria-label="'+d+' '+name+'" type="number" value="'+(val??'')+'" placeholder="—" min="'+range.min+'" max="'+range.max+
+      '" step="'+(range.integer?'1':'any')+'" inputmode="'+(range.integer?'numeric':'decimal')+
+      '" oninput="editDailyMetric(this,\''+key+'\','+currentWeek+','+i+','+programArg+')" onblur="finishDailyMetric(this,\''+key+'\','+currentWeek+','+i+','+programArg+')">';
+    el.innerHTML+='<div class="day-card'+(ymd(dt)===DevFitDaily.localDay()?' is-today':'')+'"><div class="day-lbl">'+d+'</div><div class="day-date">'+dt.getDate()+' '+mon(dt)+'</div>'+control+'<div class="day-dot '+dot+'"></div></div>';
   });
+}
+function editDailyMetric(input,key,week,day,programId){
+  if(input.validity.badInput||!input.validity.valid)return;
+  const clean=DevFitDaily.entry(input.value,DevFitDaily.limits[key]);
+  if(clean===null&&input.value!=='')return;
+  setDay(key,week,day,clean===null?'':String(clean),programId,false);
+  renderTodayOverview();
+  if(key==='sleep')renderTrainingStatus();
+}
+function finishDailyMetric(input,key,week,day,programId){
+  const program=programId&&programId!==appData.activeProgramId?appData.programs?.find(p=>p.id===programId):appData;
+  input.value=DevFitDaily.entry(program?.[key]?.[week]?.[day],DevFitDaily.limits[key])??'';
+  // Don't replace a grid while keyboard focus is moving to the next cell.
+  requestAnimationFrame(()=>{if(!document.activeElement?.closest('.metric-grid'))render();});
 }
 
 function renderCheckin(){
@@ -1647,60 +1655,33 @@ function calcTrainingStreak(){
   }catch(e){return 0;}
 }
 
+function todaySnapshot(){
+  let nutrition=null;
+  try{nutrition=JSON.parse(localStorage.getItem('devfitNutritionV2')||'{}');}catch(_){}
+  const day=DevFitDaily.localDay();
+  return {...DevFitDaily.overview(appData,nutrition,ymd(programStartDate()),day),day};
+}
 function renderTodayOverview(){
-  const cell=reminderTodayCell();
-  const chron=(arr)=>{ const out=[]; for(let w=0;w<(arr||[]).length;w++){ for(let d=0;d<7;d++){ const v=arr[w]&&arr[w][d]; if(v!==''&&v!=null&&!isNaN(Number(v))) out.push(Number(v)); } } return out; };
-  const todayVal=(arr)=>{ if(cell&&arr[cell.w]&&arr[cell.w][cell.d]!==''&&arr[cell.w][cell.d]!=null&&!isNaN(Number(arr[cell.w][cell.d]))) return Number(arr[cell.w][cell.d]); const c=chron(arr); return c.length?c[c.length-1]:null; };
-  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
-  const bar=(id,pct)=>{ const el=document.getElementById(id); if(el) el.style.width=Math.max(0,Math.min(100,pct))+'%'; };
-  const sub=(id,txt,col)=>{ const el=document.getElementById(id); if(el){ el.textContent=txt; el.style.color=col||'rgba(255,255,255,0.5)'; } };
-
-  // CALORIES — today's logged nutrition vs target
-  let calV=null, calT=null;
-  try{ const n=JSON.parse(localStorage.getItem('devfitNutritionV2')||'{}');
-    calT=(n.targets&&Number(n.targets.cal))||null;
-    const ds=new Date().toISOString().slice(0,10); const day=n.days&&n.days[ds];
-    let c=0; if(day){ (day.meals||[]).forEach(m=>(m.items||[]).forEach(it=>{ c+=Number(it.cal)||0; })); }
-    calV=Math.round(c);
-  }catch(e){}
-  set('ov-cal-v', calV!=null?calV.toLocaleString():'—');
-  sub('ov-cal-s', calT?('/ '+calT.toLocaleString()+' kcal'):'set a target');
-  bar('ov-cal-b', calT?(calV/calT*100):0);
-
-  // WEIGHT — latest logged + delta + progress toward goal
-  const bwC=chron(appData.bw||[]);
-  const wV=bwC.length?bwC[bwC.length-1]:null;
-  const wPrev=bwC.length>1?bwC[bwC.length-2]:null;
-  set('ov-wt-v', wV!=null?wV.toFixed(1):'—');
-  const wuU=document.getElementById('ov-wt-u'); if(wuU) wuU.textContent=wV!=null?'kg':'';
-  const sw=Number(appData.startWeight), gw=Number(appData.goal);
-  let wpct=0;
-  if(wV!=null && sw>0 && gw>0 && sw!==gw){ wpct=(gw<sw)?(sw-wV)/(sw-gw)*100:(wV-sw)/(gw-sw)*100; }
-  bar('ov-wt-b', wpct);
-  if(wV!=null && wPrev!=null){
-    const d=+(wV-wPrev).toFixed(1); const gt=(appData.goalType||'loss');
-    const good = gt==='gain' ? d>0 : gt==='maintain' ? Math.abs(d)<0.3 : d<0;
-    sub('ov-wt-s', (d>0?'+':(d<0?'– ':''))+Math.abs(d)+' kg', good?'#4ade80':(d===0?'rgba(255,255,255,0.5)':'#f87171'));
-  } else sub('ov-wt-s', wV!=null?'first log':'—');
-
-  // STEPS — today (or latest) vs configurable goal
-  const stV=todayVal(appData.steps||[]); const stGoal=Number(appData.targetSteps)>0?Number(appData.targetSteps):10000;
-  set('ov-st-v', stV!=null?stV.toLocaleString():'—');
-  if(stV!=null){ const p=Math.round(stV/stGoal*100); sub('ov-st-s', p+'% goal'); bar('ov-st-b', p); }
-  else { sub('ov-st-s','no steps yet'); bar('ov-st-b',0); }
-
-  // SLEEP — today (or latest) hours + quality on the MEDICAL optimal band (7–9h)
-  const slV=todayVal(appData.sleep||[]);
-  set('ov-sl-v', slV!=null?(slV%1?slV.toFixed(1):String(slV)):'—');
-  const slU=document.getElementById('ov-sl-u'); if(slU) slU.textContent=slV!=null?'h':'';
-  if(slV!=null){
-    let q,qc;
-    if(slV>=7&&slV<=9){ q='Optimal'; qc='#c4b5fd'; }
-    else if((slV>=6&&slV<7)||(slV>9&&slV<=10)){ q='Good'; qc='#c4b5fd'; }
-    else if(slV>10){ q='Too long'; qc='#fbbf24'; }
-    else { q='Low'; qc='#f87171'; }
-    sub('ov-sl-s', q, qc); bar('ov-sl-b', Math.min(100, slV/8*100));
-  } else { sub('ov-sl-s','not logged'); bar('ov-sl-b',0); }
+  const m=todaySnapshot();
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  const bar=(id,pct)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,pct))+'%';};
+  const fmt=n=>n===null?'—':n.toLocaleString('en-MY',{maximumFractionDigits:2});
+  const stamp=document.getElementById('ov-date');
+  if(stamp){stamp.dateTime=m.day;stamp.textContent=new Date(m.day+'T12:00:00').toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short'});}
+  set('ov-cal-v',fmt(m.calories));
+  set('ov-cal-s',m.calories===null?'Not logged'+(m.calorieTarget?' · '+fmt(m.calorieTarget)+' goal':''):m.calorieTarget?'/ '+fmt(m.calorieTarget)+' kcal':'kcal logged');
+  bar('ov-cal-b',m.calories!==null&&m.calorieTarget?m.calories/m.calorieTarget*100:0);
+  set('ov-wt-v',fmt(m.weight));set('ov-wt-u',m.weight===null?'':'kg');
+  const change=m.weight!==null&&m.previousWeight!==null?+(m.weight-m.previousWeight).toFixed(2):null;
+  set('ov-wt-s',m.weight===null?'Not logged':change===null?'First weigh-in':(change>0?'+':'')+fmt(change)+' kg vs last');
+  const sw=Number(appData.startWeight),gw=Number(appData.goal);
+  bar('ov-wt-b',m.weight!==null&&sw>0&&gw>0&&sw!==gw?(m.weight-sw)/(gw-sw)*100:0);
+  const stepsGoal=Number(appData.targetSteps)>0?Number(appData.targetSteps):10000;
+  const percent=m.steps===null?0:Math.round(m.steps/stepsGoal*100);
+  set('ov-st-v',fmt(m.steps));set('ov-st-s',m.steps===null?'Not logged':percent+'% of goal');bar('ov-st-b',percent);
+  const sleepGoal=Number(appData.targetSleep)>0?Number(appData.targetSleep):8;
+  set('ov-sl-v',fmt(m.sleep));set('ov-sl-u',m.sleep===null?'':'h');
+  set('ov-sl-s',m.sleep===null?'Not logged':fmt(sleepGoal)+' h target');bar('ov-sl-b',m.sleep===null?0:m.sleep/sleepGoal*100);
 }
 
 function renderTrainingStatus(){
@@ -1710,18 +1691,15 @@ function renderTrainingStatus(){
   const reasonEl=document.getElementById('ts-reason');
   const nextLine=document.getElementById('ts-nextline');
   const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const chron=(arr)=>{const o=[];for(let w=0;w<(arr||[]).length;w++)for(let d=0;d<7;d++){const v=arr[w]&&arr[w][d];if(v!==''&&v!=null&&!isNaN(Number(v)))o.push(Number(v));}return o;};
   const CIRC=220;
 
-  // Readiness from last night's sleep — show a READINESS state, not the raw hours.
-  const sleepArr=chron(appData.sleep||[]);
-  const s=sleepArr.length?sleepArr[sleepArr.length-1]:null;
+  // Today's sleep is context, not a medical assessment or a training prescription.
+  const {sleep:s,day}=todaySnapshot();
+  const target=Number(appData.targetSleep)>0?Number(appData.targetSleep):8;
   let label, reason, color, fill, glyph;
-  if(s==null){ label='LOG SLEEP'; reason='Log last night to see your readiness'; color='#9ca3af'; fill=0; glyph='–'; }
-  else if(s<4){ label='REST DAY'; reason='Very low sleep — let your body recover'; color='#cc0000'; fill=0.33; glyph='✕'; }
-  else if(s<6){ label='LOW INTENSITY'; reason='Under-slept — keep today light'; color='#f59e0b'; fill=0.6; glyph='!'; }
-  else if(s<7){ label='READY TO TRAIN'; reason='Decent sleep — good to go'; color='#22c55e'; fill=1; glyph='✓'; }
-  else { label='READY TO TRAIN'; reason='Well rested — good to go'; color='#22c55e'; fill=1; glyph='✓'; }
+  if(s===null){label='No sleep logged';reason='Log last night’s sleep to compare it with your target.';color='#8590a3';fill=0;glyph='–';}
+  else if(s<target){label='Below sleep target';reason=s+' h logged · '+target+' h target';color='#bb892b';fill=s/target;glyph='–';}
+  else {label='Sleep target met';reason=s+' h logged · '+target+' h target';color='#27a869';fill=1;glyph='✓';}
   statusEl.textContent=label;
   reasonEl.textContent=reason;
   ringIc.textContent=glyph; ringIc.style.color=color;
@@ -1736,7 +1714,7 @@ function renderTrainingStatus(){
   const N=plan.length;
   const cycleEl=document.getElementById('ts-cycle-n');
   if(!N){ if(cycleEl) cycleEl.textContent='0/0'; nextLine.innerHTML='<span class="ts-empty">Set up your workouts in Training</span>'; return; }
-  const done=sessions.filter(se=>se.logs&&se.logs.some(logged)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const done=sessions.filter(se=>se.date<=day&&se.logs&&se.logs.some(logged)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const cycleSet=new Set();
   for(const se of done){
     if(!plan.find(w=>w.id===se.workoutId)) continue;   // ignore deleted workouts
@@ -2521,18 +2499,6 @@ try{
   const savedSection=localStorage.getItem('devfit_progSection')||'daily';
   showProgSection(isPro()?savedSection:'daily');
 }catch(e){ showProgSection('daily'); }
-// Maps today's calendar date to a {w,d} week/day cell in the program grid.
-function reminderTodayCell(){
-  try{
-    const start=programStartDate(); start.setHours(0,0,0,0);
-    const today=new Date(); today.setHours(0,0,0,0);
-    const diff=Math.round((today-start)/(1000*60*60*24));
-    if(diff<0) return null;
-    const w=Math.floor(diff/7), d=diff%7;
-    if(!appData.bw || w>=appData.bw.length) return null;
-    return {w,d};
-  }catch(e){ return null; }
-}
 showCountdown();
 scheduleAccessCheck();
 // Cloud sync — runs after localStorage render so UI is never blocked
@@ -2591,8 +2557,14 @@ function runProgressSync(){
 })(function(){ startFirstRun(); runProgressSync(); });
 // Re-sync when PWA returns to foreground (covers backgrounded mobile app)
 document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible') runProgressSync();
+  if(document.visibilityState==='visible'){renderTodayOverview();renderTrainingStatus();runProgressSync();}
 });
+window.addEventListener('storage',e=>{if(e.key==='devfitNutritionV2')renderTodayOverview();});
+setInterval(()=>{
+  if(!document.hidden&&document.getElementById('ov-date')?.dateTime!==DevFitDaily.localDay()){
+    renderTodayOverview();renderTrainingStatus();
+  }
+},60_000);
 </script>
 
 <!-- ===== WEEKLY PROGRESS SHARE CARD ===== -->

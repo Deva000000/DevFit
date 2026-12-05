@@ -312,6 +312,7 @@ html.nosplash #devfit-splash{display:none!important}
 <!-- Shared theme: early-apply (no flash) + override stylesheet + controller -->
 <script>try{if(localStorage.getItem('devfit_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="theme.css">
+<script src="daily-view.js"></script>
 <script src="devfit-errorlog.js"></script>
 <script src="devfit-pdf.js"></script><!-- named PDF downloads -->
 <script defer src="theme.js"></script>
@@ -321,7 +322,7 @@ html.nosplash #devfit-splash{display:none!important}
 </head>
 <body class="df-app">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
-<script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},560);},2000);})();</script>
+<script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},240);},500);})();</script>
 <div class="page">
 
   <!-- HEADER -->
@@ -353,10 +354,11 @@ html.nosplash #devfit-splash{display:none!important}
     <div class="card">
       <div class="log-head">
         <div class="section-label" id="log-session-label">Today's session</div>
-        <input type="date" class="inp log-date" id="log-date">
+        <input type="date" class="inp log-date" id="log-date" aria-label="Workout log date">
         <button type="button" class="log-date-lock" id="log-date-lock" style="display:none">Today 🔒</button>
       </div>
       <div id="log-workout-chips" class="wk-chips"></div>
+      <div class="log-context"><p id="log-date-context" aria-live="polite"></p><button type="button" id="log-today" hidden>Log today</button></div>
       <div id="log-area"></div>
       <button class="share-btn" id="share-btn" disabled>
         <span class="sb-main">Share today's win</span>
@@ -620,10 +622,10 @@ function untombstone(list){
   data._deleted=data._deleted.filter(t=>!keys.has(t.k));
 }
 function uid(){return Math.random().toString(36).slice(2,10);}
-function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayStr(){return DevFitDaily.localDay();}
 function escapeHTML(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
-function fmtDate(s){const d=new Date(s);return d.toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();}
+function fmtDate(s){const d=new Date(s+'T12:00:00');return d.toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'});}
 
 // ---------- MODE SWITCH ----------
 let currentMode='log';
@@ -1489,13 +1491,22 @@ function sportStats(name){
   return {hero:null, fields:[], tile:null};
 }
 
+let calendarChosen=false,workoutSelection=0;
 document.getElementById('log-date').value=todayStr();
 document.getElementById('log-date').addEventListener('change',async()=>{
   const inp=document.getElementById('log-date');
+  ++workoutSelection;
+  if(!inp.value)inp.value=todayStr();
   if(inp.value!==todayStr() && (!window.DevFitAuth || !(await DevFitAuth.requirePro()))){
-    inp.value=todayStr(); return;
+    inp.value=todayStr();calendarChosen=false;renderLog();return;
   }
+  calendarChosen=inp.value!==todayStr();
   renderLog(false);
+});
+document.getElementById('log-today').addEventListener('click',()=>{
+  ++workoutSelection;calendarChosen=false;
+  document.getElementById('log-date').value=todayStr();
+  renderLog();saveResume();
 });
 
 // ---------- FREE TIER: today only ----------
@@ -1584,6 +1595,29 @@ function autoPickWorkout(date,ws=logWorkouts(date)){
     if(bestKey===null || last<bestKey){ best=w.id; bestKey=last; }
   });
   return best;
+}
+async function openWorkoutFromChip(workoutId){
+  const request=++workoutSelection;
+  const picker=document.getElementById('log-date'),today=todayStr(),selected=picker.value||today;
+  const workout=logWorkouts(selected).find(w=>w.id===workoutId);
+  if(!workout)return;
+  let target=calendarChosen?selected:today;
+  if(!dateNavLocked()&&!calendarChosen){
+    const index=new Set(data.plan.workouts.map(w=>w.id));
+    const name=exKey(workout.name);
+    const unambiguous=name&&data.plan.workouts.filter(w=>exKey(w.name)===name).length===1;
+    const matches=s=>(s.logs||[]).some(logHasData)&&(s.workoutId===workoutId||
+      (unambiguous&&!isAssignedWorkout(workoutId)&&!isAssignedWorkout(s.workoutId)&&!index.has(s.workoutId)&&exKey(s.workoutName)===name));
+    const latest=DevFitDaily.latestSessionDate(data.sessions,selected,today,matches);
+    // The date selector and auto-open use the same authoritative entitlement check.
+    if(latest&&latest!==today){
+      try{if(await window.DevFitAuth?.requirePro())target=latest;}catch(_){}
+    }
+  }
+  if(request!==workoutSelection||currentMode!=='log')return;
+  picker.value=target;
+  selectedWorkoutId=workoutId;
+  renderLog();saveResume();
 }
 
 // Reset all logged sessions (clears test data) — keeps the workout plan
@@ -1707,6 +1741,10 @@ function renderLog(jumpToLast){
   }
   const _lbl=document.getElementById('log-session-label');
   const area=document.getElementById('log-area');
+  const context=document.getElementById('log-date-context');
+  const logToday=document.getElementById('log-today');
+  logToday.hidden=date===todayStr();
+  context.textContent=date===todayStr()?'Logging today':'Viewing '+fmtDate(date);
   const shareBtn=document.getElementById('share-btn');
   shareBtn.disabled=true;
   shareBtn.style.display='none';
@@ -1714,6 +1752,7 @@ function renderLog(jumpToLast){
   const choices=logWorkouts(date);
   if(!choices.length){
     chips.innerHTML='';
+    currentSession=null;
     area.innerHTML='<div class="session-empty">No workouts in your plan yet.<br><br>Switch to <strong>Edit Plan</strong> to create one.</div>';
     return;
   }
@@ -1724,11 +1763,8 @@ function renderLog(jumpToLast){
   }
   const wId=selectedWorkoutId;
 
-  // The log always opens on TODAY so a new day's session lands on the right
-  // calendar date (and the correct program week) without manual fixing. Past
-  // sessions stay reachable via the date picker; per-exercise "Last: …" labels
-  // already carry the previous-session context, so we never move the date
-  // backward on our own — doing so used to drop users onto last week's date.
+  // Fresh navigation starts today. Choosing a routine can open its most recent
+  // recorded session within the displayed week; “Log today” explicitly switches back.
   if(jumpToLast && !document.getElementById('log-date').value){
     document.getElementById('log-date').value=todayStr(); date=todayStr();
   }
@@ -1736,9 +1772,9 @@ function renderLog(jumpToLast){
 
   // Render workout chips (tap to switch — no dropdown)
   chips.innerHTML=choices.map(w=>
-    `<button type="button" class="wk-chip${w.id===wId?' active':''}" data-wid="${w.id}">${isAssignedWorkout(w.id)?(w.history?'Past coach · ':'Coach · '):''}${escapeHTML(w.name||'(unnamed)')}</button>`
+    `<button type="button" class="wk-chip${w.id===wId?' active':''}" aria-pressed="${w.id===wId}" data-wid="${escapeHTML(w.id)}">${isAssignedWorkout(w.id)?(w.history?'Past coach · ':'Coach · '):''}${escapeHTML(w.name||'(unnamed)')}</button>`
   ).join('');
-  chips.querySelectorAll('.wk-chip').forEach(b=>b.addEventListener('click',()=>{ selectedWorkoutId=b.dataset.wid; saveResume(); renderLog(true); }));
+  chips.querySelectorAll('.wk-chip').forEach(b=>b.addEventListener('click',()=>openWorkoutFromChip(b.dataset.wid)));
 
   const w=choices.find(x=>x.id===wId);
   if(!w){area.innerHTML='';return;}

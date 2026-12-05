@@ -141,13 +141,13 @@ test('a new program cannot be re-anchored onto an older overlapping program', ()
   assert.equal(merged.programs.some(p=>p.start==='2026-06-29'&&p.bw[6][0]===70.6),true);
 });
 
-test('progress UI provisions weeks automatically and uses quick sleep and step selectors', () => {
+test('progress UI provisions weeks automatically and uses validated daily number inputs', () => {
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.match(html,/Weeks managed automatically/);
   assert.match(html,/Start new program/);
   assert.doesNotMatch(html,/function addWeek\(|function removeWeek\(|>\+ Add<|>− Remove</);
-  assert.match(html,/for\(let n=1000;n<=20000;n\+=1000\)/);
-  assert.match(html,/for\(let n=1;n<=12;n\+=0\.5\)/);
+  assert.match(html,/function editDailyMetric\(input,key,week,day,programId\)/);
+  assert.match(html,/DevFitDaily\.entry\(input\.value,DevFitDaily\.limits\[key\]\)/);
 });
 
 test('training plan reorders workout days and exercises without rebuilding their records', () => {

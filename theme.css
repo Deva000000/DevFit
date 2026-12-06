@@ -1414,7 +1414,10 @@ html .df-app :is(.mode-btn.active,.ds-tab.active,.prog-subnav button.active,#coa
 }
 .df-app .log-ex .add-btn:hover,.df-app #view-plan .add-btn:hover{border-color:var(--app-accent);color:var(--app-accent)}
 .df-app input.log-date{background:var(--app-field)!important;color:var(--app-ink)!important;border-color:var(--app-field-line)!important}
-html:not([data-theme="light"]) .df-app input.log-date::-webkit-calendar-picker-indicator{filter:none}
+.df-app .page input[type="date"]::-webkit-calendar-picker-indicator,
+html:not([data-theme="light"]) .df-app .page input[type="date"]::-webkit-calendar-picker-indicator{
+  filter:none;opacity:.9
+}
 .df-app .coach-native-banner h2,.df-app .coach-library-dialog h2{font-size:var(--app-section-heading)}
 .df-app .date-bar input,.df-app .cal-remain-num,.df-app .mp-val,.df-app .meal-name,.df-app .mi-name,.df-app .mi-cal{color:var(--app-ink)!important}
 html:not([data-theme="light"]) .df-app :is(.cal-summary-eq,.mi-sub,.meal-empty,.mp-name,.cal-remain-lbl),.df-app .meal-empty{color:var(--app-muted)!important}

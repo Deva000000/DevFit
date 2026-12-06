@@ -347,14 +347,6 @@
   .renewal-text{font-size:13px;color:#ff8888;font-weight:500;}
   .renewal-btn{background:#cc0000;color:#fff;border:none;border-radius:20px;padding:8px 16px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;}
 
-  /* PWA INSTALL BAR + UPDATE BANNER + iOS HINT */
-  #pwa-install-bar{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;border:1.5px solid #cc0000;border-radius:30px;padding:10px 18px;display:none;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:'DM Sans',sans-serif;font-size:13px;max-width:92vw;white-space:nowrap}
-  #pwa-install-bar.show{display:flex}
-  #pwa-install-bar button.btn-install{background:#cc0000;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
-  #pwa-install-bar button.btn-x{background:transparent;border:none;color:#999;padding:0 6px;font-size:18px;line-height:1;cursor:pointer}
-  #ios-hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;border:1.5px solid #cc0000;border-radius:14px;padding:14px 18px;display:none;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.5;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-  #ios-hint.show{display:block}
-  #ios-hint .x{position:absolute;top:6px;right:10px;background:transparent;border:none;color:#999;font-size:18px;cursor:pointer}
 
   /* MOBILE */
   @media(max-width:500px){
@@ -417,7 +409,8 @@
 </style>
 
 <!-- PWA -->
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="/manifest.json">
+<script src="/login-install.js" defer></script>
 <meta name="theme-color" content="#101010">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -864,6 +857,7 @@ html.nosplash #devfit-splash{display:none!important}
   <!-- SETTINGS HANDOFF -->
   <div class="card">
     <div style="font-size:11px;color:#aaa;line-height:1.5">Reports, account controls, Logout &amp; Reset are in the <a href="settings.html" style="color:#cc0000;text-decoration:none;font-weight:700">Settings tab</a>. Generate a full week report (habits + workouts + nutrition) there.</div>
+    <a href="/install.html" data-install-link>Install DevFit</a>
   </div>
 
 </div>
@@ -1027,44 +1021,6 @@ html.nosplash #devfit-splash{display:none!important}
   </div>
 </div>
 
-<!-- PWA INSTALL / UPDATE / iOS HINT -->
-<div id="pwa-install-bar">
-  <span>Install DevFit</span>
-  <button class="btn-install" onclick="pwaInstall()">Install App</button>
-  <button class="btn-x" onclick="pwaDismiss()" aria-label="Hide for now">×</button>
-</div>
-<div id="ios-hint">
-  <button class="x" onclick="document.getElementById('ios-hint').classList.remove('show')">×</button>
-  <strong>Install DevFit</strong><br>
-  <span id="ios-hint-text">In <strong>Safari</strong>, tap Share → <strong>"Add to Home Screen"</strong></span>
-</div>
-
-<!-- FIRST-LOGIN INSTALL GUIDE — shown once after login, only in the browser -->
-<style>
-  #devfit-install-guide{position:fixed;inset:0;z-index:10000;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-  #devfit-install-guide.show{display:flex}
-  #devfit-install-guide .sheet{background:#141418;border:1px solid rgba(255,255,255,.10);border-top:3px solid #cc0000;border-radius:20px 20px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));max-width:460px;width:100%;box-shadow:0 -12px 40px rgba(0,0,0,.5);animation:dfig-up .32s cubic-bezier(.2,.8,.2,1)}
-  @keyframes dfig-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
-  #devfit-install-guide h3{margin:0 0 6px;font-family:'DM Sans',sans-serif;font-weight:800;font-size:17px;color:#fff}
-  #devfit-install-guide p.sub{margin:0 0 14px;font-size:13px;color:#b6bcc4;line-height:1.55}
-  #devfit-install-guide ol{margin:0 0 16px;padding-left:18px;color:#d5d9df;font-size:13.5px;line-height:1.8}
-  #devfit-install-guide ol strong{color:#ff5a5a}
-  #devfit-install-guide .row{display:flex;gap:10px}
-  #devfit-install-guide button{flex:1;border:none;border-radius:12px;padding:12px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:13.5px;cursor:pointer}
-  #devfit-install-guide .primary{background:#cc0000;color:#fff}
-  #devfit-install-guide .ghost{background:rgba(255,255,255,.07);color:#cfd4da;border:1px solid rgba(255,255,255,.12)}
-</style>
-<div id="devfit-install-guide">
-  <div class="sheet">
-    <h3>Add DevFit to your home screen</h3>
-    <p class="sub">Open it like an app — full-screen, faster, and it auto-updates. Do this once, then log in inside the installed app for the smoothest experience.</p>
-    <ol id="dfig-steps"></ol>
-    <div class="row">
-      <button class="ghost" id="dfig-later" type="button">Maybe later</button>
-      <button class="primary" id="dfig-action" type="button">Got it</button>
-    </div>
-  </div>
-</div>
 
 <script>
 // LOGIN CHECK — signed-token gate (devfit-auth.js). Redirects when there's no
@@ -2804,117 +2760,6 @@ setInterval(()=>{
 
 <!-- ============ DevFit PWA runtime ============ -->
 <script src="pwa-update.js"></script>
-<script>
-(function(){
-  let dp=null;
-  let dismissedForThisPage=false;
-  const installBar=()=>document.getElementById('pwa-install-bar');
-  function showInstallBar(){
-    if(isStandalone||dismissedForThisPage) return;
-    const b=installBar(); if(b) b.classList.add('show');
-  }
-  window.addEventListener('beforeinstallprompt',(e)=>{
-    e.preventDefault(); dp=e;
-    showInstallBar();
-  });
-  window.pwaInstall=async function(){
-    if(dp){
-      dp.prompt(); const choice=await dp.userChoice; dp=null;
-      if(choice&&choice.outcome==='accepted'){
-        const b=installBar(); if(b) b.classList.remove('show');
-        return;
-      }
-    }
-    // iPhone/iPad cannot launch a native prompt. The same button opens the
-    // Safari steps; Android falls back here if its prompt is not ready.
-    if(window.devfitShowInstallGuide) window.devfitShowInstallGuide(true);
-  };
-  window.pwaDismiss=function(){
-    dismissedForThisPage=true;
-    const b=installBar(); if(b) b.classList.remove('show');
-  };
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  // Chrome supports Share > Add to Home Screen; offer Safari only as a fallback.
-  const isIOSNonSafari=isIOS&&/CriOS|FxiOS|EdgiOS|OPT\//.test(navigator.userAgent);
-  const isAndroid=/android/i.test(navigator.userAgent);
-  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
-
-  // ── First-login install guide (once, only in the browser) ────────────────
-  // Runs once per browser after the user is logged in. Guides them to add DevFit
-  // to the home screen and to log in inside the installed app — avoiding the
-  // "installed the empty app, now I have to log in again" confusion.
-  function showInstallGuide(force){
-    if(isStandalone){ try{localStorage.setItem('devfit_install_banner_seen','1');}catch(e){} return; }
-    let seen=false; try{ seen=localStorage.getItem('devfit_install_banner_seen')==='1'; }catch(e){}
-    if(seen&&!force) return;
-    let loggedIn=false; try{ loggedIn=!!(JSON.parse(localStorage.getItem('devfit_user')||'{}').email); }catch(e){}
-    if(!loggedIn) return;
-    const guide=document.getElementById('devfit-install-guide');
-    const steps=document.getElementById('dfig-steps');
-    const action=document.getElementById('dfig-action');
-    const later=document.getElementById('dfig-later');
-    if(!guide||!steps||!action) return;
-
-    if(isIOSNonSafari){
-      steps.innerHTML='<li>In Chrome, tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong> while on this DevFit page.</li>'+
-        '<li>If your browser has no such option, copy the link below and open it in <strong>Safari</strong>, then use <strong>Share → Add to Home Screen</strong>.</li>'+
-        '<li>Open the DevFit icon and sign in there. Do not add Google’s sign-in page to your home screen.</li>';
-      action.textContent='Copy DevFit Link';
-      action.dataset.installAction='copy';
-    } else if(isIOS){
-      steps.innerHTML='<li>Tap the <strong>Share</strong> icon in Safari (square with an up-arrow).</li>'+
-        '<li>Scroll and tap <strong>Add to Home Screen</strong>.</li>'+
-        '<li>Tap <strong>Add</strong>, then open DevFit from your home screen and log in there.</li>';
-      action.textContent='Got it';
-      action.dataset.installAction='guide';
-    } else if(isAndroid){
-      steps.innerHTML='<li>Tap <strong>Install</strong> below (or the ⋮ menu → <strong>Install app</strong>).</li>'+
-        '<li>Confirm <strong>Add to Home screen</strong>.</li>'+
-        '<li>Open DevFit from your home screen and log in there.</li>';
-      action.textContent = dp ? 'Install' : 'Got it';
-      action.dataset.installAction=dp?'native':'guide';
-    } else {
-      steps.innerHTML='<li>Click the <strong>install icon</strong> in your browser’s address bar.</li>'+
-        '<li>Confirm <strong>Install</strong>.</li>'+
-        '<li>Open DevFit from your desktop and log in there.</li>';
-      action.textContent = dp ? 'Install' : 'Got it';
-      action.dataset.installAction=dp?'native':'guide';
-    }
-
-    function close(){ try{localStorage.setItem('devfit_install_banner_seen','1');}catch(e){} guide.classList.remove('show'); }
-    if(later && !later._b){ later._b=1; later.addEventListener('click', close); }
-    if(!action._b){ action._b=1; action.addEventListener('click', async ()=>{
-      if(action.dataset.installAction==='copy'){
-        try{
-          await navigator.clipboard.writeText('https://devfitportal.vercel.app');
-          action.textContent='Link copied ✓';
-          setTimeout(close,900);
-          return;
-        }catch(e){
-          action.textContent='devfitportal.vercel.app';
-          return;
-        }
-      }
-      if(dp){ try{ await window.pwaInstall(); }catch(e){} }
-      close();
-    }); }
-    setTimeout(()=>guide.classList.add('show'), force ? 0 : 1400);
-  }
-  window.devfitShowInstallGuide=showInstallGuide;
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', ()=>showInstallGuide(false));
-  else showInstallGuide(false);
-
-  // Keep one clear install button available on every browser visit. Dismissing
-  // hides it only for the current page; installed standalone mode never shows it.
-  setTimeout(showInstallBar,2600);
-  window.addEventListener('appinstalled',()=>{
-    localStorage.setItem('pwa-installed-at',new Date().toISOString());
-    try{localStorage.setItem('devfit_install_banner_seen','1');}catch(e){}
-    const b=installBar(); if(b) b.classList.remove('show');
-    const g=document.getElementById('devfit-install-guide'); if(g) g.classList.remove('show');
-  });
-})();
-</script>
 
 <!-- DEVFIT GLASS BOTTOM NAV -->
 <style>

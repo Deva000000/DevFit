@@ -26,12 +26,14 @@ test('back-forward cache restoration rerenders Google button and clears stale st
   assert.equal(h.node('spinner').style.display,'none');
   assert.equal(h.node('status-checking').style.display,'none');
 });
-test('install instructions support Chrome iOS and do not erase storage',()=>{
+test('install instructions use a shared guide and do not erase storage',()=>{
   const script=fs.readFileSync(new URL('../login-install.js',import.meta.url),'utf8');
-  assert.match(script,/beforeinstallprompt/);assert.match(script,/Safari or Chrome/);
+  assert.match(script,/beforeinstallprompt/);assert.match(script,/ios-chrome/);
   assert.doesNotMatch(script,/localStorage\.(clear|removeItem)|sessionStorage\.(clear|removeItem)/);
   for(const file of ['settings.html','index.html']){
-    assert.doesNotMatch(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),/only works in <strong>Safari|only from Safari|CANNOT add to the home screen/);
+    const page=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+    assert.match(page,/href="\/install\.html" data-install-link/);
+    assert.doesNotMatch(page,/id="(?:ios-hint-modal|pwa-install-bar|devfit-install-guide)"/);
   }
 });
 

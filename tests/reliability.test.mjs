@@ -566,16 +566,19 @@ test('login uses Google ID credentials, with redirect mode only on iOS', () => {
 test('PWA install control supports Android prompt and honest iPhone fallback', () => {
   const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const settings = fs.readFileSync(new URL('../settings.html', import.meta.url), 'utf8');
+  const guide = fs.readFileSync(new URL('../install.html', import.meta.url), 'utf8');
+  const script = fs.readFileSync(new URL('../login-install.js', import.meta.url), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
   const worker = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
-  assert.match(index, /beforeinstallprompt/);
-  assert.match(index, />Install App<\/button>/);
-  assert.match(index, /navigator\.clipboard\.writeText\('https:\/\/devfitportal\.vercel\.app'\)/);
-  assert.match(index, /Share<\/strong> → <strong>Add to Home Screen/);
-  assert.doesNotMatch(index, /localStorage\.setItem\('pwa-install-dismissed'/);
-  assert.match(settings, /<div class="title">Install DevFit App<\/div>/);
-  assert.match(settings, /if\(!deferredInstallPrompt\)\{\s*showIosHint\(\)/);
+  for(const html of [index,settings]){
+    assert.match(html,/href="\/install\.html" data-install-link/);
+    assert.doesNotMatch(html,/beforeinstallprompt|pwa-install-dismissed/);
+  }
+  assert.match(script,/beforeinstallprompt/);
+  assert.match(guide,/id="install-now" type="button" hidden/);
+  assert.match(guide,/data-install-steps="ios-safari"/);
+  assert.match(guide,/<strong>Add to Home Screen<\/strong>/);
   assert.equal(manifest.display, 'standalone');
   const version=worker.match(/const VERSION = 'devfit-(v\d+\.\d+\.\d+)'/);
   assert.ok(version,'worker has a release version');
@@ -826,12 +829,12 @@ test('legal pages return to the same-origin previous screen', () => {
 
 test('settings install guide is device-focused and exposes real platform actions', () => {
   const html = fs.readFileSync(new URL('../settings.html', import.meta.url), 'utf8');
-  assert.match(html, /id="ig-android-install"/);
-  assert.match(html, /id="ig-copy-link"/);
-  assert.match(html, /android\.style\.display=onIOS\?'none':'block'/);
-  assert.match(html, /ios\.style\.display=onAndroid\?'none':'block'/);
-  assert.match(html, /Add to Home Screen/);
-  assert.match(html, /navigator\.clipboard\.writeText\(url\)/);
+  assert.equal([...html.matchAll(/href="\/install\.html" data-install-link/g)].length,1);
+  assert.match(html, /<div class="title">Install DevFit<\/div>/);
+  assert.doesNotMatch(html,/ios-hint-modal|ig-android-install|deferredInstallPrompt/);
+  const guide=fs.readFileSync(new URL('../install.html',import.meta.url),'utf8');
+  assert.match(guide,/id="install-copy"/);
+  assert.match(guide,/id="install-copy-fallback"/);
 });
 
 test('verification records only the signed token email', () => {

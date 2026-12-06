@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Install DevFit on your phone, or continue in your browser.">
+<meta name="application-name" content="DevFit">
+<title>DevFit</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-touch.png">
+<meta name="apple-mobile-web-app-title" content="DevFit">
+<script src="/login-install.js" defer></script>
+<script src="/pwa-update.js" defer></script>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#191919;--ink:#f4f4f4;--muted:#c6c6c6;--line:#393939;--accent:#ff8389}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f5f5f5;--panel:#fff;--ink:#171717;--muted:#555;--line:#dedede;--accent:#a50000}}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 system-ui,sans-serif;padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
+main{max-width:480px;margin:clamp(12px,6vh,52px) auto;padding:clamp(16px,5vw,28px);background:var(--panel);border:1px solid var(--line);border-radius:18px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+header img{flex:none;border-radius:12px;background:#fff}
+h1{margin:0;font-size:1.5rem;line-height:1.2;letter-spacing:-.02em} h2{margin:0 0 6px;font-size:1.02rem}
+p{margin:0 0 10px;color:var(--muted)} header p{margin:3px 0 0;font-size:.875rem}
+ol{margin:0 0 8px;padding-inline-start:1.45em} li+li{margin-top:5px}
+button,.continue{display:inline-flex;min-height:44px;align-items:center;justify-content:center;max-width:100%;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font:700 .9rem/1.35 system-ui,sans-serif;text-align:center;cursor:pointer;text-decoration:none}
+#install-now{background:#c00;color:#fff;border-color:#c00;margin-bottom:14px;width:100%}
+#install-copy-fallback{display:grid;gap:4px;margin:10px 0}
+#install-copy-fallback input{width:100%;min-width:0;font-size:16px}
+#install-status{min-height:1.5em;margin:8px 0 0;font-size:.84rem}
+#install-status:empty{display:none}
+.routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.share-icon{display:inline-block;vertical-align:-.2em;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+footer{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main id="install-guide">
+  <header>
+    <img src="/icon-touch.png" alt="" width="56" height="56">
+    <div><h1>Install DevFit</h1><p>Dominance Through Discipline</p></div>
+  </header>
+  <button id="install-now" type="button" hidden>Install DevFit</button>
+  <section data-install-steps="embedded" hidden>
+    <h2>Open this link in <span id="install-browser-name">your browser</span></h2>
+    <p>In the app that opened this link, use its menu and choose <strong>Open in browser</strong>. If you don’t see that option, copy this link and paste it into your browser.</p>
+  </section>
+  <section data-install-steps="android-chrome" hidden>
+    <h2>Android · Chrome</h2>
+    <ol>
+      <li>Tap Chrome’s <strong>⋮</strong> beside the address bar.</li>
+      <li>Tap <strong>Install and create shortcut</strong> (or <strong>Add to Home screen</strong>), then choose <strong>Install</strong>. If you see <strong>Install app</strong> directly, tap that.</li>
+    </ol>
+    <p><strong>Create shortcut</strong> just opens a Chrome tab. If that’s your only option, check that you’re not in Incognito. <strong>Open app</strong> means DevFit is already installed.</p>
+  </section>
+  <section data-install-steps="android-other" hidden>
+    <h2>Android · Open in Chrome</h2>
+    <p>Copy this link and open it in <strong>Google Chrome</strong> to see the Android install steps. You can also keep using DevFit in this browser.</p>
+  </section>
+  <section data-install-steps="ios-chrome" hidden>
+    <h2>iPhone / iPad · Chrome</h2>
+    <ol>
+      <li>Tap <strong>Share</strong> <svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4m1 2h3v13H4V8h3"/></svg> beside the website address.</li>
+      <li>Scroll to <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>. Keep <strong>Open as Web App</strong> on if shown.</li>
+    </ol>
+    <p>Don’t see Add to Home Screen? Copy the link and open it in Safari.</p>
+  </section>
+  <section data-install-steps="ios-safari" hidden>
+    <h2>iPhone / iPad · Safari</h2>
+    <ol>
+      <li>In Safari, tap <strong>Share</strong> <svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4m1 2h3v13H4V8h3"/></svg> by the address bar. If you only see the page menu, open it and tap <strong>Share</strong>.</li>
+      <li>Scroll to <strong>Add to Home Screen</strong>. If it’s missing, scroll down to <strong>Edit Actions</strong> and add it.</li>
+      <li>Keep <strong>Open as Web App</strong> on if shown, then tap <strong>Add</strong>.</li>
+    </ol>
+  </section>
+  <section data-install-steps="desktop" hidden>
+    <h2>Install from your browser</h2>
+    <p>Use the install icon in your address bar or the browser’s install menu. If there’s no install option, continue in the browser.</p>
+  </section>
+  <noscript><p>Android: in Chrome, open the ⋮ menu and choose Install. iPhone: in Safari, tap Share beside the address bar, then Add to Home Screen.</p></noscript>
+  <div class="routes">
+    <a class="continue" href="/index.html">Continue in browser</a>
+    <button id="install-copy" type="button" hidden>Copy install link</button>
+  </div>
+  <label id="install-copy-fallback" hidden>DevFit install link<input type="url" readonly></label>
+  <p id="install-status" role="status"></p>
+  <footer>After installing, open the DevFit icon. If asked to sign in, use the same DevFit account.</footer>
+</main>
+</body>
+</html>

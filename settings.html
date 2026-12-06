@@ -25,7 +25,8 @@
 <script src="devfit-pdf.js"></script><!-- named PDF downloads (jsPDF's own save() loses the filename on iOS) -->
 
 <!-- PWA -->
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="/manifest.json">
+<script src="/login-install.js" defer></script>
 <meta name="theme-color" content="#101010">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -299,13 +300,6 @@
   html[data-theme="light"] .payment-offer-summary b{color:#17130f}
   html[data-theme="light"] .payment-ref{background:#fff;border-color:#d9d2ca}
   html[data-theme="light"] .payment-ref code{color:#17130f}
-  .ig-platform{padding:14px;border:1px solid #2a2a2f;border-radius:12px;background:#101013;margin-bottom:14px}
-  .ig-platform-title{font-size:15px;font-weight:800;color:#fff;margin-bottom:5px}
-  .ig-platform-sub{font-size:12px;line-height:1.55;color:#8f949e;margin-bottom:10px}
-  .ig-steps{margin:0;padding-left:20px;color:#c8cbd1;font-size:13px;line-height:1.7}
-  .ig-steps li{padding-left:3px;margin-bottom:4px}.ig-steps strong{color:#fff}.ig-steps .red{color:#ef6464}
-  .ig-primary,.ig-secondary{display:block;width:100%;border-radius:10px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;cursor:pointer;margin:10px 0 12px}
-  .ig-primary{background:#cc0000;color:#fff;border:1px solid #e11}.ig-secondary{background:#202026;color:#fff;border:1px solid #383840}
 </style>
 <style>
 html.nosplash #devfit-splash{display:none!important}
@@ -546,23 +540,14 @@ html.nosplash #devfit-splash{display:none!important}
   <div class="card" id="card-app">
     <div class="section-label">App</div>
 
-    <button class="setting-btn" id="install-app-btn" type="button">
-      <div class="icon">↓</div>
+    <a class="setting-btn" href="/install.html" data-install-link style="text-decoration:none">
+      <div class="icon" aria-hidden="true">↓</div>
       <div class="body">
-        <div class="title">Install DevFit App</div>
-        <div class="desc">Android install prompt or iPhone home-screen steps</div>
+        <div class="title">Install DevFit</div>
+        <div class="desc">Add DevFit to your Home Screen</div>
       </div>
-      <div class="chev">›</div>
-    </button>
-
-    <button class="setting-btn" id="install-guide-btn" type="button">
-      <div class="icon">📲</div>
-      <div class="body">
-        <div class="title">How to Install DevFit</div>
-        <div class="desc">Add to your home screen — full Android &amp; iPhone steps</div>
-      </div>
-      <div class="chev">›</div>
-    </button>
+      <div class="chev" aria-hidden="true">›</div>
+    </a>
 
     <button class="setting-btn" id="check-updates-btn" type="button">
       <div class="icon">↻</div>
@@ -647,49 +632,12 @@ html.nosplash #devfit-splash{display:none!important}
 
   <div class="footer">
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.101.3
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.101.4
   </div>
 
 
 </div>
 
-<!-- Install guide modal (outside .page so it covers the entire viewport cleanly) -->
-<div id="ios-hint-modal" role="dialog" aria-modal="true" aria-labelledby="ig-title" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:1rem;overflow-y:auto">
-  <div style="background:#151518;border:1px solid #2a2a2a;border-top:3px solid #cc0000;border-radius:16px;padding:22px 20px;max-width:400px;width:100%;max-height:88vh;overflow-y:auto">
-    <div id="ig-title" style="font-size:19px;font-weight:800;color:#fff;margin-bottom:4px;text-align:center">Install DevFit</div>
-    <div id="ig-subtitle" style="font-size:12px;color:#8a8f98;margin-bottom:14px;text-align:center">Choose your phone below and follow the exact steps.</div>
-
-    <!-- Context note (filled in by JS for the user's actual browser) -->
-    <div id="ig-note" style="display:none;font-size:12.5px;line-height:1.6;border-radius:10px;padding:11px 13px;margin-bottom:16px"></div>
-
-    <section id="ig-android" class="ig-platform">
-      <div class="ig-platform-title">Android · Google Chrome</div>
-      <div class="ig-platform-sub">Chrome can install DevFit directly as a full-screen app.</div>
-      <button id="ig-android-install" class="ig-primary" type="button" style="display:none">Install DevFit now</button>
-      <ol class="ig-steps">
-        <li>Open <strong>devfitportal.vercel.app</strong> in <strong>Chrome</strong>.</li>
-        <li>If the red install button appears above, tap it. Otherwise tap Chrome’s <strong>⋮ menu</strong>.</li>
-        <li>Choose <strong class="red">Install app</strong> or <strong class="red">Add to Home screen</strong>.</li>
-        <li>Tap <strong>Install</strong> to confirm, then open DevFit from your home screen.</li>
-      </ol>
-    </section>
-
-    <section id="ig-ios" class="ig-platform">
-      <div class="ig-platform-title">iPhone / iPad · Safari or Chrome</div>
-      <div class="ig-platform-sub">Install from a DevFit page, never from Google's sign-in page. If Add to Home Screen is unavailable in your browser, use Safari.</div>
-      <button id="ig-copy-link" class="ig-secondary" type="button" style="display:none">Copy DevFit link for Safari</button>
-      <ol class="ig-steps">
-        <li>Open <strong>devfitportal.vercel.app</strong> in <strong>Safari or Chrome</strong>.</li>
-        <li>Tap the browser’s <strong class="red">Share</strong> icon—the square with the upward arrow.</li>
-        <li>Scroll down and choose <strong class="red">Add to Home Screen</strong>.</li>
-        <li>Keep <strong>Open as Web App</strong> on if offered, then tap <strong>Add</strong>.</li>
-        <li>Open the DevFit icon and sign in there. Browser and installed-app sessions may be separate.</li>
-      </ol>
-    </section>
-
-    <button id="ios-hint-close" type="button" style="display:block;width:100%;background:#cc0000;color:#fff;border:none;border-radius:10px;padding:12px 24px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer">Got it</button>
-  </div>
-</div>
 
 <!-- HIDDEN CHARTS for PDF export -->
 <div id="export-charts">
@@ -1301,93 +1249,6 @@ function isPro(){ return getUserTier() === 'pro'; }
   }catch(e){ console.error('[renderTier]', e); }
 })();
 
-// ---------- PWA INSTALL ----------
-let deferredInstallPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  document.getElementById('install-app-btn').style.display = 'flex';
-  const guideInstall=document.getElementById('ig-android-install');
-  if(guideInstall && document.getElementById('ios-hint-modal').style.display==='flex') guideInstall.style.display='block';
-});
-
-function installApp(){
-  if(!deferredInstallPrompt){
-    showIosHint();
-    return;
-  }
-  deferredInstallPrompt.prompt();
-  deferredInstallPrompt.userChoice.then((choice) => {
-    if(choice.outcome === 'accepted') toast('DevFit installed!');
-    deferredInstallPrompt = null;
-    document.getElementById('install-app-btn').style.display = 'none';
-  });
-}
-
-// iOS detection — Safari on iOS doesn't fire beforeinstallprompt
-function isIOS(){
-  const ua = navigator.userAgent;
-  // iPadOS 13+ reports as desktop Safari, so also treat a touch-Mac as iOS.
-  return (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) ||
-         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
-// Offer a Safari fallback for other iOS browsers; Chrome also supports installation.
-function isIOSNonSafari(){
-  return isIOS() && /CriOS|FxiOS|EdgiOS|OPT\//.test(navigator.userAgent);
-}
-function isAndroidDevice(){ return /Android/i.test(navigator.userAgent); }
-function isStandalone(){
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-}
-if(isStandalone()) document.getElementById('install-app-btn').style.display='none';
-window.addEventListener('appinstalled',()=>{
-  const b=document.getElementById('install-app-btn'); if(b) b.style.display='none';
-});
-// Open the install guide, tailoring the top note to the user's actual browser.
-function showIosHint(){
-  const note = document.getElementById('ig-note');
-  const android = document.getElementById('ig-android');
-  const ios = document.getElementById('ig-ios');
-  const nativeBtn = document.getElementById('ig-android-install');
-  const copyBtn = document.getElementById('ig-copy-link');
-  const subtitle = document.getElementById('ig-subtitle');
-  const onIOS=isIOS(), onAndroid=isAndroidDevice();
-  if(android) android.style.display=onIOS?'none':'block';
-  if(ios) ios.style.display=onAndroid?'none':'block';
-  if(nativeBtn) nativeBtn.style.display=(onAndroid&&deferredInstallPrompt)?'block':'none';
-  if(copyBtn) copyBtn.style.display=isIOSNonSafari()?'block':'none';
-  if(subtitle) subtitle.textContent=onIOS?'Use Share in Safari or Chrome.':onAndroid?'Use the install button or Chrome menu below.':'Android and iPhone installation instructions.';
-  if(note){
-    if(isStandalone()){
-      note.style.display='block'; note.style.color='#22c55e';
-      note.style.background='rgba(34,197,94,.09)'; note.style.border='1px solid rgba(34,197,94,.28)';
-      note.innerHTML='✓ DevFit is already installed — you’re using the installed app right now.';
-    } else if(isIOSNonSafari()){
-      note.style.display='block'; note.style.color='#ff6b6b';
-      note.style.background='rgba(204,0,0,.10)'; note.style.border='1px solid rgba(204,0,0,.35)';
-      note.innerHTML='On <strong>Chrome for iPhone</strong>, tap <strong>Share → Add to Home Screen</strong>. If your browser does not offer it, copy the DevFit link and open it in Safari.';
-    } else if(isIOS()){
-      note.style.display='block'; note.style.color='#c4c8ce';
-      note.style.background='rgba(255,255,255,.05)'; note.style.border='1px solid #2a2a2a';
-      note.innerHTML='You’re on <strong>iPhone/iPad</strong> — follow the <strong>🍎 iPhone</strong> steps below.';
-    } else if(isAndroidDevice()){
-      note.style.display='block'; note.style.color='#c4c8ce';
-      note.style.background='rgba(255,255,255,.05)'; note.style.border='1px solid #2a2a2a';
-      note.innerHTML='You’re on <strong>Android</strong> — follow the <strong>🤖 Android</strong> steps below.';
-    } else {
-      note.style.display='none';
-    }
-  }
-  document.getElementById('ios-hint-modal').style.display = 'flex';
-}
-
-async function copyInstallLink(){
-  const url='https://devfitportal.vercel.app';
-  try{ await navigator.clipboard.writeText(url); toast('Link copied — paste it in Safari ✓'); }
-  catch(e){ prompt('Copy this link, then paste it in Safari:',url); }
-}
-
-function closeInstallGuide(){ document.getElementById('ios-hint-modal').style.display='none'; }
 
 // ---------- CHECK FOR UPDATES ----------
 async function checkForUpdates(){
@@ -1455,14 +1316,9 @@ const ACTION_MAP = {
     document.getElementById('program-report-toggle-btn').style.display = 'none';
   },
   'program-report-btn'        : () => exportProgramPDF(),
-  'install-app-btn'           : () => installApp(),
-  'install-guide-btn'         : () => showIosHint(),
   'check-updates-btn'         : () => checkForUpdates(),
   'reset-all-btn'             : () => resetAll(),
   'logout-btn'                : () => logout(),
-  'ios-hint-close'            : () => closeInstallGuide(),
-  'ig-android-install'        : () => { closeInstallGuide(); installApp(); },
-  'ig-copy-link'              : () => copyInstallLink()
 };
 
 function runAction(id, ev){
@@ -1495,8 +1351,6 @@ document.addEventListener('click', (ev) => {
     runAction(target.id, ev);
   }
 }, true);
-document.addEventListener('keydown', (ev) => { if(ev.key==='Escape') closeInstallGuide(); });
-document.getElementById('ios-hint-modal').addEventListener('click', function(ev){ if(ev.target===this) closeInstallGuide(); });
 
 </script>
 

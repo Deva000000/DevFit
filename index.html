@@ -411,7 +411,7 @@
 <!-- PWA -->
 <link rel="manifest" href="/manifest.json">
 <script src="/login-install.js" defer></script>
-<meta name="theme-color" content="#101010">
+<meta name="theme-color" content="#0b0b0d">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -474,6 +474,76 @@ html.nosplash #devfit-splash{display:none!important}
     <a href="settings.html#payment-checkout" class="renewal-btn">Renew Now</a>
   </div>
 
+
+  <!-- TODAY OVERVIEW — front-page snapshot -->
+  <div class="card today-ov" id="today-overview">
+    <div class="ov-head">
+      <div><div class="ov-title">Today Overview</div><time id="ov-date" class="ov-date"></time></div>
+      <button class="ov-viewall" type="button" onclick="showProgSection('daily');var n=document.getElementById('prog-subnav');if(n)n.scrollIntoView({behavior:'smooth',block:'start'});">View all</button>
+    </div>
+    <div class="ov-grid">
+      <div class="ov-tile">
+        <div class="ov-icon" style="background:rgba(245,158,11,0.18)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 6 7 8.5 7 12.5a5 5 0 0 0 10 0c0-2-1-3.3-2-4.5 0 1.6-1 2.3-1.6 2.5C14 8 13 4.8 12 2z"/></svg>
+        </div>
+        <div class="ov-lbl">Calories</div>
+        <div class="ov-val"><span id="ov-cal-v">—</span></div>
+        <div class="ov-sub" id="ov-cal-s"></div>
+        <div class="ov-bar"><i id="ov-cal-b" style="background:#f59e0b"></i></div>
+        <a class="metric-log" id="ov-cal-log" href="nutrition.html#meals-wrap" hidden>Log food</a>
+      </div>
+      <div class="ov-tile">
+        <div class="ov-icon" style="background:rgba(59,130,246,0.18)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="2"/><path d="M12 10V8.2"/></svg>
+        </div>
+        <div class="ov-lbl">Weight</div>
+        <div class="ov-val"><span id="ov-wt-v">—</span><span class="u" id="ov-wt-u"></span></div>
+        <div class="ov-sub" id="ov-wt-s"></div>
+        <div class="ov-bar"><i id="ov-wt-b" style="background:#3b82f6"></i></div>
+        <button class="metric-log" id="ov-wt-log" type="button" onclick="logTodayMetric('bw')" hidden>Log weight</button>
+      </div>
+      <div class="ov-tile">
+        <div class="ov-icon" style="background:rgba(34,197,94,0.18)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.8"/><path d="M12 8l-2.4 4.4L12 15l1 5M12 8l3.4 1.8 2.4.6M9.6 12.4 7 17"/></svg>
+        </div>
+        <div class="ov-lbl">Steps</div>
+        <div class="ov-val"><span id="ov-st-v">—</span></div>
+        <div class="ov-sub" id="ov-st-s"></div>
+        <div class="ov-bar"><i id="ov-st-b" style="background:#22c55e"></i></div>
+        <button class="metric-log" id="ov-st-log" type="button" onclick="logTodayMetric('steps')" hidden>Log steps</button>
+      </div>
+      <div class="ov-tile">
+        <div class="ov-icon" style="background:rgba(168,85,247,0.18)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.3 6.3 0 0 0 20 14.5z"/></svg>
+        </div>
+        <div class="ov-lbl">Sleep</div>
+        <div class="ov-val"><span id="ov-sl-v">—</span><span class="u" id="ov-sl-u"></span></div>
+        <div class="ov-sub" id="ov-sl-s"></div>
+        <div class="ov-bar"><i id="ov-sl-b" style="background:#a855f7"></i></div>
+        <button class="metric-log" id="ov-sl-log" type="button" onclick="logTodayMetric('sleep')" hidden>Log sleep</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING STATUS — readiness + your routine schedule -->
+  <div class="card train-status" id="train-status">
+    <div class="section-label" style="margin:0 0 8px">Training status</div>
+    <div class="ts-body">
+      <div class="ts-ring">
+        <svg viewBox="0 0 78 78"><circle class="ts-ring-bg" cx="39" cy="39" r="35"/><circle class="ts-ring-fg" id="ts-ring-fg" cx="39" cy="39" r="35"/></svg>
+        <div class="ts-ring-ic" id="ts-ring-ic">—</div>
+      </div>
+      <div class="ts-info">
+        <div class="ts-status" id="ts-status">—</div>
+        <div class="ts-reason" id="ts-reason"></div>
+      </div>
+    </div>
+    <div class="ts-foot">
+      <div class="ts-cyc"><b id="ts-cycle-n">0/0</b> workouts this cycle</div>
+      <div class="ts-nextline" id="ts-nextline"></div>
+    </div>
+  </div>
+
   <!-- CLIENT INFO + GOAL (collapsible — day-1 setup, not needed daily) -->
   <details class="setup-card" id="setup-card">
     <summary>Program setup <span>weights · duration · step &amp; sleep goals</span></summary>
@@ -522,71 +592,6 @@ html.nosplash #devfit-splash{display:none!important}
     </div>
     </div><!-- /setup-body -->
   </details>
-
-  <!-- TODAY OVERVIEW — front-page snapshot -->
-  <div class="card today-ov" id="today-overview">
-    <div class="ov-head">
-      <div><div class="ov-title">Today Overview</div><time id="ov-date" class="ov-date"></time></div>
-      <button class="ov-viewall" type="button" onclick="showProgSection('daily');var n=document.getElementById('prog-subnav');if(n)n.scrollIntoView({behavior:'smooth',block:'start'});">View all</button>
-    </div>
-    <div class="ov-grid">
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(245,158,11,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 6 7 8.5 7 12.5a5 5 0 0 0 10 0c0-2-1-3.3-2-4.5 0 1.6-1 2.3-1.6 2.5C14 8 13 4.8 12 2z"/></svg>
-        </div>
-        <div class="ov-lbl">Calories</div>
-        <div class="ov-val"><span id="ov-cal-v">—</span></div>
-        <div class="ov-sub" id="ov-cal-s"></div>
-        <div class="ov-bar"><i id="ov-cal-b" style="background:#f59e0b"></i></div>
-      </div>
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(59,130,246,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="2"/><path d="M12 10V8.2"/></svg>
-        </div>
-        <div class="ov-lbl">Weight</div>
-        <div class="ov-val"><span id="ov-wt-v">—</span><span class="u" id="ov-wt-u"></span></div>
-        <div class="ov-sub" id="ov-wt-s"></div>
-        <div class="ov-bar"><i id="ov-wt-b" style="background:#3b82f6"></i></div>
-      </div>
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(34,197,94,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.8"/><path d="M12 8l-2.4 4.4L12 15l1 5M12 8l3.4 1.8 2.4.6M9.6 12.4 7 17"/></svg>
-        </div>
-        <div class="ov-lbl">Steps</div>
-        <div class="ov-val"><span id="ov-st-v">—</span></div>
-        <div class="ov-sub" id="ov-st-s"></div>
-        <div class="ov-bar"><i id="ov-st-b" style="background:#22c55e"></i></div>
-      </div>
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(168,85,247,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.3 6.3 0 0 0 20 14.5z"/></svg>
-        </div>
-        <div class="ov-lbl">Sleep</div>
-        <div class="ov-val"><span id="ov-sl-v">—</span><span class="u" id="ov-sl-u"></span></div>
-        <div class="ov-sub" id="ov-sl-s"></div>
-        <div class="ov-bar"><i id="ov-sl-b" style="background:#a855f7"></i></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TRAINING STATUS — readiness + your routine schedule -->
-  <div class="card train-status" id="train-status">
-    <div class="section-label" style="margin:0 0 12px">Training Status</div>
-    <div class="ts-body">
-      <div class="ts-ring">
-        <svg viewBox="0 0 78 78"><circle class="ts-ring-bg" cx="39" cy="39" r="35"/><circle class="ts-ring-fg" id="ts-ring-fg" cx="39" cy="39" r="35"/></svg>
-        <div class="ts-ring-ic" id="ts-ring-ic">—</div>
-      </div>
-      <div class="ts-info">
-        <div class="ts-status" id="ts-status">—</div>
-        <div class="ts-reason" id="ts-reason"></div>
-      </div>
-    </div>
-    <div class="ts-foot">
-      <div class="ts-cyc"><b id="ts-cycle-n">0/0</b> workouts this cycle</div>
-      <div class="ts-nextline" id="ts-nextline"></div>
-    </div>
-  </div>
 
   <!-- PROGRESS SUB-TAB NAV -->
   <nav class="prog-subnav" id="prog-subnav">
@@ -1635,6 +1640,24 @@ function renderTodayOverview(){
   const sleepGoal=Number(appData.targetSleep)>0?Number(appData.targetSleep):8;
   set('ov-sl-v',fmt(m.sleep));set('ov-sl-u',m.sleep===null?'':'h');
   set('ov-sl-s',m.sleep===null?'Not logged':fmt(sleepGoal)+' h target');bar('ov-sl-b',m.sleep===null?0:m.sleep/sleepGoal*100);
+  const canLogToday=m.day>=DevFitDaily.localDay(programStartDate())&&m.day<=DevFitDaily.localDay(weekDayDate(totalWeeks-1,6));
+  for(const [id,value] of [['cal',m.calories],['wt',m.weight],['st',m.steps],['sl',m.sleep]]){
+    document.getElementById('ov-'+id+'-log').hidden=value!==null||(id!=='cal'&&!canLogToday);
+    document.getElementById('ov-'+id+'-b').parentElement.hidden=value===null;
+  }
+}
+
+async function logTodayMetric(key){
+  await showProgSection('daily');
+  const today=DevFitDaily.localDay();
+  if(today<DevFitDaily.localDay(programStartDate())||today>DevFitDaily.localDay(weekDayDate(totalWeeks-1,6)))return;
+  currentWeek=currentWeekIndex();
+  renderTabs();
+  render();
+  const input=document.querySelector('#'+key+'-grid .is-today input');
+  if(!input)return;
+  input.scrollIntoView({block:'center',inline:'nearest'});
+  input.focus({preventScroll:true});
 }
 
 function renderTrainingStatus(){
@@ -2771,7 +2794,7 @@ nav.devfit-tabnav{display:none!important}
   <a href="workouts.html"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M2 10v4M22 10v4M6 12h12"/></svg><span>Training</span></a>
   <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
 </nav>
-<script>(function(){var raw=location.pathname.split('/').pop();var p=raw.replace(/\.html$/,'')||'index';document.querySelectorAll('.devfit-bottomnav a').forEach(function(a){if(a.getAttribute('href').replace(/\.html$/,'')===p)a.classList.add('active');});})();</script>
+<script>(function(){var raw=location.pathname.split('/').pop();var p=raw.replace(/\.html$/,'')||'index';document.querySelectorAll('.devfit-bottomnav a').forEach(function(a){if(a.getAttribute('href').replace(/\.html$/,'')===p){a.classList.add('active');a.setAttribute('aria-current','page');}});})();</script>
 <script src="devfit-db.js"></script>
 <script src="coach-api.js"></script>
 <script src="devfit-pdf.js"></script>

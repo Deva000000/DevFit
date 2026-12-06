@@ -22,7 +22,7 @@
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#101010">
+<meta name="theme-color" content="#0b0b0d">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-touch.png">
@@ -1930,8 +1930,8 @@ function renderLog(jumpToLast){
       row.style.marginTop='4px';
       row.innerHTML=`
         <div class="set-num">${i+1}</div>
-        <input type="number" inputmode="decimal" step="0.5" placeholder="···" value="${set.reps??''}" data-ex="${ex.id}" data-i="${i}" data-f="reps" data-structure="${Number(log.setStructureAt)||0}">
-        <input type="number" inputmode="decimal" step="0.5" placeholder="···" value="${set.weight??''}" data-ex="${ex.id}" data-i="${i}" data-f="weight" data-structure="${Number(log.setStructureAt)||0}">
+        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} repetitions" placeholder="—" value="${set.reps??''}" data-ex="${ex.id}" data-i="${i}" data-f="reps" data-structure="${Number(log.setStructureAt)||0}">
+        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} weight in kg" placeholder="—" value="${set.weight??''}" data-ex="${ex.id}" data-i="${i}" data-f="weight" data-structure="${Number(log.setStructureAt)||0}">
         <div class="last-cell">${lastTxt}</div>
         <button class="del-mini" data-del-set="${ex.id}|${i}" aria-label="Delete set">×</button>`;
       setsDiv.appendChild(row);
@@ -2790,7 +2790,7 @@ nav.devfit-tabnav{display:none!important}
   <a href="workouts.html"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M2 10v4M22 10v4M6 12h12"/></svg><span>Training</span></a>
   <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
 </nav>
-<script>(function(){var raw=location.pathname.split('/').pop();var p=raw.replace(/\.html$/,'')||'index';document.querySelectorAll('.devfit-bottomnav a').forEach(function(a){if(a.getAttribute('href').replace(/\.html$/,'')===p)a.classList.add('active');});})();</script>
+<script>(function(){var raw=location.pathname.split('/').pop();var p=raw.replace(/\.html$/,'')||'index';document.querySelectorAll('.devfit-bottomnav a').forEach(function(a){if(a.getAttribute('href').replace(/\.html$/,'')===p){a.classList.add('active');a.setAttribute('aria-current','page');}});})();</script>
 <script src="/pwa-update.js"></script>
 <script src="progress-model.js"></script>
 <script src="devfit-db.js"></script>

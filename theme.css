@@ -1169,7 +1169,7 @@ details.setup-card,
 html[data-theme="light"] .app-sub{color:#6a6157 !important;}
 
 /* The same bottom navigation is used across the main app and Coach. */
-.df-app{--df-dock-height:68px;--df-dock-bottom:calc(10px + env(safe-area-inset-bottom,0px));font-family:'DM Sans',system-ui,sans-serif;padding-bottom:calc(var(--df-dock-height) + var(--df-dock-bottom) + 24px)!important}
+.df-app{--df-dock-height:54px;--df-dock-bottom:calc(8px + env(safe-area-inset-bottom,0px));font-family:'DM Sans',system-ui,sans-serif;padding-bottom:calc(var(--df-dock-height) + var(--df-dock-bottom) + 20px)!important}
 .df-app > .page,.df-app > .coach-shell{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 .devfit-bottomnav{box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:var(--df-dock-bottom,14px);width:min(440px,calc(100% - 20px));height:var(--df-dock-height,68px);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:6px;background:rgba(20,20,24,.55);border:1px solid rgba(255,255,255,.10);backdrop-filter:saturate(150%) blur(20px);-webkit-backdrop-filter:saturate(150%) blur(20px);border-radius:36px;box-shadow:0 16px 44px #0008;z-index:9000}
 .devfit-bottomnav a{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:rgba(255,255,255,.76);min-width:0;padding:0 2px;border-radius:28px;font:700 clamp(9px,2.65vw,11px)/1.2 'DM Sans',system-ui,sans-serif;white-space:nowrap}
@@ -1277,29 +1277,33 @@ html[data-theme="light"] .df-app{color-scheme:light}
 
 /* App shell, matching geometry and shared controls on every tab. */
 .df-app{
-  /* Color-neutral surfaces; no amber or blue tint. Red is for actions. */
-  --app-canvas:#101010;--app-surface:#191919;--app-raised:#212121;
-  --app-field:#272727;--app-line:#303030;--app-field-line:#797979;
-  --app-ink:#f4f4f4;--app-muted:#bdbdbd;--app-accent:#ff8389;--app-action:#cc0000;
-  --app-dock:#1e1e1edf;--app-glass:#202020cf;--app-glass-edge:#ffffff1a;
-  --app-sheen:#ffffff0d;--app-ambient:#242424;--app-chrome-shadow:#0006;
+  /* Solid, nearly neutral data surfaces; translucent glass is reserved for chrome. */
+  --app-canvas:#0b0b0d;--app-surface:#161618;--app-raised:#222225;
+  --app-field:#272729;--app-line:#303033;--app-field-line:#79797d;
+  --app-ink:#f5f5f7;--app-muted:#99999f;--app-accent:#ff8389;--app-action:#d90000;
+  --app-dock:#1b1b1dcf;--app-glass:#1c1c1ec9;--app-glass-edge:#ffffff26;
+  --app-sheen:#ffffff17;--app-ambient:#202022;--app-chrome-shadow:#0005;
+  --app-active-tint:#ff53681a;--app-radius:14px;
   --app-section-heading:1.0625rem;--app-card-heading:.9375rem;--app-control-text:.8125rem;
   --df-ink:var(--app-ink);--df-ink-2:var(--app-ink);--df-ink-3:var(--app-muted);
   --df-surface-1:var(--app-surface);--df-surface-2:var(--app-raised);--df-line:var(--app-line);
   --df-accent-ink:var(--app-accent);--df-accent:var(--app-action);
   --app-gutter:clamp(12px,3vw,26px);
-  box-sizing:border-box;margin:0;min-height:100vh;min-height:100dvh;padding:calc(14px + env(safe-area-inset-top,0px)) var(--app-gutter) 0;
+  box-sizing:border-box;margin:0;min-height:100vh;min-height:100dvh;padding:calc(8px + env(safe-area-inset-top,0px)) var(--app-gutter) 0;
   animation:none!important;will-change:auto;
+  color-scheme:dark;
   color:var(--app-ink)!important;
   background:radial-gradient(ellipse 75% 390px at 50% 0,var(--app-ambient),transparent),var(--app-canvas)!important;
   background-attachment:scroll!important;
 }
 html[data-theme="light"] .df-app{
+  color-scheme:light;
   --app-canvas:#f5f5f5;--app-surface:#fff;--app-raised:#f8f8f8;
   --app-field:#ededed;--app-line:#dedede;--app-field-line:#828282;
-  --app-ink:#171717;--app-muted:#555;--app-accent:#aa1017;--app-action:#cc0000;
-  --app-dock:#ffffffdf;--app-glass:#ffffffc9;--app-glass-edge:#00000015;
+  --app-ink:#171717;--app-muted:#555;--app-accent:#aa1017;--app-action:#d90000;
+  --app-dock:#ffffffd9;--app-glass:#ffffffb8;--app-glass-edge:#00000015;
   --app-sheen:#ffffffd9;--app-ambient:#fff;--app-chrome-shadow:#0002;
+  --app-active-tint:#d9000010;
 }
 html:not([data-theme="light"]) .df-app,html[data-theme="light"] .df-app{
   background:radial-gradient(ellipse 75% 390px at 50% 0,var(--app-ambient),transparent),var(--app-canvas)!important;
@@ -1309,21 +1313,25 @@ html:not([data-theme="light"]) .df-app,html[data-theme="light"] .df-app{
 .df-app > .page::before,.df-app::before{display:none!important}
 [data-install-link][hidden]{display:none!important}
 .df-app .header{
-  box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:74px;margin:0 0 14px;
-  padding:12px 16px;border:1px solid var(--app-line);border-radius:17px;
+  box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:56px;margin:0 0 10px;
+  padding:5px 12px;border:1px solid var(--app-glass-edge);border-radius:var(--app-radius);
   background:var(--app-surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important
 }
 html[data-theme="light"] .df-app .header,html:not([data-theme="light"]) .df-app .header{
-  background:var(--app-surface)!important;box-shadow:0 6px 20px var(--app-chrome-shadow)!important
+  background:var(--app-surface)!important;box-shadow:inset 0 1px var(--app-sheen)!important
 }
-.df-app .header-logo{box-sizing:border-box;width:43px;height:43px;flex:0 0 43px;object-fit:contain;border-radius:10px;background:#fff}
-.df-app .header .app-title{font:800 clamp(16px,3vw,19px)/1.14 'DM Sans',system-ui,sans-serif;letter-spacing:-.015em;color:var(--app-ink)!important}
+.df-app .header-logo{box-sizing:border-box;width:34px;height:34px;flex:0 0 34px;object-fit:contain;border-radius:8px;background:#fff}
+.df-app .header .app-title{font:730 clamp(15px,2vw,17px)/1.14 'DM Sans',system-ui,sans-serif;letter-spacing:-.015em;color:var(--app-ink)!important}
 .df-app .header .app-title>span:first-child:not(.coach-wordmark){margin-inline-end:.15em}
-.df-app .header .app-sub{font:500 12px/1.25 'DM Sans',system-ui,sans-serif;color:var(--app-muted)!important}
+.df-app .header .app-sub{font:500 11px/1.25 'DM Sans',system-ui,sans-serif;color:var(--app-muted)!important;margin-block-start:2px}
 .df-app .df-inbox-bell{--df-inbox-border:var(--app-line);--df-inbox-raise:var(--app-raised);--df-inbox-ink:var(--app-ink)}
-.df-app .devfit-bottomnav{gap:3px}
+.df-app .devfit-bottomnav{gap:2px;padding:4px;isolation:isolate}
+.df-app .devfit-bottomnav a{min-height:44px;gap:2px;font-weight:650}
+.df-app .devfit-bottomnav a svg{width:18px;height:18px;margin:0}
 html[data-theme="light"] .df-app .devfit-bottomnav,html:not([data-theme="light"]) .df-app .devfit-bottomnav{
-  background:var(--app-surface)!important;border-color:var(--app-glass-edge)!important;box-shadow:0 8px 24px var(--app-chrome-shadow)!important
+  background:var(--app-surface)!important;border-color:var(--app-glass-edge)!important;
+  box-shadow:inset 0 1px var(--app-sheen),0 5px 20px var(--app-chrome-shadow)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important
 }
 .df-app .df-inbox{--df-inbox-bg:var(--app-surface);--df-inbox-raise:var(--app-raised);--df-inbox-ink:var(--app-ink);--df-inbox-muted:var(--app-muted);--df-inbox-border:var(--app-line)}
 html[data-theme="light"] .df-app .devfit-bottomnav a:not(.active),html:not([data-theme="light"]) .df-app .devfit-bottomnav a:not(.active){color:var(--app-muted)!important}
@@ -1331,8 +1339,8 @@ html[data-theme="light"] .df-app .devfit-bottomnav a:not(.active),html:not([data
   @media not (prefers-reduced-transparency:reduce){
     html[data-theme="light"] .df-app :is(.header,.devfit-bottomnav),html:not([data-theme="light"]) .df-app :is(.header,.devfit-bottomnav){
       border-color:var(--app-glass-edge)!important;
-      background:linear-gradient(170deg,var(--app-sheen),transparent 65%),var(--app-glass)!important;
-      backdrop-filter:blur(15px)!important;-webkit-backdrop-filter:blur(15px)!important;
+      background:linear-gradient(160deg,var(--app-sheen),transparent 60%),var(--app-glass)!important;
+      backdrop-filter:blur(20px) saturate(125%)!important;-webkit-backdrop-filter:blur(20px) saturate(125%)!important;
     }
     html[data-theme="light"] .df-app .devfit-bottomnav,html:not([data-theme="light"]) .df-app .devfit-bottomnav{
       background:linear-gradient(170deg,var(--app-sheen),transparent 65%),var(--app-dock)!important;
@@ -1342,10 +1350,12 @@ html[data-theme="light"] .df-app .devfit-bottomnav a:not(.active),html:not([data
 @media (prefers-reduced-transparency:reduce){
   html .df-app .devfit-bottomnav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
-.df-app .devfit-bottomnav a.active,html[data-theme="light"] .df-app .devfit-bottomnav a.active{background:var(--app-action)!important;box-shadow:none}
+.df-app .devfit-bottomnav a.active,html[data-theme="light"] .df-app .devfit-bottomnav a.active,html:not([data-theme="light"]) .df-app .devfit-bottomnav a.active{
+  background:var(--app-active-tint)!important;color:var(--app-accent)!important;box-shadow:inset 0 1px var(--app-sheen)!important
+}
 html .df-app .card,html[data-theme="light"] .df-app .card,html:not([data-theme="light"]) .df-app .card,
-.df-app .coach-panel,.df-app .coach-aside{background:var(--app-surface)!important;border:1px solid var(--app-line)!important;border-radius:16px;box-shadow:none!important}
-.df-app .section-label,.df-app .ov-title{font-size:12px;line-height:1.3;color:var(--app-muted)!important;letter-spacing:.065em}
+.df-app .coach-panel,.df-app .coach-aside{background:var(--app-surface)!important;border:0!important;border-radius:var(--app-radius);box-shadow:none!important}
+.df-app .section-label,.df-app .ov-title{font-size:13px;line-height:1.3;color:var(--app-muted)!important;letter-spacing:0;text-transform:none;font-weight:650}
 html[data-theme="light"] .df-app :is(.section-label,.ov-title){color:var(--app-muted)!important}
 .df-app .app-sub,.df-app .ov-sub,.df-app .ts-reason{color:var(--app-muted)!important}
 .df-app .ov-date{color:var(--app-muted);font-size:12px;font-weight:600}
@@ -1362,16 +1372,23 @@ html:not([data-theme="light"]) .df-app .day-lbl,.df-app .day-date{color:var(--ap
 }
 html[data-theme="light"] .df-app :is(.mode-switch,.diet-slicer,.prog-subnav,#coach-tabs),
 html:not([data-theme="light"]) .df-app :is(.mode-switch,.diet-slicer,.prog-subnav,#coach-tabs){
-  background:var(--app-surface)!important;border:1px solid var(--app-line)!important;box-shadow:none!important
+  background:var(--app-surface)!important;border:0!important;box-shadow:none!important;padding:2px
 }
 .df-app #coach-tabs{max-width:none;margin-bottom:14px}
-.df-app .mode-btn,.df-app .ds-tab,.df-app #coach-tabs button{min-height:42px;box-shadow:none!important;line-height:1.2;transition:none!important}
+.df-app .mode-btn,.df-app .ds-tab,.df-app #coach-tabs button,.df-app .prog-subnav button{
+  min-height:44px;position:relative;box-shadow:none!important;line-height:1.2;transition:none!important;
+  text-transform:none;letter-spacing:0;font-weight:650
+}
 .df-app #coach-tabs button{font-size:var(--app-control-text);min-height:44px}
-.df-app .mode-btn.active,.df-app .ds-tab.active,.df-app #coach-tabs button[aria-pressed="true"]{background:var(--app-action)!important;color:#fff!important}
+.df-app .mode-btn.active,.df-app .ds-tab.active,.df-app #coach-tabs button[aria-pressed="true"]{background:transparent!important;color:var(--app-accent)!important}
 html[data-theme="light"] .df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button):not(.active,[aria-pressed="true"]){color:var(--app-muted)!important}
 html[data-theme="light"] .df-app :is(.mode-btn,.ds-tab,.prog-subnav button).active,
 html:not([data-theme="light"]) .df-app :is(.mode-btn,.ds-tab,.prog-subnav button).active,
-html[data-theme="light"] .df-app #coach-tabs button[aria-pressed="true"]{background:var(--app-action)!important;color:#fff!important}
+html[data-theme="light"] .df-app #coach-tabs button[aria-pressed="true"]{background:transparent!important;color:var(--app-accent)!important}
+html .df-app :is(.mode-btn.active,.ds-tab.active,.prog-subnav button.active,#coach-tabs button[aria-pressed="true"]){box-shadow:none!important}
+.df-app :is(.mode-btn.active,.ds-tab.active,.prog-subnav button.active,#coach-tabs button[aria-pressed="true"])::after{
+  content:"";display:block!important;position:absolute;inset:auto calc(50% - 10px) 4px;height:2px;border-radius:2px;background:currentColor;pointer-events:none
+}
 
 /* Flat separators and distinct input wells are intentional in both themes. */
 .df-app .workout-card,.df-app .log-ex,.df-app .date-bar,.df-app .cal-summary,.df-app .mp-cell,.df-app .meal{background:var(--app-raised)!important;border-color:var(--app-line)!important;color:var(--app-ink)!important;border-radius:13px}
@@ -1411,8 +1428,7 @@ html:not([data-theme="light"]) .df-app :is(.cal-summary-eq,.mi-sub,.meal-empty,.
 .df-app .cal-summary .cal-remain-num{font-variant-numeric:tabular-nums}
 .df-app #devfit-splash{transition-duration:.22s}
 @media(max-width:520px){
-  .df-app .header{padding:10px 12px;min-height:66px;gap:9px}
-  .df-app .header-logo{width:37px;height:37px;flex-basis:37px}
+  .df-app .header{padding:5px 8px 5px 10px;gap:8px}
   .df-app .metric-grid{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto;padding:1px 1px 4px;gap:4px}
   .df-app .ov-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .df-app .ov-tile,.df-app .ov-tile+.ov-tile,html[data-theme="light"] .df-app .ov-tile+.ov-tile{
@@ -1430,7 +1446,153 @@ html:not([data-theme="light"]) .df-app :is(.cal-summary-eq,.mi-sub,.meal-empty,.
 }
 @media(max-width:360px){
   /* Keep the dock and shell steady even when the Coach title wraps on compact phones. */
-  .df-app .header{min-height:78px}
+  .df-app .header{min-height:58px}
+}
+
+/* Let browser chrome provide a safe area normally. In iOS standalone mode
+   also reserve space if the browser reports a zero inset on a cold launch. */
+@media (display-mode:standalone){
+  @supports (-webkit-touch-callout:none){
+    .df-app{padding-block-start:max(48px,calc(8px + env(safe-area-inset-top,0px)))}
+  }
+}
+html:has(.df-app){scroll-padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(76px + env(safe-area-inset-bottom,0px))}
+.df-app :is(button,a,summary):focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  html:has(.df-app){scroll-behavior:auto!important}
+  .df-app .devfit-bottomnav a:active{transform:none}
+}
+
+html .df-app #setup-card{border:0!important;background:transparent!important;box-shadow:none!important;margin-bottom:3px}
+.df-app #setup-card summary,.df-app #setup-card[open] summary{
+  background:transparent!important;color:var(--app-ink)!important;
+  min-height:44px;padding:7px 2px;box-shadow:none!important;border:0!important;font-size:13px
+}
+.df-app #setup-card summary span,.df-app .ts-nextline span{color:var(--app-muted)!important}
+.df-app #setup-card > summary::after{background:none!important;box-shadow:none!important;color:var(--app-muted)!important}
+.df-app #setup-card .setup-body{padding:10px;background:var(--app-surface);border-radius:var(--app-radius)}
+.df-app .ov-grid{gap:0}
+.df-app .today-ov{padding:12px 14px 10px}
+.df-app .ov-head{margin-bottom:8px}
+.df-app .ov-lbl,html[data-theme="light"] .df-app .ov-lbl{color:var(--app-muted)!important;font-size:11px;font-weight:650;letter-spacing:0;text-transform:none;margin-bottom:2px}
+.df-app .ov-viewall{color:var(--app-accent)!important;min-height:44px}
+.df-app .ov-tile,.df-app .ov-tile+.ov-tile,html[data-theme="light"] .df-app .ov-tile+.ov-tile{
+  background:transparent!important;border:0!important;border-radius:0;min-width:0
+}
+.df-app .ov-tile+.ov-tile{box-shadow:-1px 0 var(--app-line)}
+.df-app .ov-bar{height:3px}
+.df-app .ov-bar[hidden]{display:none}
+.df-app .metric-log{
+  display:inline-flex;width:max-content;max-width:100%;align-items:center;justify-content:center;
+  background:transparent;border:0;padding:0 4px;color:var(--app-accent);font:650 12px/1.25 'DM Sans',system-ui,sans-serif;
+  min-height:44px;text-decoration:none;cursor:pointer;margin:0 auto
+}
+.df-app .metric-log[hidden]{display:none}
+.df-app .ts-ring{width:52px;height:52px;flex:0 0 52px}
+.df-app .ts-ring svg{width:100%;height:100%}
+.df-app .ts-status{font-size:16px!important;text-transform:none}
+.df-app .ts-body{margin-bottom:0;gap:12px}
+.df-app .train-status{padding:12px 14px}
+.df-app .ts-reason{font-size:12px}
+.df-app .ts-foot{margin-top:10px;padding-top:9px}
+.df-app .ts-nextline{color:var(--app-ink)!important;font-weight:600;display:block}
+.df-app .coach-panel .coach-fieldset,.df-app .coach-detail > section{
+  border:0!important;border-radius:0;box-shadow:none!important;background:transparent!important;
+  border-top:1px solid var(--app-line)!important;padding-inline:0
+}
+.df-app .coach-counts,.df-app .coach-table{background:transparent;border:0;border-radius:0}
+.df-app .coach-counts{border-block:1px solid var(--app-line)}
+.df-app .coach-table-head,.df-app button.coach-row{background:transparent}
+html[data-theme] .df-app .group-title.group-toggle,html:not([data-theme]) .df-app .group-title.group-toggle{
+  min-height:44px;padding:8px 11px;background:var(--app-surface)!important;color:var(--app-ink)!important;
+  border:0!important;border-radius:var(--app-radius);box-shadow:none!important;letter-spacing:0;text-transform:none;font-size:14px
+}
+@media(max-width:520px){
+  .df-app .ov-tile,.df-app .ov-tile+.ov-tile,html[data-theme="light"] .df-app .ov-tile+.ov-tile{
+    padding:7px 8px;box-shadow:none
+  }
+  .df-app .ov-tile:nth-child(even){border-inline-start:1px solid var(--app-line)!important}
+  .df-app .ov-tile:nth-child(n+3){border-block-start:1px solid var(--app-line)!important;padding-top:10px}
+  .df-app .metric-log{grid-column:span 2;margin:0;padding:0}
+}
+
+/* The diary is one energy panel plus meal rows. Coach assignments keep their
+   own read-only layout; the shared draft editor uses the same meal rows. */
+html[data-theme] .df-app .nutrition-diary.card,html:not([data-theme]) .df-app .nutrition-diary.card{padding:0;background:transparent!important}
+.df-app .nutrition-diary .date-bar{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px;padding:0;margin:0 0 2px;
+  border:0!important;background:transparent!important;border-radius:8px
+}
+.df-app .nutrition-diary .date-bar > :is(button,input){min-height:44px;border:0;background:transparent!important}
+.df-app .nutrition-diary .date-bar input{min-width:0;font-weight:650}
+.df-app .nutrition-week{text-align:center;margin:0 0 9px;font-size:12px;color:var(--app-muted);font-weight:600}
+.df-app .nutrition-week:empty{display:none}
+.df-app .nutrition-diary .cal-summary{
+  border:0!important;border-radius:var(--app-radius);background:var(--app-surface)!important;
+  padding:clamp(12px,3vw,19px);margin:0 0 14px
+}
+.df-app .nutrition-energy{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.df-app .nutrition-energy-copy{min-width:0}
+.df-app .nutrition-energy .cal-remain-lbl{font-size:13px;line-height:1.2;font-weight:650;margin:0 0 4px;color:var(--app-muted)!important}
+.df-app .nutrition-energy .cal-remain-num{font-size:clamp(27px,7vw,42px);line-height:1.06;letter-spacing:-.045em;font-weight:730}
+.df-app .nutrition-energy .cal-summary-eq{font-size:12px;color:var(--app-muted)!important;margin-top:3px}
+.df-app .nutrition-unit{font-size:12px;color:var(--app-muted);font-weight:600}
+.df-app .nutrition-ring{width:72px;height:72px;position:relative;flex:0 0 72px;font-variant-numeric:tabular-nums}
+.df-app .nutrition-ring svg,.df-app .nutrition-ring > div{position:absolute;inset:0;width:100%;height:100%}
+.df-app .nutrition-ring > div{display:grid;align-content:center;text-align:center;line-height:1.1}
+.df-app .nutrition-ring strong{font-size:14px;font-weight:700}
+.df-app .nutrition-ring small{font-size:10px;color:var(--app-muted);margin-top:2px}
+.df-app .nutrition-ring circle{fill:none;stroke-width:4}
+.df-app .nutrition-ring-track{stroke:var(--app-line)}
+.df-app .nutrition-ring-value{stroke:var(--app-accent)}
+.df-app .nutrition-ring.over strong{color:var(--app-accent)}
+.df-app .nutrition-diary .macro-prog{padding:10px 0 0;margin:10px 0 0;border-top:1px solid var(--app-line);gap:clamp(7px,2.5vw,20px)}
+.df-app .nutrition-diary .mp-cell{background:transparent!important;border:0!important;border-radius:0;padding:0}
+.df-app .nutrition-diary .mp-top{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.df-app .nutrition-diary .mp-name{color:var(--app-muted)!important;font-weight:600;text-transform:none;letter-spacing:0;font-size:12px}
+.df-app .nutrition-diary .mp-val{font-weight:650;font-variant-numeric:tabular-nums}
+.df-app .nutrition-diary .mp-track{height:3px;margin-top:4px;background:var(--app-line)!important}
+.df-app .nutrition-diary .mp-fill{background:var(--app-accent)!important}
+.df-app .nutrition-meals-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 3px}
+.df-app .nutrition-meals-heading h2{font-size:var(--app-section-heading);font-weight:700;margin:0}
+.df-app .nutrition-meals-heading span{color:var(--app-muted);font-size:12px}
+.df-app #meals-wrap .meal{
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--app-line)!important;
+  border-radius:0;box-shadow:none!important;margin:0
+}
+.df-app #meals-wrap .meal-head{padding:3px 0;min-height:53px;background:transparent!important;border:0!important;gap:7px}
+.df-app #meals-wrap .meal-icon{
+  display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;
+  border-radius:9px;background:var(--app-raised);color:var(--app-muted)
+}
+.df-app #meals-wrap .meal-icon svg{width:17px;height:17px}
+.df-app #meals-wrap .meal-name-group{min-width:0;flex:1;position:relative}
+.df-app #meals-wrap .meal-name{
+  text-align:left;background:transparent;border:0;padding:0;font-weight:650;font-size:14px;line-height:1.25;
+  max-width:100%;display:flex;min-height:22px
+}
+.df-app #meals-wrap .meal-name::after{content:"";position:absolute;inset:-4px 0}
+.df-app #meals-wrap .meal-name span{overflow:hidden;text-overflow:ellipsis}
+.df-app #meals-wrap .meal-name svg{opacity:1;color:var(--app-muted)}
+.df-app #meals-wrap .meal-status{display:block;font-size:12px;color:var(--app-muted);line-height:1.25}
+.df-app #meals-wrap .meal-head-right{gap:1px}
+.df-app #meals-wrap .meal-kcal{font-size:12px;font-weight:600;color:var(--app-muted)!important}
+.df-app #meals-wrap :is(.meal-save,.meal-del,.meal-add){
+  box-sizing:border-box;width:32px;height:44px;min-height:44px;display:grid;place-items:center;
+  background:transparent!important;border:0!important;padding:0;border-radius:7px;color:var(--app-muted)!important
+}
+.df-app #meals-wrap .meal-add{width:44px;color:var(--app-accent)!important}
+.df-app #meals-wrap .meal-add span{
+  display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--app-active-tint);
+  font-size:19px;line-height:1;font-weight:600
+}
+.df-app #meals-wrap .meal-item{padding:6px 4px 6px 39px;background:transparent!important;border-color:var(--app-line)}
+.df-app #meals-wrap .mi-info{min-width:0}
+.df-app .nutrition-diary .add-meal-btn{min-height:44px;text-transform:none;border:0!important;background:transparent!important;color:var(--app-accent)!important;font-weight:650;text-align:start}
+@media(max-width:360px){
+  .df-app #meals-wrap .meal-head{gap:4px}
+  .df-app #meals-wrap .meal-icon{width:26px;height:26px;flex-basis:26px}
+  .df-app #meals-wrap :is(.meal-del,.meal-save){width:26px}
 }
 
 /* Training is a working sheet: group rows with whitespace and rules, not cards
@@ -1439,7 +1601,7 @@ html:not([data-theme="light"]) .df-app :is(.cal-summary-eq,.mi-sub,.meal-empty,.
 .df-training .log-head{margin:0 0 3px;min-height:44px}
 .df-training .training-picker{margin:0 0 10px}
 .df-training .training-picker-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
-.df-training .training-picker-top label{font-size:12px;font-weight:700;color:var(--app-muted)}
+.df-training .training-picker-top label{font-size:12px;font-weight:650;color:var(--app-muted)}
 .df-training .training-picker-action{
   padding:0 2px;min-height:32px;border:0;border-radius:4px;background:transparent;color:var(--app-accent);
   font:700 13px/1.2 'DM Sans',system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px
@@ -1448,8 +1610,8 @@ html:not([data-theme="light"]) .df-app :is(.cal-summary-eq,.mi-sub,.meal-empty,.
 .df-training .training-select-wrap{position:relative;min-width:0}
 .df-training #log-workout{
   box-sizing:border-box;appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;
-  min-height:44px;border:1px solid var(--app-field-line);border-radius:9px;background:var(--app-field);color:var(--app-ink);
-  padding:8px 34px 8px 11px;font:700 16px/1.2 'DM Sans',system-ui,sans-serif;text-overflow:ellipsis;cursor:pointer
+  min-height:44px;border:0;border-radius:8px;background:var(--app-field);color:var(--app-ink);
+  padding:7px 34px 7px 10px;font:650 16px/1.2 'DM Sans',system-ui,sans-serif;text-overflow:ellipsis;cursor:pointer
 }
 .df-training #log-workout option{background:var(--app-surface);color:var(--app-ink)}
 .df-training .training-select-wrap svg{
@@ -1462,21 +1624,21 @@ html .df-training :is(.log-ex,.workout-card){
   background:transparent!important;border:0!important;border-top:1px solid var(--app-line)!important;
   border-radius:0;padding:12px 0;margin:0;box-shadow:none!important
 }
-.df-training .log-ex-name{font-size:16px}
+.df-training .log-ex-name{font-size:15px;font-weight:700}
 .df-training .log-ex-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px}
 .df-training :is(.log-ex-target,.log-ex-last){padding:0;margin:0;background:transparent}
 .df-training .log-ex .progress-pill{background:transparent!important;padding:0;color:var(--app-muted)!important;border:0;border-radius:0}
 .df-training .log-ex .progress-pill.up{color:#84d39d!important}
 .df-training .log-ex .progress-pill.down{color:var(--app-accent)!important}
 html[data-theme="light"] .df-training .log-ex .progress-pill.up{color:#18683a!important}
-.df-training .sets-grid{gap:4px;margin-top:5px}
+.df-training .sets-grid{gap:4px 6px;margin-top:3px;grid-template-columns:24px repeat(2,minmax(0,1fr)) minmax(38px,.7fr) 30px}
 .df-training .workout-head{margin:0 0 3px;gap:6px}
 .df-training .workout-card .ex-row{padding:2px 0}
 .df-training .workout-card .ex-head-row{padding-block:3px 5px}
 html .df-training .workout-card :is(.workout-head,.ex-row) input,
 html .df-training .log-ex :is(.sets-grid,.cardio-fld) input{
-  min-height:38px;padding:4px 6px;border:0!important;border-bottom:1px solid var(--app-field-line)!important;
-  border-radius:5px 5px 0 0;background:transparent!important
+  min-height:34px;padding:4px 6px;border:0!important;
+  border-radius:6px;background:transparent!important;font-weight:600;font-variant-numeric:tabular-nums
 }
 html .df-training .log-ex :is(.sets-grid,.cardio-fld) input{background:var(--app-field)!important}
 html .df-training :is(.workout-card,.log-ex) input:focus-visible{background:var(--app-field)!important;outline-offset:-2px}
@@ -1486,7 +1648,7 @@ html .df-training #add-workout-btn{
   color:var(--app-accent)!important;text-align:left;box-shadow:none!important
 }
 .df-training .workout-card .add-row{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
-.df-training .del-mini{min-height:36px}
+.df-training .del-mini{min-height:36px;min-width:24px}
 .df-training .reorder-handle{height:36px}
 .df-training .training-plan .reorder-hint{margin:0 0 7px}
 @media(max-width:520px){

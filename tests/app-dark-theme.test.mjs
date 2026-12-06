@@ -19,8 +19,12 @@ const contrast = (a, b) => {
 
 test('the shared dark surfaces are neutral and core text and field borders retain contrast', () => {
   for (const name of ['canvas', 'surface', 'raised', 'field', 'line', 'dock', 'ink', 'muted']) {
-    assert.equal(new Set(channels(token(name))).size, 1, name + ' has a tint');
+    const rgb = channels(token(name));
+    assert.ok(Math.max(...rgb)-Math.min(...rgb)<=7, name + ' is not near-neutral');
   }
+  assert.equal(token('canvas'), '#0b0b0d');
+  assert.equal(token('surface'), '#161618');
+  assert.equal(token('action'), '#d90000');
   for (const foreground of ['muted', 'ink', 'accent']) {
     for (const background of ['canvas', 'surface', 'raised', 'field']) {
       assert.ok(contrast(token(foreground), token(background)) >= 4.5, foreground + ' on ' + background);

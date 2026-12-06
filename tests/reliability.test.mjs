@@ -146,8 +146,12 @@ test('progress UI provisions weeks automatically and uses validated daily number
   assert.match(html,/Weeks managed automatically/);
   assert.match(html,/Start new program/);
   assert.doesNotMatch(html,/function addWeek\(|function removeWeek\(|>\+ Add<|>− Remove</);
-  assert.match(html,/function editDailyMetric\(input,key,week,day,programId\)/);
-  assert.match(html,/DevFitDaily\.entry\(input\.value,DevFitDaily\.limits\[key\]\)/);
+  const edit=html.slice(html.indexOf("dailyDialog.addEventListener('input'"),html.indexOf("dailyDialog.addEventListener('close'"));
+  assert.match(edit,/!input\.validity\.valid\|\|input\.validity\.badInput\)return/);
+  assert.match(edit,/appData\.activeProgramId!==programId\|\|DevFitDaily\.localDay\(weekDayDate\(week,day\)\)!==date/);
+  assert.match(edit,/DevFitDaily\.entry\(input\.value,DevFitDaily\.limits\[key\]\)[\s\S]*setDay\(key,week,day,/);
+  assert.match(html,/<tbody id="daily-rows">/);
+  assert.doesNotMatch(html,/id="(bw|steps|sleep)-grid"/);
 });
 
 test('training plan reorders workout days and exercises without rebuilding their records', () => {

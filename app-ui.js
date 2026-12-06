@@ -84,7 +84,10 @@
       scheduled = false;
       const inputFocused = document.activeElement?.matches(editable);
       const covered = Math.max(document.documentElement.clientHeight, window.innerHeight) - viewport.height - viewport.offsetTop;
-      shell.toggleAttribute('data-keyboard-open', inputFocused && Math.abs(viewport.scale - 1) < .08 && covered > 100);
+      const keyboard = inputFocused && Math.abs(viewport.scale - 1) < .08 && covered > 100;
+      shell.toggleAttribute('data-keyboard-open', keyboard);
+      if (keyboard) shell.style.setProperty('--app-keyboard-overlap', covered + 'px');
+      else shell.style.removeProperty('--app-keyboard-overlap');
     });
   }
   viewport.addEventListener('resize', alignKeyboard, { passive: true });

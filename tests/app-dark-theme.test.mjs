@@ -53,7 +53,7 @@ test('glass nav remains legible over the most contrasting content', () => {
   for(const [ramp,background] of [[base,'#ffffff'],[light,'#000000']]){
     const composited = flatten(token('dock',ramp),background);
     assert.ok(contrast(token('dock-ink',ramp),composited)>=4.5);
-    assert.ok(contrast(token('dock-accent',ramp),composited)>=4.5);
+    assert.ok(contrast(token('dock-accent',ramp),flatten(token('lens',ramp),composited))>=4.5);
   }
 });
 

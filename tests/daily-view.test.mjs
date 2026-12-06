@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import '../daily-view.js';
 const D=globalThis.DevFitDaily;
+test('weekly summaries group steps, distinguish missing data from zero, and never change the stored entry',()=>{
+  assert.equal(D.formatMetric('steps','16000'),'16,000');
+  assert.equal(D.formatMetric('steps',100000),'100,000');
+  assert.equal(D.formatMetric('steps',0),'0');
+  assert.equal(D.formatMetric('steps',100001),'—');
+  assert.equal(D.formatMetric('steps','9.5'),'—');
+  assert.equal(D.formatMetric('bw',''),'—');
+  assert.equal(D.formatMetric('bw',0),'—');
+  assert.equal(D.formatMetric('sleep',7.25),'7.25');
+  assert.equal(D.formatMetric('bw',72.456),'72.46');
+  assert.equal(D.entry(72.456,D.limits.bw),72.456);
+});
 test('Today never substitutes last week, yesterday, or a future entry',()=>{
   const p={bw:[[72,'','','','',73,'']],steps:[['','','',16000]],sleep:[[7,'','','','','',null]]};
   assert.deepEqual(D.overview(p,{targets:{cal:2850},days:{'2026-12-05':{cal:1800}}},'2026-11-30','2026-12-06'),

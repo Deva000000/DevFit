@@ -318,7 +318,11 @@ test('every premium entry point performs action-time server authorization', () =
   const workouts = fs.readFileSync(new URL('../workouts.html', import.meta.url), 'utf8');
   const settings = fs.readFileSync(new URL('../settings.html', import.meta.url), 'utf8');
   assert.match(index, /async function showProgSection\(sec\)[\s\S]*await DevFitAuth\.requirePro\(\)/);
-  assert.match(index, /b\.onclick=async[\s\S]*await DevFitAuth\.requirePro\(\)/);
+  const weekAction = index.slice(index.indexOf('async function pickWeek(w)'), index.indexOf('function renderTabs()'));
+  assert.match(weekAction, /await DevFitAuth\.requirePro\(\)\)\)return false;[\s\S]*currentWeek=w/);
+  assert.match(index, /picker\.onchange=async\(\)=>\{if\(!await pickWeek\(Number\(picker\.value\)\)\)/);
+  assert.match(index, /prev\.onclick=\(\)=>pickWeek\(currentWeek-1\)/);
+  assert.match(index, /next\.onclick=\(\)=>pickWeek\(currentWeek\+1\)/);
   assert.match(nutrition, /async function generateNutritionPDF\(\)[\s\S]*await DevFitAuth\.requirePro\(\)/);
   assert.match(nutrition, /r===30[\s\S]*await DevFitAuth\.requirePro\(\)/);
   assert.match(workouts, /async function renderProgressView\(\)[\s\S]*await DevFitAuth\.requirePro\(\)/);

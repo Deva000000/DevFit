@@ -46,10 +46,6 @@
   .header-logo{height:50px;width:50px;border-radius:10px;background:#fff;flex-shrink:0;object-fit:contain}
   .app-title{font-family:'DM Sans',system-ui,sans-serif;font-size:18px;font-weight:800;color:#fff;line-height:1.1}
   .app-sub{font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px}
-  .wtab-action{font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;border:1.5px solid rgba(220,38,38,0.6);background:transparent;color:rgba(255,255,255,0.85);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
-  .wtab-action:hover{background:rgba(255,255,255,0.15)}
-  .wtab-action.danger{border-color:rgba(255,150,150,0.5);color:rgba(255,180,180,0.9)}
-  .wtab-action.danger:hover{background:rgba(255,100,100,0.15)}
 
   /* PROGRESS SUB-TAB NAV (Daily / Weekly / Analytics) */
   /* Underline tabs — the active red line reads clearly on the dark page */
@@ -145,21 +141,8 @@
   /* SECTION LABEL */
   .section-label{font-family:'DM Sans',system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;color:#e2e8f0;text-transform:uppercase;margin-bottom:10px}
 
-  /* DAY GRID */
-  .metric-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-  .day-card{background:#ffffff;border:1px solid var(--bd);border-radius:var(--radius);padding:8px 4px;text-align:center;transition:border-color .2s}
-  .day-card:focus-within{border-color:var(--g)}
-  .day-lbl{font-size:10px;font-weight:500;color:#888888;margin-bottom:1px;text-transform:uppercase;letter-spacing:.04em}
-  .day-date{font-size:9px;font-weight:600;color:#cc0000;margin-bottom:4px;letter-spacing:.02em}
-  .day-card input,.day-card select{width:100%;font-family:'DM Sans',system-ui,sans-serif;font-size:15px;font-weight:700;text-align:center;border:none;background:transparent;color:#111111;outline:none;padding:2px 0}
-  .day-card select{-webkit-appearance:none;appearance:none;cursor:pointer;text-align-last:center}
-  .day-card input::placeholder{color:var(--bd);font-size:18px;font-weight:400}
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
   input[type=number]{-moz-appearance:textfield}
-  .day-dot{width:6px;height:6px;border-radius:50%;margin:5px auto 0;background:var(--bd)}
-  .day-dot.ok{background:#3fb56e}
-  .day-dot.warn{background:#c6902f}
-  .day-dot.bad{background:#cc0000}
 
   /* WEEKLY CHECK-IN */
   .checkin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -350,10 +333,6 @@
        the Progress bar a different size from every other page. */
     .app-title{font-size:15px}
     .header-logo{height:38px;width:38px}
-    .metric-grid{gap:3px}
-    .day-card{padding:6px 2px;min-width:0;overflow:hidden}
-    .day-card input,.day-card select{font-size:12px;min-width:0;width:100%}
-    .day-lbl{font-size:9px;letter-spacing:.02em}
     .sum-val{font-size:15px}
     .summary-strip{grid-template-columns:1fr 1fr}
     .checkin-grid{grid-template-columns:1fr}
@@ -362,15 +341,10 @@
     .stat-val{font-size:15px}
     .score-bar-label{width:84px;font-size:10px}
     .score-status{padding-left:92px}
-    .wtab,.wtab-action{font-size:11px;padding:5px 10px}
     .card{padding:14px}
     .countdown-wrap{padding:10px 12px;gap:10px}
   }
   @media(max-width:380px){
-    .metric-grid{gap:2px}
-    .day-card{padding:5px 1px}
-    .day-card input,.day-card select{font-size:11px}
-    .day-lbl{font-size:8px}
     .stat-val{font-size:13px}
     .stat-lbl{font-size:9px}
   }
@@ -385,7 +359,7 @@
   nav.devfit-tabnav{background:rgba(17,17,17,0.7)!important;backdrop-filter:saturate(150%) blur(10px);-webkit-backdrop-filter:saturate(150%) blur(10px)}
   nav.devfit-tabnav a{transition:all .2s cubic-bezier(.2,.8,.2,1)}
   nav.devfit-tabnav a.active{box-shadow:0 8px 22px rgba(204,0,0,0.45)}
-  .wtab,.wtab-action,button{transition:all .18s cubic-bezier(.2,.8,.2,1)}
+  button{transition:background-color .18s ease,color .18s ease}
   button:active{transform:scale(0.97)}
   ::selection{background:rgba(204,0,0,0.5);color:#fff}
   /* Motion — translateY only, no opacity hide (never invisible) */
@@ -585,37 +559,29 @@ html.nosplash #devfit-splash{display:none!important}
     <button type="button" data-sec="analytics" onclick="showProgSection('analytics')">Analytics</button>
   </nav>
 
-  <!-- WEEK SELECTOR — pick the week to view/log (moved here from the header) -->
-  <div class="week-tabs" id="week-tabs" aria-label="Program week">
-    <div class="week-rail" id="week-rail"></div>
-    <div class="week-picker">
-      <button id="week-prev" type="button" aria-label="Previous week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-      <select id="week-select" aria-label="Program week"></select>
-      <button id="week-next" type="button" aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+  <!-- One week control; Free accounts keep the date caption without navigation. -->
+  <div class="week-picker is-current-only" id="week-tabs" role="group" aria-label="Program week">
+    <button id="week-prev" type="button" aria-label="Previous week" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+    <div class="week-picker-field">
+      <div class="week-picker-copy" aria-live="polite"><strong id="week-caption"></strong><span id="week-range"></span></div>
+      <select id="week-select" aria-label="Program week" hidden></select>
+      <svg class="week-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </div>
+    <button id="week-next" type="button" aria-label="Next week" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
   </div>
-  <div id="week-range" aria-live="polite"></div>
 
   <!-- ===== DAILY SECTION ===== -->
   <div class="prog-section active" id="sec-daily">
-
-  <!-- BODYWEIGHT GRID -->
-  <div class="card metric-card">
-    <div class="section-label">Bodyweight (kg) — log daily</div>
-    <div class="metric-grid" id="bw-grid"></div>
-  </div>
-
-  <!-- STEPS GRID -->
-  <div class="card metric-card">
-    <div class="section-label">Daily steps</div>
-    <div class="metric-grid" id="steps-grid"></div>
-  </div>
-
-  <!-- SLEEP GRID -->
-  <div class="card metric-card">
-    <div class="section-label">Sleep (hours)</div>
-    <div class="metric-grid" id="sleep-grid"></div>
-  </div>
+    <section class="card daily-log" aria-labelledby="daily-log-title">
+      <div class="daily-log-heading">
+        <h2 id="daily-log-title">Daily log</h2><span>Tap a day to edit</span>
+      </div>
+      <table class="daily-table" aria-labelledby="daily-log-title">
+        <colgroup><col class="daily-date-col"><col class="daily-weight-col"><col class="daily-steps-col"><col class="daily-sleep-col"></colgroup>
+        <thead><tr><th scope="col">Day</th><th scope="col">Weight <small>kg</small></th><th scope="col">Steps</th><th scope="col">Sleep <small>h</small></th></tr></thead>
+        <tbody id="daily-rows"></tbody>
+      </table>
+    </section>
 
   </div><!-- ===== /DAILY SECTION ===== -->
 
@@ -852,12 +818,22 @@ html.nosplash #devfit-splash{display:none!important}
   </div><!-- ===== /ANALYTICS SECTION ===== -->
 
   <!-- SETTINGS HANDOFF -->
-  <div class="card">
-    <div style="font-size:11px;color:#aaa;line-height:1.5">Reports, account controls, Logout &amp; Reset are in the <a href="settings.html" style="color:#cc0000;text-decoration:none;font-weight:700">Settings tab</a>. Generate a full week report (habits + workouts + nutrition) there.</div>
+  <div class="progress-utility">
+    <a href="settings.html">Reports &amp; settings</a>
     <a href="/install.html" data-install-link>Install DevFit</a>
   </div>
 
 </div>
+
+<dialog class="daily-editor" id="daily-editor" aria-labelledby="daily-editor-title" aria-describedby="daily-editor-note">
+  <form method="dialog">
+    <header><h2 id="daily-editor-title">Edit day</h2><p id="daily-editor-note">Changes save as you type.</p></header>
+    <label for="daily-bw"><span>Weight <small>kg</small></span><input id="daily-bw" data-metric="bw" type="number" inputmode="decimal" placeholder="—"></label>
+    <label for="daily-steps"><span>Steps</span><input id="daily-steps" data-metric="steps" type="number" inputmode="numeric" placeholder="—"></label>
+    <label for="daily-sleep"><span>Sleep <small>hours</small></span><input id="daily-sleep" data-metric="sleep" type="number" inputmode="decimal" placeholder="—"></label>
+    <button type="submit" class="daily-editor-done">Done</button>
+  </form>
+</dialog>
 
 <!-- WELCOME SCREEN -->
 <div class="welcome-overlay" id="welcome-overlay" style="display:none;">
@@ -1258,7 +1234,9 @@ function lockCard(card, title){
 function applyTierGates(){
   // Free limits navigation, not storage. The same complete program remains intact.
   const wtabsBox = document.getElementById('week-tabs');
-  if(wtabsBox) wtabsBox.style.display = isPro() ? 'flex' : 'none';
+  const pro=isPro();
+  wtabsBox.classList.toggle('is-current-only',!pro);
+  for(const id of ['week-prev','week-select','week-next']) document.getElementById(id).hidden=!pro;
 }
 function save(){
   if(loadFailed) return;   // Never mutate unreadable account data.
@@ -1345,10 +1323,19 @@ async function pickWeek(w){
   return true;
 }
 function renderTabs(){
-  const c=document.getElementById('week-rail'); c.replaceChildren();
   const picker=document.getElementById('week-select');
-  if(picker.options.length!==totalWeeks){
-    picker.replaceChildren(...Array.from({length:totalWeeks},(_,i)=>new Option('Week '+(i+1),i)));
+  const stamp=DevFitDaily.localDay(weekDayDate(0,0))+'|'+totalWeeks;
+  const dateSpan=w=>{
+    const y=weekDayDate(w,0).getFullYear(),endYear=weekDayDate(w,6).getFullYear();
+    if(y===endYear)return weekRangeLabel(w)+' '+y;
+    const date=d=>d.getDate()+' '+mon(d)+' '+d.getFullYear();
+    return date(weekDayDate(w,0))+' – '+date(weekDayDate(w,6));
+  };
+  if(picker.dataset.weekStamp!==stamp){
+    const options=document.createDocumentFragment();
+    for(let w=0;w<totalWeeks;w++) options.append(new Option('Week '+(w+1)+' · '+dateSpan(w),w));
+    picker.replaceChildren(options);
+    picker.dataset.weekStamp=stamp;
   }
   picker.value=String(currentWeek);
   picker.onchange=async()=>{if(!await pickWeek(Number(picker.value)))picker.value=String(currentWeek);};
@@ -1356,24 +1343,8 @@ function renderTabs(){
   prev.disabled=currentWeek===0;next.disabled=currentWeek>=totalWeeks-1;
   prev.onclick=()=>pickWeek(currentWeek-1);
   next.onclick=()=>pickWeek(currentWeek+1);
-  for(let w=0;w<totalWeeks;w++){
-    const b=document.createElement('button');
-    b.type='button';
-    b.className='wtab'+(w===currentWeek?' active':'');
-    b.textContent='Week '+(w+1);
-    if(w===currentWeek)b.setAttribute('aria-current','true');
-    b.onclick=async(e)=>{
-      if(await pickWeek(w)&&e.detail===0)c.querySelector('.wtab.active')?.focus({preventScroll:true});
-    };
-    c.appendChild(b);
-  }
-  // Keep the active week visible in the horizontal strip (it may be scrolled off).
-  const activeTab=c.querySelector('.wtab.active');
-  if(activeTab) requestAnimationFrame(()=>{
-    if(c.clientWidth)c.scrollLeft=activeTab.offsetLeft+(activeTab.offsetWidth-c.clientWidth)/2;
-  });
-  const wr=document.getElementById('week-range');
-  if(wr) wr.textContent='Week '+(currentWeek+1)+'  ·  '+weekRangeLabel(currentWeek)+' '+weekDayDate(currentWeek,6).getFullYear();
+  document.getElementById('week-caption').textContent='Week '+(currentWeek+1);
+  document.getElementById('week-range').textContent=dateSpan(currentWeek);
   populateRangeDropdowns();
 }
 
@@ -1389,9 +1360,6 @@ function changeProgramDuration(){
 // avg / stepsScore / sleepScore / overloadScore / bfScore / dietScore /
 // stressScore / bwScore / calcTrueScore now live in shared scoring.js so the
 // in-app score and the PDF report score (settings.html) can never drift.
-function dotSteps(v){ return v>=10000?'ok':v>=5000?'warn':'bad'; }
-function dotSleep(v){ return (v>=7&&v<=9)?'ok':v>=6?'warn':'bad'; }
-function dotBW(v){ return v>0?'ok':''; }
 
 // currentWeek must always point at a week that actually exists. A tier change
 // (Pro → Free collapses appData to a single week), a restore, or a stale saved
@@ -1443,39 +1411,104 @@ function clampWeek(){
   if(currentWeek>n-1) currentWeek=n-1;
   return currentWeek;
 }
-function buildGrid(id,key,dotFn){
-  const el=document.getElementById(id); if(!el) return;
-  el.innerHTML='';
-  clampWeek();
-  const row=(appData[key]&&appData[key][currentWeek])||Array(7).fill('');
-  const programArg=esc(JSON.stringify(appData.activeProgramId));
-  DAYS.forEach((d,i)=>{
-    const val=DevFitDaily.entry(row[i],DevFitDaily.limits[key]);
-    const dot=val!==null?dotFn(val):'';
-    const dt=weekDayDate(currentWeek,i);
-    const name={bw:'bodyweight in kg',steps:'steps',sleep:'sleep in hours'}[key];
-    const range=DevFitDaily.limits[key];
-    const control='<input aria-label="'+d+' '+name+'" type="number" value="'+(val??'')+'" placeholder="—" min="'+range.min+'" max="'+range.max+
-      '" step="'+(range.integer?'1':'any')+'" inputmode="'+(range.integer?'numeric':'decimal')+
-      '" oninput="editDailyMetric(this,\''+key+'\','+currentWeek+','+i+','+programArg+')" onblur="finishDailyMetric(this,\''+key+'\','+currentWeek+','+i+','+programArg+')">';
-    const isToday=ymd(dt)===DevFitDaily.localDay();
-    el.innerHTML+='<div class="day-card'+(isToday?' is-today':'')+'"><time'+(isToday?' aria-current="date"':'')+' datetime="'+ymd(dt)+'"><span class="day-lbl">'+d+'</span><span class="day-date">'+dt.getDate()+' '+mon(dt)+'</span></time>'+control+'<div class="day-dot '+dot+'" aria-hidden="true"></div></div>';
-  });
+const dailyRows=document.getElementById('daily-rows');
+const dailyDialog=document.getElementById('daily-editor');
+const dailyInputs=[...dailyDialog.querySelectorAll('input[data-metric]')];
+const dailyDateFormat=new Intl.DateTimeFormat('en-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+let dailyEdit=null;
+function dailyValue(key,week,day){
+  return DevFitDaily.entry(appData[key]?.[week]?.[day],DevFitDaily.limits[key]);
 }
-function editDailyMetric(input,key,week,day,programId){
-  if(input.validity.badInput||!input.validity.valid)return;
+function paintDailyValue(cell,key,week,day){
+  const val=dailyValue(key,week,day);
+  cell.textContent=DevFitDaily.formatMetric(key,val);
+  cell.classList.toggle('is-empty',val===null);
+}
+function renderDailyWeek(){
+  const today=DevFitDaily.localDay();
+  const start=DevFitDaily.localDay(weekDayDate(currentWeek,0));
+  if(dailyRows.dataset.weekStart!==start){
+    const rows=document.createDocumentFragment();
+    for(let i=0;i<7;i++){
+      const dt=weekDayDate(currentWeek,i);
+      const row=document.createElement('tr');
+      row.dataset.day=String(i);
+      const header=document.createElement('th');
+      header.scope='row';
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='daily-date';
+      button.setAttribute('aria-label','Edit '+dailyDateFormat.format(dt));
+      const day=document.createElement('span');
+      day.textContent=DAYS[i];
+      const time=document.createElement('time');
+      time.dateTime=DevFitDaily.localDay(dt);
+      time.textContent=dt.getDate()+' '+mon(dt);
+      button.append(day,time);header.append(button);row.append(header);
+      for(const input of dailyInputs){
+        const cell=document.createElement('td');
+        cell.dataset.metric=input.dataset.metric;
+        row.append(cell);
+      }
+      rows.append(row);
+    }
+    dailyRows.replaceChildren(rows);
+    dailyRows.dataset.weekStart=start;
+  }
+  for(const row of dailyRows.rows){
+    const day=Number(row.dataset.day), time=row.querySelector('time');
+    if(time.dateTime===today)time.setAttribute('aria-current','date');
+    else time.removeAttribute('aria-current');
+    row.classList.toggle('is-today',time.dateTime===today);
+    for(const cell of row.querySelectorAll('[data-metric]'))paintDailyValue(cell,cell.dataset.metric,currentWeek,day);
+  }
+}
+function openDailyEditor(day,key,trigger){
+  if(loadFailed||dailyEdit||!Number.isInteger(day)||day<0||day>6||dailyDialog.open)return;
+  const week=currentWeek;
+  const date=weekDayDate(week,day);
+  dailyEdit={week,day,programId:appData.activeProgramId,date:DevFitDaily.localDay(date),trigger,dirty:false};
+  document.getElementById('daily-editor-title').textContent=dailyDateFormat.format(date);
+  for(const input of dailyInputs){
+    const metric=input.dataset.metric,range=DevFitDaily.limits[metric];
+    input.min=range.min;input.max=range.max;input.step=range.integer?'1':'any';
+    input.value=dailyValue(metric,week,day)??'';
+    input.toggleAttribute('autofocus',metric===(key||'bw'));
+  }
+  dailyDialog.showModal();
+}
+dailyRows.addEventListener('click',e=>{
+  const row=e.target.closest('tr[data-day]');
+  if(!row||!dailyRows.contains(row))return;
+  openDailyEditor(Number(row.dataset.day),e.target.closest('td')?.dataset.metric,row.querySelector('button'));
+});
+dailyDialog.addEventListener('input',e=>{
+  const input=e.target,key=input.dataset.metric,context=dailyEdit;
+  if(!context||!DevFitDaily.limits[key]||!input.validity.valid||input.validity.badInput)return;
+  const {week,day,programId,date}=context;
+  if(loadFailed||appData.activeProgramId!==programId||DevFitDaily.localDay(weekDayDate(week,day))!==date){
+    dailyDialog.close();
+    return;
+  }
   const clean=DevFitDaily.entry(input.value,DevFitDaily.limits[key]);
-  if(clean===null&&input.value!=='')return;
+  if((clean===null&&input.value!=='')||clean===dailyValue(key,week,day))return;
   setDay(key,week,day,clean===null?'':String(clean),programId,false);
+  context.dirty=true;
+  if(week===currentWeek){
+    const cell=dailyRows.querySelector('tr[data-day="'+day+'"] [data-metric="'+key+'"]');
+    if(cell)paintDailyValue(cell,key,week,day);
+  }
   renderTodayOverview();
   if(key==='sleep')renderTrainingStatus();
-}
-function finishDailyMetric(input,key,week,day,programId){
-  const program=programId&&programId!==appData.activeProgramId?appData.programs?.find(p=>p.id===programId):appData;
-  input.value=DevFitDaily.entry(program?.[key]?.[week]?.[day],DevFitDaily.limits[key])??'';
-  // Don't replace a grid while keyboard focus is moving to the next cell.
-  requestAnimationFrame(()=>{if(!document.activeElement?.closest('.metric-grid'))render();});
-}
+});
+dailyDialog.addEventListener('close',()=>{
+  const context=dailyEdit;
+  dailyEdit=null;
+  if(context?.dirty)render();
+  const target=context?.trigger?.isConnected&&!context.trigger.hidden?context.trigger:
+    dailyRows.querySelector('tr.is-today button')||dailyRows.querySelector('button');
+  target?.focus({preventScroll:target===context?.trigger});
+});
 
 function renderCheckin(){
   const ci=appData.weeklyCheckin[currentWeek]||freshCheckin();
@@ -1662,10 +1695,8 @@ function logTodayMetric(key){
   currentWeek=currentWeekIndex();
   renderTabs();
   render();
-  const input=document.querySelector('#'+key+'-grid .is-today input');
-  if(!input)return;
-  input.scrollIntoView({block:'center',inline:'nearest'});
-  input.focus({preventScroll:true});
+  const row=dailyRows.querySelector('tr.is-today');
+  if(row)openDailyEditor(Number(row.dataset.day),key,document.querySelector('#'+({bw:'ov-wt',steps:'ov-st',sleep:'ov-sl'}[key])+'-log'));
 }
 
 function renderTrainingStatus(){
@@ -1878,9 +1909,7 @@ function render(){
   ensureShape();
   clampWeek();
   renderGoalBtns();
-  buildGrid('bw-grid','bw',dotBW);
-  buildGrid('steps-grid','steps',dotSteps);
-  buildGrid('sleep-grid','sleep',dotSleep);
+  renderDailyWeek();
   renderCheckin();
 
   // Container-safe: avg() tolerates a missing week row, but not a missing array.

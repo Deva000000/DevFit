@@ -17,6 +17,13 @@
     return Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n))?n:null;
   }
   const limits=Object.freeze({bw:Object.freeze({min:.1,max:1000}),steps:Object.freeze({min:0,max:100000,integer:true}),sleep:Object.freeze({min:0,max:24})});
+  const whole=new Intl.NumberFormat('en-MY',{maximumFractionDigits:0});
+  const decimal=new Intl.NumberFormat('en-MY',{maximumFractionDigits:2});
+  function formatMetric(key,value){
+    if(!Object.hasOwn(limits,key))return '—';
+    const n=entry(value,limits[key]);
+    return n===null?'—':(key==='steps'?whole:decimal).format(n);
+  }
   function overview(progress,nutrition,start,day){
     const n=ordinal(day),s=ordinal(start),offset=n-s;
     const w=Math.floor(offset/7),d=offset%7;
@@ -48,5 +55,5 @@
     }
     return latest;
   }
-  root.DevFitDaily=Object.freeze({localDay,entry,limits,overview,latestSessionDate});
+  root.DevFitDaily=Object.freeze({localDay,entry,limits,formatMetric,overview,latestSessionDate});
 })(typeof window==='undefined'?globalThis:window);

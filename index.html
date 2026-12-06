@@ -46,17 +46,10 @@
   .header-logo{height:50px;width:50px;border-radius:10px;background:#fff;flex-shrink:0;object-fit:contain}
   .app-title{font-family:'DM Sans',system-ui,sans-serif;font-size:18px;font-weight:800;color:#fff;line-height:1.1}
   .app-sub{font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px}
-  .week-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .wtab{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:1.5px solid rgba(220,38,38,0.5);background:transparent;color:rgba(255,255,255,0.8);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
-  .wtab.active{background:#dc2626;color:#ffffff;border-color:#dc2626;font-weight:700}
   .wtab-action{font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;border:1.5px solid rgba(220,38,38,0.6);background:transparent;color:rgba(255,255,255,0.85);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
   .wtab-action:hover{background:rgba(255,255,255,0.15)}
   .wtab-action.danger{border-color:rgba(255,150,150,0.5);color:rgba(255,180,180,0.9)}
   .wtab-action.danger:hover{background:rgba(255,100,100,0.15)}
-  /* Week tabs scroll horizontally instead of wrapping — keeps header one row tall */
-  #week-tabs{flex-wrap:nowrap !important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;padding-bottom:2px;mask-image:linear-gradient(90deg,#000 0,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 92%,transparent)}
-  #week-tabs::-webkit-scrollbar{display:none}
-  #week-tabs .wtab,#week-tabs .wtab-action{flex-shrink:0}
 
   /* PROGRESS SUB-TAB NAV (Daily / Weekly / Analytics) */
   /* Underline tabs — the active red line reads clearly on the dark page */
@@ -369,7 +362,6 @@
     .stat-val{font-size:15px}
     .score-bar-label{width:84px;font-size:10px}
     .score-status{padding-left:92px}
-    .week-tabs{justify-content:flex-start;gap:4px}
     .wtab,.wtab-action{font-size:11px;padding:5px 10px}
     .card{padding:14px}
     .countdown-wrap{padding:10px 12px;gap:10px}
@@ -394,24 +386,17 @@
   nav.devfit-tabnav a{transition:all .2s cubic-bezier(.2,.8,.2,1)}
   nav.devfit-tabnav a.active{box-shadow:0 8px 22px rgba(204,0,0,0.45)}
   .wtab,.wtab-action,button{transition:all .18s cubic-bezier(.2,.8,.2,1)}
-  .wtab.active{box-shadow:0 6px 18px rgba(220,38,38,0.45)}
   button:active{transform:scale(0.97)}
   ::selection{background:rgba(204,0,0,0.5);color:#fff}
   /* Motion — translateY only, no opacity hide (never invisible) */
   @keyframes devfit-rise{from{transform:translateY(10px)}to{transform:none}}
-  .page>*{animation:devfit-rise .45s cubic-bezier(.2,.8,.2,1) both}
-  .page>*:nth-child(2){animation-delay:.04s}.page>*:nth-child(3){animation-delay:.08s}
-  .page>*:nth-child(4){animation-delay:.12s}.page>*:nth-child(5){animation-delay:.16s}
-  .page>*:nth-child(6){animation-delay:.20s}.page>*:nth-child(7){animation-delay:.24s}
-  .page>*:nth-child(8){animation-delay:.28s}.page>*:nth-child(9){animation-delay:.32s}
-  @media (prefers-reduced-motion: reduce){.page>*{animation:none}}
   body::before{content:'';position:fixed;inset:0;pointer-events:none;background:none;z-index:-1}
 </style>
 
 <!-- PWA -->
 <link rel="manifest" href="/manifest.json">
 <script src="/login-install.js" defer></script>
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#0d0d0f">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -539,14 +524,14 @@ html.nosplash #devfit-splash{display:none!important}
       </div>
     </div>
     <div class="ts-foot">
-      <div class="ts-cyc"><b id="ts-cycle-n">0/0</b> workouts this cycle</div>
+      <div class="ts-cyc" id="ts-cycle" hidden><b id="ts-cycle-n"></b> workouts this cycle</div>
       <div class="ts-nextline" id="ts-nextline"></div>
     </div>
   </div>
 
   <!-- CLIENT INFO + GOAL (collapsible — day-1 setup, not needed daily) -->
   <details class="setup-card" id="setup-card">
-    <summary>Program setup <span>weights · duration · step &amp; sleep goals</span></summary>
+    <summary><span class="setup-copy"><strong>Program setup</strong><small>Weights · duration · step &amp; sleep goals</small></span></summary>
     <div class="setup-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div>
@@ -601,26 +586,33 @@ html.nosplash #devfit-splash{display:none!important}
   </nav>
 
   <!-- WEEK SELECTOR — pick the week to view/log (moved here from the header) -->
-  <div class="week-tabs" id="week-tabs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;margin:0 0 8px;"></div>
-  <div id="week-range" style="text-align:center;font-family:'DM Sans',system-ui,sans-serif;font-size:12px;font-weight:600;color:#9a9a9a;margin:0 0 12px;letter-spacing:.02em;"></div>
+  <div class="week-tabs" id="week-tabs" aria-label="Program week">
+    <div class="week-rail" id="week-rail"></div>
+    <div class="week-picker">
+      <button id="week-prev" type="button" aria-label="Previous week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <select id="week-select" aria-label="Program week"></select>
+      <button id="week-next" type="button" aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div id="week-range" aria-live="polite"></div>
 
   <!-- ===== DAILY SECTION ===== -->
   <div class="prog-section active" id="sec-daily">
 
   <!-- BODYWEIGHT GRID -->
-  <div class="card">
+  <div class="card metric-card">
     <div class="section-label">Bodyweight (kg) — log daily</div>
     <div class="metric-grid" id="bw-grid"></div>
   </div>
 
   <!-- STEPS GRID -->
-  <div class="card">
+  <div class="card metric-card">
     <div class="section-label">Daily steps</div>
     <div class="metric-grid" id="steps-grid"></div>
   </div>
 
   <!-- SLEEP GRID -->
-  <div class="card">
+  <div class="card metric-card">
     <div class="section-label">Sleep (hours)</div>
     <div class="metric-grid" id="sleep-grid"></div>
   </div>
@@ -1346,25 +1338,39 @@ function renderProgramHistory(){
   }).join('');
 }
 
+async function pickWeek(w){
+  if(!Number.isInteger(w)||w<0||w>=totalWeeks||w===currentWeek)return false;
+  if(!window.DevFitAuth||!(await DevFitAuth.requirePro()))return false;
+  currentWeek=w;renderTabs();render();
+  return true;
+}
 function renderTabs(){
-  const c=document.getElementById('week-tabs'); c.innerHTML='';
+  const c=document.getElementById('week-rail'); c.replaceChildren();
+  const picker=document.getElementById('week-select');
+  if(picker.options.length!==totalWeeks){
+    picker.replaceChildren(...Array.from({length:totalWeeks},(_,i)=>new Option('Week '+(i+1),i)));
+  }
+  picker.value=String(currentWeek);
+  picker.onchange=async()=>{if(!await pickWeek(Number(picker.value)))picker.value=String(currentWeek);};
+  const prev=document.getElementById('week-prev'),next=document.getElementById('week-next');
+  prev.disabled=currentWeek===0;next.disabled=currentWeek>=totalWeeks-1;
+  prev.onclick=()=>pickWeek(currentWeek-1);
+  next.onclick=()=>pickWeek(currentWeek+1);
   for(let w=0;w<totalWeeks;w++){
     const b=document.createElement('button');
+    b.type='button';
     b.className='wtab'+(w===currentWeek?' active':'');
     b.textContent='Week '+(w+1);
-    b.onclick=async()=>{
-      if(w!==currentWeek && (!window.DevFitAuth || !(await DevFitAuth.requirePro()))) return;
-      currentWeek=w;renderTabs();render();
+    if(w===currentWeek)b.setAttribute('aria-current','true');
+    b.onclick=async(e)=>{
+      if(await pickWeek(w)&&e.detail===0)c.querySelector('.wtab.active')?.focus({preventScroll:true});
     };
     c.appendChild(b);
   }
   // Keep the active week visible in the horizontal strip (it may be scrolled off).
   const activeTab=c.querySelector('.wtab.active');
   if(activeTab) requestAnimationFrame(()=>{
-    try{
-      if(currentWeek===0) c.scrollLeft=0;
-      else activeTab.scrollIntoView({inline:'center',block:'nearest'});
-    }catch(e){}
+    if(c.clientWidth)c.scrollLeft=activeTab.offsetLeft+(activeTab.offsetWidth-c.clientWidth)/2;
   });
   const wr=document.getElementById('week-range');
   if(wr) wr.textContent='Week '+(currentWeek+1)+'  ·  '+weekRangeLabel(currentWeek)+' '+weekDayDate(currentWeek,6).getFullYear();
@@ -1452,7 +1458,8 @@ function buildGrid(id,key,dotFn){
     const control='<input aria-label="'+d+' '+name+'" type="number" value="'+(val??'')+'" placeholder="—" min="'+range.min+'" max="'+range.max+
       '" step="'+(range.integer?'1':'any')+'" inputmode="'+(range.integer?'numeric':'decimal')+
       '" oninput="editDailyMetric(this,\''+key+'\','+currentWeek+','+i+','+programArg+')" onblur="finishDailyMetric(this,\''+key+'\','+currentWeek+','+i+','+programArg+')">';
-    el.innerHTML+='<div class="day-card'+(ymd(dt)===DevFitDaily.localDay()?' is-today':'')+'"><div class="day-lbl">'+d+'</div><div class="day-date">'+dt.getDate()+' '+mon(dt)+'</div>'+control+'<div class="day-dot '+dot+'"></div></div>';
+    const isToday=ymd(dt)===DevFitDaily.localDay();
+    el.innerHTML+='<div class="day-card'+(isToday?' is-today':'')+'"><time'+(isToday?' aria-current="date"':'')+' datetime="'+ymd(dt)+'"><span class="day-lbl">'+d+'</span><span class="day-date">'+dt.getDate()+' '+mon(dt)+'</span></time>'+control+'<div class="day-dot '+dot+'" aria-hidden="true"></div></div>';
   });
 }
 function editDailyMetric(input,key,week,day,programId){
@@ -1647,8 +1654,9 @@ function renderTodayOverview(){
   }
 }
 
-async function logTodayMetric(key){
-  await showProgSection('daily');
+function logTodayMetric(key){
+  // Daily switches synchronously; keep focus within the tap gesture on iOS.
+  showProgSection('daily');
   const today=DevFitDaily.localDay();
   if(today<DevFitDaily.localDay(programStartDate())||today>DevFitDaily.localDay(weekDayDate(totalWeeks-1,6)))return;
   currentWeek=currentWeekIndex();
@@ -1689,7 +1697,8 @@ function renderTrainingStatus(){
   const logged=l=>l.sets&&l.sets.some(x=>(Number(x.reps)||0)>0||(Number(x.weight)||0)>0||(Number(x.min)||0)>0||(Number(x.km)||0)>0);
   const N=plan.length;
   const cycleEl=document.getElementById('ts-cycle-n');
-  if(!N){ if(cycleEl) cycleEl.textContent='0/0'; nextLine.innerHTML='<span class="ts-empty">Set up your workouts in Training</span>'; return; }
+  document.getElementById('ts-cycle').hidden=!N;
+  if(!N){ cycleEl.textContent=''; nextLine.innerHTML='<a class="ts-empty" href="workouts.html">Set up your workouts in Training</a>'; return; }
   const done=sessions.filter(se=>se.date<=day&&se.logs&&se.logs.some(logged)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const cycleSet=new Set();
   for(const se of done){
@@ -2789,15 +2798,15 @@ setInterval(()=>{
 nav.devfit-tabnav{display:none!important}
 </style>
 <nav class="devfit-bottomnav" aria-label="Main navigation">
-  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Progress</span></a>
+  <a href="index.html" class="active" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Progress</span></a>
   <a href="nutrition.html"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 7 5 11a5 5 0 1 1-10 0c0-4 4-7 5-11z"/></svg><span>Nutrition</span></a>
   <a href="workouts.html"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M2 10v4M22 10v4M6 12h12"/></svg><span>Training</span></a>
   <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
 </nav>
-<script>(function(){var raw=location.pathname.split('/').pop();var p=raw.replace(/\.html$/,'')||'index';document.querySelectorAll('.devfit-bottomnav a').forEach(function(a){if(a.getAttribute('href').replace(/\.html$/,'')===p){a.classList.add('active');a.setAttribute('aria-current','page');}});})();</script>
 <script src="devfit-db.js"></script>
 <script src="coach-api.js"></script>
 <script src="devfit-pdf.js"></script>
 <script src="notifications.js"></script>
+<script src="app-ui.js"></script>
 </body>
 </html>

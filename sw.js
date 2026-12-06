@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v4.101.5
+/* DevFit Service Worker — v4.102.0
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v4.101.5';
+const VERSION = 'devfit-v4.102.0';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -52,6 +52,7 @@ const SHELL_FILES = [
   './devfit-pdf.js',
   './pdf-loader.js',
   './theme.css',
+  './app-ui.js',
   './coach.css',
   './coach-api.js',
   './coach-plan-bridge.js',
@@ -65,16 +66,16 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "ee7807b5a23e4d6833e9c3e97a978ce99294067c0f2cc6c2148d3f654f0fcd68",
   "./install.html": "99a875a7cb7acca9cd90b37efb90bc086b55bfc5546df325dc3662addbc6c9fb",
-  "./index.html": "b080f9fbea6144577b2a98b71a3124aed0019680b45b949ce7a299fa6234f37c",
-  "./nutrition.html": "cc29866feec6cc80f6b1aede948cdfdd638948ee0a0dc52de44c067bfda03f67",
-  "./workouts.html": "76e94c4f79e1aca73e10968b79d04614b59f98be5c8787385f653ce218dd9dd0",
-  "./settings.html": "ec44b907a0c43180f9b3df66ab297bdb063edbf49b5cefbec40685effef1a1bc",
-  "./coach.html": "99c3e99033ad4910cbe5829c8f8e616c7f85531ffbce89df4cda411a14352638",
+  "./index.html": "b0ddfb57e6bb43a2ed3d032528ae5e6676a55be1f0715a9b2fc77240ed46eede",
+  "./nutrition.html": "c95436e59692dd95b03b15455e678700ff481edc0cce2359bd83915d8a112b69",
+  "./workouts.html": "e02dcdeaf85202f90ef60d06c2d35936608e32abd643acaa28dc1488bd7549fe",
+  "./settings.html": "8f2d3351cd35cec031ccd9a4e4550b02ad1bb8a915574a904d1e547425978a5d",
+  "./coach.html": "d09153a4777f50b82389c436b995c111d64c7532128810a65492afd338d8e4ec",
   "./landing.html": "6c3b82006efb63f548148f1a6de84dadf0d21ab9465da3b9c43dbd8f5e41dc81",
   "./pricing.html": "490dff659ed4ee1c4be811a59a320b28281663f7aa910a1850e618309754cae0",
   "./privacy.html": "4cd64619c0c2e43216bf9b320279a63502bf66aced7a3f230259d99e3889a415",
   "./terms.html": "6637b722eaadbcc6fad33c2a9859eb2fac268806ab7a818f147d51d5eedbbce2",
-  "./manifest.json": "38a79ced228c2487bbeeb338617abb1ddd60ac4a5339af99d4a65b6b6a334a11",
+  "./manifest.json": "633b1c2b32504aff3c749cc2f0c2fbc30906a2438652cceaf5c08343d65abd9b",
   "./icon-touch.png": "119f499d0ff0ddaa02925e63a85aff7847581e6607abcc616b759c1e95a5e074",
   "./icon-192.png": "f3dee142ca2cf9c573f1a6952f0139bc9d67610289c0e520c495f4928e5d9035",
   "./icon-512.png": "3a93dd49ddb9b2a6049ff8b41828c51adca7f2d6995bf22e56c477f4e8dfb152",
@@ -101,15 +102,16 @@ const SHELL_HASHES = {
   "./report-engine.js": "bf996dac117eba05986907dab6de918e77a8b6e8d541db196a374223ff1f96b5",
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
-  "./theme.css": "c928fcf126c520df7467b992281a41d1fc44777682e79f4f53b0d6f6b804b0e1",
+  "./theme.css": "a8aafcd1b03b8b03f21cb0f45dd3a94d832ba2e09d4ed674ff10951f2a50e806",
+  "./app-ui.js": "326a0b1a84bd79cf35df666a0d1c67b1aabbea250e3aa71ac2319aae79ba9941",
   "./coach.css": "9454d155933e4710908e90f32890e8411fd3563a6c24e9c63f1037fd07ca6a5a",
   "./coach-api.js": "af86c91d7e5d83f7122ae26371c510ca36874e0c0fe506d256bf9e329076676e",
   "./coach-plan-bridge.js": "96021cccaaa6984154ba4b3c334acb30ad025e6d439e656c9d0a9c9ec4432879",
   "./notifications.js": "66cbe90d1337d6c5f1bdd299cfa177ff89041908cee7eecf5d784012f29b0e05",
   "./coach.js": "1a039fb49048e031a07aaede67e3f2f16133c73c0609eff3b352d01fb10d0404",
-  "./theme.js": "62104ce5a16b2ea392d79ae7be3a596dcebd87b00fee1d22ea79568bccc79186"
+  "./theme.js": "f53c916a6d6d8f4c9eed8969f917ca77eda10cde2ed2a549b9a4997c1cab3fd0"
 };
-const RELEASE_ID = "fec268e2436787c4091bfb1371721ba743b906f5cccc4f7a2109762d88fa993a";
+const RELEASE_ID = "ce99f708596d2aab278015fd2d01e40fc3810536c04b39040b072df9516ef1b4";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

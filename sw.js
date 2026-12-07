@@ -105,8 +105,8 @@ const SHELL_HASHES = {
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
   "./theme.css": "07ca2857b1ee8651458046f8e22d4f23aab10cff1b4f836eaf459e7457c31b78",
-  "./app-ui.js": "ae4ad1fc72ec05527d5afb8f5835de630e124c878199740a23f750b9a03b6cbb",
-  "./app-motion.css": "7d8aed13d4cf47ccec3434dd3ef948356ded8bfc9b62bd398f2015a3da8976c0",
+  "./app-ui.js": "a0ba268728884ccc0126a51a28bbad4c59f1aaf5522a27d8c243f27e262b7260",
+  "./app-motion.css": "96a28b6c0e851b18a88733bb30f4e3e3de6b971a8ca523fa4d63ed21669339d3",
   "./app-charts.js": "17ca8ee65b6aeeebc8a06c025257c6edfe69d182b7b0e8ced47efe65ec6b2bf3",
   "./coach.css": "a1dbcd500cb56833f5f45974c65f8c98fd791a7671994f60a41594c103eda56f",
   "./coach-api.js": "0e21a9147a7e7dba12f6381aeafbd5c001adba81378276943c56b6eb58e280b2",
@@ -115,7 +115,7 @@ const SHELL_HASHES = {
   "./coach.js": "6640d7abb1e7000000f52981514ce540cec0618cae5ef459c567ced8332defeb",
   "./theme.js": "f53c916a6d6d8f4c9eed8969f917ca77eda10cde2ed2a549b9a4997c1cab3fd0"
 };
-const RELEASE_ID = "b232f404dda30261263a4754cfb91370b85fc517a158890211e490f5d1297811";
+const RELEASE_ID = "8c53192a3957ba10de8f78a0df77975705e7295d7a3590f39c2bb0edc4da7063";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

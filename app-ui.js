@@ -13,7 +13,7 @@
   lens.setAttribute('aria-hidden', 'true');
   dock.prepend(lens);
 
-  let carry, motion, picked = -1;
+  let carry, motion, pendingLink, pendingTimer, picked = -1;
   try {
     carry = JSON.parse(sessionStorage.getItem(key) || 'null');
     sessionStorage.removeItem(key);
@@ -59,16 +59,27 @@
   roles.observe(dock, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
   dock.addEventListener('pointerdown', () => motion?.cancel(), { passive: true });
+  function clearPending() {
+    clearTimeout(pendingTimer);
+    pendingLink?.removeAttribute('data-dock-pending');
+    pendingLink = null;
+  }
   dock.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (!link || !dock.contains(link) || picked < 0 || !event.isTrusted || event.defaultPrevented ||
         event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
-        link.target || reduceMotion.matches) return;
+        link.target) return;
     const url = new URL(link.href);
     const to = url.pathname + url.search;
     if (url.origin !== location.origin || to === currentRoute) return;
+    clearPending();
+    pendingLink = link;
+    link.setAttribute('data-dock-pending', '');
+    pendingTimer = setTimeout(clearPending, 1800);
+    if (reduceMotion.matches) return;
     try { sessionStorage.setItem(key, JSON.stringify({ to, from: picked, at: Date.now() })); } catch (_) {}
   });
+  addEventListener('pageshow', clearPending);
   reduceMotion.addEventListener?.('change', () => { if (reduceMotion.matches) motion?.cancel(); });
 
   // A soft keyboard can cover the visual viewport without resizing the layout

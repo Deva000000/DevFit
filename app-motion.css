@@ -1,16 +1,12 @@
-/* Keep old content visible until the next page can paint. Native links,
-   browser history and all authorization checks still behave normally. */
+/* Match the app canvas before content paints. Animate only small, live
+   surfaces; full-document snapshots were unstable in WebKit testing. */
 html{background-color:#0d0d0f}
 html[data-theme="light"]{background-color:#f2f2f4}
 @media (prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
-  ::view-transition-group(root){animation-duration:140ms}
-  ::view-transition-old(root){animation:none;mix-blend-mode:normal}
-  ::view-transition-new(root){animation:df-enter 140ms ease-out;mix-blend-mode:normal}
-  :is(#coach-content [data-client-detail]:not([aria-busy]),.diet-pane:not([hidden]),#view-log,#view-plan,#view-progress,.prog-section.active){
+  :is(#coach-content [data-client-detail]:not([aria-busy]),#coach-content > .coach-panel,.diet-pane:not([hidden]),#view-log,#view-plan,#view-progress,.prog-section.active){
     animation:df-pane-enter 130ms ease-out both
   }
 }
 .df-app :is(.mode-btn,.prog-subnav button)[aria-busy="true"]{cursor:progress;opacity:.7}
-@keyframes df-enter{from{opacity:0}to{opacity:1}}
+.df-app .devfit-bottomnav > a[data-dock-pending]{background:var(--app-active-tint);color:var(--app-dock-accent)}
 @keyframes df-pane-enter{from{opacity:.72}to{opacity:1}}

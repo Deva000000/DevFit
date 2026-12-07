@@ -135,15 +135,16 @@
     <div id="view-coaches" class="hide">
       <div class="card">
         <h2>Trainer access</h2>
-        <p class="hint">Look up a verified DevFit account, then approve a trainer and set their client seat limit. This does not grant Pro or reveal any client logs.</p>
+        <p class="hint">Look up a verified DevFit account to approve a trainer or change their client slots. Saving a new limit keeps existing clients and invitations connected.</p>
         <form id="coach-admin-form">
           <label for="coach-admin-email">DevFit account email</label>
           <input id="coach-admin-email" type="email" required maxlength="254" placeholder="trainer@gmail.com">
           <button class="btn ghost" type="submit">Check access</button>
           <div id="coach-admin-controls" class="hide">
             <label for="coach-admin-seats">Client slots</label>
-            <input id="coach-admin-seats" type="number" min="1" max="50" value="10">
-            <button class="btn" type="button" id="coach-admin-approve">Approve / update trainer</button>
+            <input id="coach-admin-seats" type="number" min="1" max="50" value="10" aria-describedby="coach-admin-seat-help">
+            <p class="hint" id="coach-admin-seat-help">1–50 slots. Active clients and pending invitations both count.</p>
+            <button class="btn" type="button" id="coach-admin-approve">Approve trainer</button>
             <button class="btn ghost" type="button" id="coach-admin-revoke">Revoke trainer access</button>
           </div>
         </form>
@@ -1189,6 +1190,13 @@ function coachOwnerMessage(r){
   if(r.status===200)return r.data.enabled?'Trainer approved'+(r.data.team?' · '+r.data.team:'')+' · '+r.data.seats+' slots':'Not approved as a trainer';
   return r.status===404?'That account needs to sign in to DevFit first.':'Could not verify trainer access. Please retry.';
 }
+function showCoachOwnerControls(email,data){
+  managedCoachEmail=email;
+  $('coach-admin-seats').value=data.seats;
+  $('coach-admin-approve').textContent=data.enabled?'Save client slots':'Approve trainer';
+  $('coach-admin-revoke').disabled=!data.enabled;
+  $('coach-admin-controls').classList.remove('hide');
+}
 $('coach-admin-form').onsubmit=async function(e){
   e.preventDefault();
   if(coachLookupBusy)return;
@@ -1199,11 +1207,7 @@ $('coach-admin-form').onsubmit=async function(e){
     var r=await call('coachRole',{email:email});
     if(email!==$('coach-admin-email').value.trim().toLowerCase())return;
     msg($('coach-admin-status'),coachOwnerMessage(r),r.status===200);
-    if(r.status===200){
-      managedCoachEmail=email;$('coach-admin-seats').value=r.data.seats;
-      $('coach-admin-revoke').disabled=!r.data.enabled;
-      $('coach-admin-controls').classList.remove('hide');
-    }
+    if(r.status===200)showCoachOwnerControls(email,r.data);
   }finally{coachLookupBusy=false;}
 };
 async function changeCoachRole(enabled){
@@ -1215,8 +1219,9 @@ async function changeCoachRole(enabled){
   try{
     var r=await call('setCoachRole',{email:email,enabled:enabled,seats:seats});
     if(managedCoachEmail!==email)return;
-    msg($('coach-admin-status'),coachOwnerMessage(r),r.status===200);
-    if(r.status===200)$('coach-admin-revoke').disabled=!r.data.enabled;
+    var message=r.status===200&&r.data.enabled?'Client slots saved: '+r.data.seats+'.':coachOwnerMessage(r);
+    msg($('coach-admin-status'),message,r.status===200);
+    if(r.status===200)showCoachOwnerControls(email,r.data);
   }finally{coachLookupBusy=false;}
 }
 $('coach-admin-approve').onclick=function(){changeCoachRole(true);};

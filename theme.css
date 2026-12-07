@@ -1240,6 +1240,7 @@ html[data-theme="light"] .df-app{color-scheme:light}
   --app-radius:20px;--app-input-radius:12px;--app-pill:999px;--app-hit:44px;
   --app-motion-fast:160ms;--app-motion-select:220ms;--app-ease:cubic-bezier(.22,.78,.24,1);
   --app-gutter:clamp(16px,3vw,24px);
+  --app-shell-width:76rem;
   --app-safe-top:env(safe-area-inset-top,0px);
   --app-safe-inline:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   --df-dock-height:56px;--df-dock-bottom:calc(var(--app-space-2) + env(safe-area-inset-bottom,0px));
@@ -1271,6 +1272,7 @@ html:not([data-theme="light"]) .df-app,html[data-theme="light"] .df-app{
 }
 .df-app > .page,.df-app > .coach-shell{width:100%;max-width:900px;margin-inline:auto;padding:0;box-sizing:border-box}
 .df-app > .page::before,.df-app::before{display:none!important}
+.df-masthead{display:contents}
 [data-install-link][hidden]{display:none!important}
 .df-app .header{
   box-sizing:border-box;display:flex;align-items:center;gap:var(--app-space-3);min-height:56px;margin:0 0 var(--app-space-3);
@@ -1542,6 +1544,13 @@ html .df-app .payment-offer-summary{
 }
 @media(max-width:520px){
   .df-app .header{padding:5px 8px 5px 10px;gap:8px}
+  .df-app .mp-top{flex-direction:column;align-items:start;gap:3px}
+  .df-app .workout-card :is(.ex-row,.ex-row-cardio){grid-template-columns:20px minmax(0,1fr) 48px 48px 22px;gap:4px}
+  .df-app .workout-card .reorder-handle{width:20px;flex-basis:20px}
+  .df-app .workout-card .ex-row input{padding-inline:4px}
+}
+/* The overview is also compact when it lives in a wide-screen side rail. */
+@media (max-width:520px),(min-width:42rem){
   .df-app .ov-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .df-app .ov-tile,.df-app .ov-tile+.ov-tile,html[data-theme="light"] .df-app .ov-tile+.ov-tile{
     display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:8px;text-align:left;align-content:start;
@@ -1551,10 +1560,6 @@ html .df-app .payment-offer-summary{
   .df-app .ov-icon svg{width:16px;height:16px}
   .df-app .ov-val{font-size:20px}
   .df-app .ov-sub,.df-app .ov-bar{grid-column:span 2}
-  .df-app .mp-top{flex-direction:column;align-items:start;gap:3px}
-  .df-app .workout-card :is(.ex-row,.ex-row-cardio){grid-template-columns:20px minmax(0,1fr) 48px 48px 22px;gap:4px}
-  .df-app .workout-card .reorder-handle{width:20px;flex-basis:20px}
-  .df-app .workout-card .ex-row input{padding-inline:4px}
 }
 @media(max-width:360px){
   /* Keep the dock and shell steady even when the Coach title wraps on compact phones. */
@@ -1634,13 +1639,56 @@ html[data-theme] .df-app .group-title.group-toggle,html:not([data-theme]) .df-ap
   min-height:44px;padding:8px 11px;background:var(--app-surface)!important;color:var(--app-ink)!important;
   border:0!important;border-radius:var(--app-radius);box-shadow:none!important;letter-spacing:0;text-transform:none;font-size:14px
 }
-@media(max-width:520px){
+@media (max-width:520px),(min-width:42rem){
   .df-app .ov-tile,.df-app .ov-tile+.ov-tile,html[data-theme="light"] .df-app .ov-tile+.ov-tile{
     padding:6px 8px;box-shadow:none
   }
   .df-app .ov-grid .ov-tile:nth-child(even){border-inline-start:1px solid var(--app-line)!important}
   .df-app .ov-grid .ov-tile:nth-child(n+3){border-block-start:1px solid var(--app-line)!important;padding-top:10px}
   .df-app .metric-log{grid-column:span 2;margin:0;padding:0}
+}
+
+/* Same links, same order: floating glass on compact screens, inline chrome
+   when there is room across the top. No device IDs or resize script. */
+@media (min-width:54rem),(min-width:44rem) and (max-height:32rem) and (orientation:landscape){
+  .df-app{
+    padding-block-start:calc(var(--app-space-3) + var(--app-safe-top));
+    padding-block-end:calc(var(--app-space-5) + env(safe-area-inset-bottom,0px))!important
+  }
+  html:has(.df-app){scroll-padding-block-end:calc(24px + env(safe-area-inset-bottom,0px))}
+  .df-app > :is(.page,.coach-shell){max-width:var(--app-shell-width)}
+  .df-app .df-masthead{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--app-space-2);align-items:center;
+    margin-block-end:var(--app-space-4);padding-inline-end:var(--app-space-2);
+    border-radius:var(--app-radius);background:var(--app-surface)
+  }
+  .df-app .df-masthead .header{margin:0;background:transparent!important}
+  .df-app .df-masthead .devfit-bottomnav{
+    position:relative;inset:auto;transform:none;inline-size:clamp(27rem,42vw,29rem);
+    block-size:auto;padding:var(--dock-pad);border:0;background:transparent;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;z-index:auto;visibility:visible;pointer-events:auto
+  }
+  .df-app .df-masthead .devfit-bottomnav > a{flex-direction:row;gap:5px;font-size:var(--app-caption)}
+  .df-app .df-masthead .devfit-bottomnav > a > svg{width:16px;height:16px;flex:none}
+  .df-app .df-masthead .dock-lens{background:var(--app-active-tint);box-shadow:none}
+  .df-app .toast{bottom:calc(var(--app-space-4) + env(safe-area-inset-bottom,0px))}
+}
+
+/* Tablets pair the context cards. Desktop puts the activity log on the same
+   row, without copying controls or moving the user's data between views. */
+@media (min-width:42rem) and (max-width:59.999rem){
+  .progress-layout[data-progress-view="daily"] > .progress-context{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--app-space-3);align-items:start
+  }
+  .progress-context > #setup-card{grid-column:1/-1}
+}
+@media (min-width:60rem){
+  .progress-layout[data-progress-view="daily"],.df-app .nutrition-diary{
+    display:grid;grid-template-columns:minmax(18rem,1fr) minmax(0,1.95fr);
+    align-items:start;gap:clamp(var(--app-space-4),2vw,var(--app-space-5))
+  }
+  :is(.progress-context,.progress-workspace,.nutrition-diary-summary,.nutrition-diary-log){min-width:0}
+  .progress-layout[data-progress-view="daily"] .week-picker{margin-inline-start:0}
 }
 
 /* The diary is one energy panel plus meal rows. Coach assignments keep their

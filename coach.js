@@ -159,7 +159,7 @@
         :[muted('Save your trainer profile in Setup before inviting clients.'),actions(btn('Go to Setup',()=>switchView('setup')))]));
     }
     toolbar.append(open);
-    out.append(toolbar,controls);
+    out.append(toolbar,muted('Client slot limit: '+home.trainer.seats+'. Active clients and pending invitations both use slots.'),controls);
     const pending=roster.filter(r=>r.state==='invited');
     if(pending.length)out.append(h('Pending invitations',3),...pending.map(c=>el('div',{class:'coach-line'},el('span',{},c.email),btn('Cancel invite',async e=>{
       if(confirm('Cancel this invitation?'))await write(e.currentTarget,async()=>{await api.request('disconnect',{id:c.id});await draw('Invitation cancelled.');});
@@ -232,7 +232,7 @@
     const profileInputs={profile_team:name};
     for(const input of Object.values(profileInputs))input.addEventListener('input',()=>{feedback.hidden=true;input.removeAttribute('aria-invalid');});
     const send=submit('Save trainer profile');
-    return panel(el('details',{open:t.team?null:''},el('summary',{},'Trainer profile · '+(t.team||'not set')),muted('Clients see your team name, not your personal contact details. '+t.seats+' client slots.'),
+    return panel(el('details',{open:t.team?null:''},el('summary',{},'Trainer profile · '+(t.team||'not set')),muted('Clients see your team name, not your personal contact details.'),
       el('form',{class:'coach-form-stack',onsubmit:async e=>{e.preventDefault();
         if(setupDirty&&!confirm('Save your profile and discard unsent client plan edits?'))return;
         feedback.hidden=true;

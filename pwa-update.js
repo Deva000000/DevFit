@@ -34,7 +34,7 @@
     button.addEventListener('click',applyUpdate);
     section.append(message,button);
     var header=document.querySelector('.df-app .header');
-    if(header) header.after(section);
+    if(header) (header.closest('.df-masthead')||header).after(section);
     else (document.querySelector('main')||document.body).prepend(section);
     return section;
   }

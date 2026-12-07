@@ -70,15 +70,27 @@ test('coach home returns team and plan but not private contact values',async()=>
 });
 test('owner cookie is the only path to trainer-role writes',async()=>{
   const saved=fetch;
+  let cap=2;
   globalThis.fetch=async(u,o)=>{
     assert.match(String(u),/\/devfit_coach_owner$/);
-    assert.deepEqual(JSON.parse(o.body),{p_email:client,p_enabled:true,p_seats:2});
-    return mock({status:'ok',enabled:true,seats:2});
+    const args=JSON.parse(o.body);
+    assert.equal(args.p_email,client);
+    if(args.p_enabled===null)assert.equal(args.p_seats,null);
+    else {
+      assert.equal(args.p_enabled,true);
+      assert.equal(args.p_seats,10);cap=args.p_seats;
+    }
+    return mock({status:'ok',enabled:true,seats:cap});
   };
   try{
-    const r=res(),req=request({action:'setCoachRole',email:client.toUpperCase(),enabled:true,seats:2},false);
-    req.headers.cookie='devfit_admin_session='+signAdminSession();
-    await admin(req,r);assert.equal(r.code,200);assert.equal(r.body.enabled,true);
+    for(const [action,seats,status,expected] of [
+      ['coachRole',null,200,2],['setCoachRole',51,400],['setCoachRole',10,200,10],['coachRole',null,200,10]
+    ]){
+      const r=res(),req=request({action,email:client.toUpperCase(),enabled:true,seats},false);
+      req.headers.cookie='devfit_admin_session='+signAdminSession();
+      await admin(req,r);assert.equal(r.code,status);
+      if(status===200){assert.equal(r.body.enabled,true);assert.equal(r.body.seats,expected);}
+    }
   }finally{globalThis.fetch=saved;}
 });
 test('rate limiter gates new sharing but cannot block a request to stop sharing',async()=>{

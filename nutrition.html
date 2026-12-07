@@ -16,9 +16,9 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Nutrition</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
-<script>if(typeof Chart==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"><\/script>')}</script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app-motion.css">
+<script src="app-charts.js"></script>
 <script src="foods-local.js?v=4.57"></script>
 <script src="foods-bulk.js?v=4.57" defer></script>
 
@@ -734,8 +734,8 @@ let _targetLineVal=null;
 let macroChart=null;
 let trendRange=7; // 7 or 30 — declared before the first render can read it
 
-// Registered once — reads _targetLineVal at draw time to avoid re-registering on each render
-if(typeof Chart!=='undefined') Chart.register({
+// Only the trend chart uses this plugin. It reads the current target on draw.
+const targetLinePlugin={
   id:'devfit-target-line',
   afterDraw:function(chart){
     if(chart!==trendChart||!_targetLineVal) return;
@@ -755,7 +755,7 @@ if(typeof Chart!=='undefined') Chart.register({
     ctx.fillText('Target '+_targetLineVal,chart.chartArea.left+4,y-4);
     ctx.restore();
   }
-});
+};
 
 document.getElementById('date-pick').value=currentDate;
 
@@ -1272,6 +1272,7 @@ function stdev(arr){
 }
 
 function renderTrend(){
+  if(document.getElementById('pane-trends')?.hidden)return;
   const N = trendRange;
   const dates=lastNDates(N);
   const vals=dates.map(dayCal);
@@ -1327,7 +1328,8 @@ function renderTrend(){
   if(!ctx) return;
   if(typeof Chart==='undefined'){
     ctx.parentElement.style.display='none';
-    note.textContent=(note.textContent?note.textContent+' ':'')+'Chart temporarily unavailable; your food log is still saved.';
+    const loading=window.DevFitCharts?.whenReady(renderTrend);
+    note.textContent=(note.textContent?note.textContent+' ':'')+(loading?'Loading chart…':'Chart temporarily unavailable; your food log is still saved.');
     return;
   }
   ctx.parentElement.style.display='block';
@@ -1364,7 +1366,8 @@ function renderTrend(){
         y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#eee'}},
         x:{ticks:{font:{size:10}},grid:{display:false}}
       }
-    }
+    },
+    plugins:[targetLinePlugin]
   });
 
   _targetLineVal=target||null;
@@ -1372,6 +1375,7 @@ function renderTrend(){
 }
 
 function renderMacroChart(){
+  if(document.getElementById('pane-today')?.hidden)return;
   const m=getDayMacros(currentDate);
   const p=Number(m.p)||0;
   const c=Number(m.c)||0;
@@ -1381,7 +1385,7 @@ function renderMacroChart(){
   const card=document.getElementById('macro-pie-card');
   if(!card) return;
   if(total===0){ card.style.display='none'; if(macroChart){macroChart.destroy();macroChart=null;} return; }
-  if(typeof Chart==='undefined'){ card.style.display='none'; return; }
+  if(typeof Chart==='undefined'){ card.style.display='none'; window.DevFitCharts?.whenReady(renderMacroChart); return; }
   card.style.display='block';
   const ctx=document.getElementById('macroChart');
   if(!ctx) return;

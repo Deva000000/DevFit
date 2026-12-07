@@ -325,7 +325,7 @@ test('every premium entry point performs action-time server authorization', () =
   assert.match(index, /next\.onclick=\(\)=>pickWeek\(currentWeek\+1\)/);
   assert.match(nutrition, /async function generateNutritionPDF\(\)[\s\S]*await DevFitAuth\.requirePro\(\)/);
   assert.match(nutrition, /r===30[\s\S]*await DevFitAuth\.requirePro\(\)/);
-  assert.match(workouts, /async function renderProgressView\(\)[\s\S]*await DevFitAuth\.requirePro\(\)/);
+  assert.match(workouts, /async function renderProgressView\(isCurrent=[\s\S]*?await DevFitAuth\.requirePro\(\)/);
   assert.match(workouts, /async function exportPlanPDF\(\)[\s\S]*await DevFitAuth\.requirePro\(\)/);
   assert.match(workouts, /inp\.value!==todayStr\(\)[\s\S]*await DevFitAuth\.requirePro\(\)/);
   assert.match(settings, /async function generateReport\(range\)[\s\S]*await DevFitAuth\.requirePro\(\)/);

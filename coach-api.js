@@ -38,10 +38,13 @@
     setInterval(()=>{if(!document.hidden)refreshAssignment();},60_000);
     addEventListener('storage',e=>{if(e.key==='devfit_user'&&!sameAccount())refreshAssignment();});
   }
-  async function request(action,data={}){
+  async function request(action,data={},signal){
     const token=window.DevFitAuth?.getToken();
     if(!owner||owner!==account()||!token)throw Error('Sign in again to open Coaching.');
     const controller=new AbortController();
+    const cancel=()=>controller.abort();
+    if(signal?.aborted)cancel();
+    else signal?.addEventListener('abort',cancel,{once:true});
     const timer=setTimeout(()=>controller.abort(),20000);
     try{
       const response=await fetch('/api/data',{method:'POST',cache:'no-store',signal:controller.signal,
@@ -51,7 +54,7 @@
       if(owner!==account())throw Error('Account changed. Reopen Coaching.');
       if(!response.ok){const e=Error(errors[payload.error]||'Could not load Coaching. Check your connection and retry.');e.code=payload.error;throw e;}
       return payload;
-    }finally{clearTimeout(timer);}
+    }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
   }
   function paintNavigation(roles){
     if(!nav)return;

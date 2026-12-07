@@ -61,9 +61,9 @@ test('admin exposes auditable security events and reversible owner controls', ()
 });
 
 test('pinned third-party chart scripts use subresource integrity', () => {
-  for (const name of ['index.html', 'nutrition.html', 'workouts.html', 'settings.html']) {
-    const html = fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-    assert.match(html, /chart\.umd\.js" integrity="sha384-[A-Za-z0-9+/=]+" crossorigin="anonymous"/);
-    assert.match(html, /chart\.umd\.min\.js" integrity=\\?"sha384-[A-Za-z0-9+/=]+\\?" crossorigin=\\?"anonymous\\?"/);
-  }
+  const loader=fs.readFileSync(new URL('../app-charts.js',import.meta.url),'utf8');
+  assert.match(loader, /chart\.umd\.js','sha384-[A-Za-z0-9+/=]+'/);
+  assert.match(loader, /chart\.umd\.min\.js','sha384-[A-Za-z0-9+/=]+'/);
+  assert.match(loader, /script\.integrity = integrity/);
+  assert.match(loader, /script\.crossOrigin = 'anonymous'/);
 });

@@ -51,7 +51,9 @@ html[data-theme="light"] .coach-page{--c-green:#165e31;--c-yellow:#775108}
 .coach-pill{justify-self:start;display:inline-block;color:var(--c-muted);background:var(--app-field);padding:3px 8px;border-radius:6px;font-size:13px;line-height:1.25}
 .coach-pill.logged{color:var(--c-green);background:#2f9e5730}
 .coach-pill.missing{color:var(--c-yellow);background:#b5862833}
-.coach-split{display:grid;grid-template-columns:minmax(160px,.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.coach-split{display:grid;grid-template-columns:clamp(14rem,24%,21rem) minmax(0,1fr);gap:16px;align-items:start}
+.coach-client-rail{display:grid;gap:12px;min-width:0}
+.coach-split [data-client-detail][aria-busy] .coach-panel{min-block-size:140px}
 .coach-roster{display:grid;gap:6px}
 .coach-roster button{text-align:left;overflow-wrap:anywhere}
 .coach-roster button[aria-current="true"]{background:#d5222930;border-color:#c32f377f}
@@ -72,7 +74,11 @@ html[data-theme="light"] .coach-page{--c-green:#165e31;--c-yellow:#775108}
 .coach-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 .coach-note{padding:10px 0;border-bottom:1px solid var(--c-border)}
 .coach-note:last-child{border-bottom:0}
-.coach-plan-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin:12px 0}
+.coach-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"training nutrition" "targets nutrition";gap:12px;margin:12px 0;align-items:start}
+.coach-plan-grid .coach-fieldset{margin:0}
+.coach-program-training{grid-area:training}
+.coach-program-nutrition{grid-area:nutrition}
+.coach-program-targets{grid-area:targets}
 .coach-fieldset{min-inline-size:0}
 .coach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .coach-exercise{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,.75fr)) auto;gap:6px;align-items:end;margin:8px 0}
@@ -85,6 +91,7 @@ html[data-theme="light"] .coach-page{--c-green:#165e31;--c-yellow:#775108}
 .coach-divider{margin:18px 0;border:0;border-top:1px solid var(--c-border)}
 @media(max-width:740px){
   .coach-split,.coach-plan-grid,.coach-information{grid-template-columns:1fr}
+  .coach-plan-grid{grid-template-areas:"training" "nutrition" "targets"}
   .coach-roster{display:flex;flex-wrap:wrap}
   .coach-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .coach-counts div:nth-child(2){border-right:0}

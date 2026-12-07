@@ -1240,7 +1240,7 @@ html[data-theme="light"] .df-app{color-scheme:light}
   --app-radius:20px;--app-input-radius:12px;--app-pill:999px;--app-hit:44px;
   --app-motion-fast:160ms;--app-motion-select:220ms;--app-ease:cubic-bezier(.22,.78,.24,1);
   --app-gutter:clamp(16px,3vw,24px);
-  --app-shell-width:76rem;
+  --app-shell-width:100rem;
   --app-safe-top:env(safe-area-inset-top,0px);
   --app-safe-inline:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   --df-dock-height:56px;--df-dock-bottom:calc(var(--app-space-2) + env(safe-area-inset-bottom,0px));
@@ -1648,30 +1648,12 @@ html[data-theme] .df-app .group-title.group-toggle,html:not([data-theme]) .df-ap
   .df-app .metric-log{grid-column:span 2;margin:0;padding:0}
 }
 
-/* Same links, same order: floating glass on compact screens, inline chrome
-   when there is room across the top. No device IDs or resize script. */
-@media (min-width:54rem),(min-width:44rem) and (max-height:32rem) and (orientation:landscape){
-  .df-app{
-    padding-block-start:calc(var(--app-space-3) + var(--app-safe-top));
-    padding-block-end:calc(var(--app-space-5) + env(safe-area-inset-bottom,0px))!important
-  }
-  html:has(.df-app){scroll-padding-block-end:calc(24px + env(safe-area-inset-bottom,0px))}
+/* Width adapts independently of navigation. The same fixed glass dock
+   and scroll clearance apply to phones, laptops and wide monitors. */
+@media (min-width:54rem){
+  .df-app{--app-gutter:clamp(18px,2.25vw,40px)}
   .df-app > :is(.page,.coach-shell){max-width:var(--app-shell-width)}
-  .df-app .df-masthead{
-    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--app-space-2);align-items:center;
-    margin-block-end:var(--app-space-4);padding-inline-end:var(--app-space-2);
-    border-radius:var(--app-radius);background:var(--app-surface)
-  }
-  .df-app .df-masthead .header{margin:0;background:transparent!important}
-  .df-app .df-masthead .devfit-bottomnav{
-    position:relative;inset:auto;transform:none;inline-size:clamp(27rem,42vw,29rem);
-    block-size:auto;padding:var(--dock-pad);border:0;background:transparent;box-shadow:none;
-    -webkit-backdrop-filter:none;backdrop-filter:none;z-index:auto;visibility:visible;pointer-events:auto
-  }
-  .df-app .df-masthead .devfit-bottomnav > a{flex-direction:row;gap:5px;font-size:var(--app-caption)}
-  .df-app .df-masthead .devfit-bottomnav > a > svg{width:16px;height:16px;flex:none}
-  .df-app .df-masthead .dock-lens{background:var(--app-active-tint);box-shadow:none}
-  .df-app .toast{bottom:calc(var(--app-space-4) + env(safe-area-inset-bottom,0px))}
+  .df-app .devfit-bottomnav{inline-size:clamp(28.375rem,35vw,32rem)}
 }
 
 /* Tablets pair the context cards. Desktop puts the activity log on the same
@@ -1684,7 +1666,7 @@ html[data-theme] .df-app .group-title.group-toggle,html:not([data-theme]) .df-ap
 }
 @media (min-width:60rem){
   .progress-layout[data-progress-view="daily"],.df-app .nutrition-diary{
-    display:grid;grid-template-columns:minmax(18rem,1fr) minmax(0,1.95fr);
+    display:grid;grid-template-columns:minmax(18rem,.95fr) minmax(0,2.05fr);
     align-items:start;gap:clamp(var(--app-space-4),2vw,var(--app-space-5))
   }
   :is(.progress-context,.progress-workspace,.nutrition-diary-summary,.nutrition-diary-log){min-width:0}

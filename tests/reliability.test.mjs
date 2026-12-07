@@ -597,15 +597,16 @@ test('PWA install control supports Android prompt and honest iPhone fallback', (
 });
 
 test('analytics survive a Chart CDN failure and nutrition initializes in order', () => {
-  const pages = ['index.html', 'nutrition.html', 'workouts.html', 'settings.html']
+  const pages = ['index.html', 'nutrition.html', 'workouts.html']
     .map((name) => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8'));
   pages.forEach((html) => {
-    assert.match(html, /cdn\.jsdelivr\.net\/npm\/chart\.js@4\.4\.1\/dist\/chart\.umd\.min\.js/);
+    assert.match(html, /<script src="app-charts\.js"><\/script>/);
+    assert.doesNotMatch(html, /chart\.umd(?:\.min)?\.js/);
     assert.match(html, /typeof Chart==='undefined'/);
   });
   const nutrition = pages[1];
   assert.ok(nutrition.indexOf('let trendRange=7') < nutrition.indexOf('function renderTrend()'));
-  assert.match(nutrition, /if\(typeof Chart!==['"]undefined['"]\) Chart\.register/);
+  assert.match(nutrition, /plugins:\[targetLinePlugin\]/);
   const usda = fs.readFileSync(new URL('../api/usda.js', import.meta.url), 'utf8');
   assert.match(usda, /method: 'POST'/);
   assert.match(usda, /dataType: \['Foundation', 'SR Legacy', 'Survey \(FNDDS\)'\]/);

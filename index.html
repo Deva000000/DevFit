@@ -16,9 +16,9 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Progress</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
-<script>if(typeof Chart==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"><\/script>')}</script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app-motion.css">
+<script src="app-charts.js"></script>
 <script src="progress-model.js"></script><!-- versioned programs + safe legacy migration -->
 <script src="scoring.js"></script><!-- shared scoring engine (app score === report score) -->
 <style>
@@ -1899,8 +1899,19 @@ function renderScoreSection(){
   document.getElementById('score-breakdown').innerHTML=html;
 }
 
+let progressSelection=0;
 async function showProgSection(sec){
-  if(sec!=='daily' && (!window.DevFitAuth || !(await DevFitAuth.requirePro()))) return;
+  const selection=++progressSelection;
+  const tabs=document.querySelectorAll('#prog-subnav button');
+  for(const tab of tabs)tab.removeAttribute('aria-busy');
+  if(sec!=='daily'){
+    const tab=[...tabs].find(b=>b.dataset.sec===sec);
+    tab?.setAttribute('aria-busy','true');
+    const allowed=await window.DevFitAuth?.requirePro();
+    if(selection!==progressSelection)return;
+    tab?.removeAttribute('aria-busy');
+    if(!allowed)return;
+  }
   document.getElementById('progress-layout').dataset.progressView=sec;
   document.querySelectorAll('.prog-section').forEach(s=>s.classList.remove('active'));
   const target=document.getElementById('sec-'+sec);
@@ -2047,10 +2058,12 @@ function populateRangeDropdowns(){
 
 function updateChart(){
   populateRangeDropdowns();
+  if(!document.getElementById('sec-analytics')?.classList.contains('active'))return;
   if(typeof Chart==='undefined'){
     if(trendChart){trendChart.destroy();trendChart=null;}
     if(progressChart){progressChart.destroy();progressChart=null;}
-    const message='Charts are temporarily unavailable. Your logged data is safe — check your connection and reopen DevFit.';
+    const loading=window.DevFitCharts?.whenReady(updateChart);
+    const message=loading?'Loading charts…':'Charts are temporarily unavailable. Your logged data is safe — check your connection and reopen DevFit.';
     const bwWrap=document.getElementById('bw-canvas-wrap'), scoreWrap=document.getElementById('score-canvas-wrap');
     const bwEmpty=document.getElementById('bw-empty'), scoreEmpty=document.getElementById('score-empty');
     if(bwWrap) bwWrap.style.display='none';

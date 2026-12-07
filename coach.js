@@ -13,6 +13,7 @@
   const sleep=v=>v==null?'—':Math.floor(v/60)+' h '+(v%60)+' min';
   const blankPlan=()=>({schedule:days.map(()=>({name:'',exercises:[]})),nutrition:{kcal:null,protein:null,carbs:null,fat:null,guide:''},steps:null,sleepMinutes:null,workoutNotes:''});
   let home, roster=[], view=returning?'setup':'dashboard', date='', selected=returning, epoch=0, inviteOpen=false, mutating=false;
+  let rosterDay=null, workspaceRead=null;
   let setupDraft=null,setupRevision=null,setupClient=null,setupDay=0,setupDirty=false;
 
   // All client content and messages are text nodes, never markup.
@@ -47,7 +48,7 @@
   const minDay=()=>new Date(Date.parse(home.today)-90*86400000).toISOString().slice(0,10);
   function dateInput(){
     return el('input',{type:'date','aria-label':'Activity date',value:date,min:minDay(),max:home.today,
-      onchange:e=>{if(e.target.value&&e.target.checkValidity()){date=e.target.value;draw();}}});
+      onchange:e=>{if(e.target.value&&e.target.checkValidity()){date=e.target.value;draw('',{refresh:view==='dashboard'});}}});
   }
   const fail=e=>{notice.textContent=e.message||'Something went wrong. Please retry.';};
   async function write(control,fn,onError=fail){
@@ -67,9 +68,9 @@
     return true;
   }
   function switchView(next,client=selected){
-    if(mutating||!leaveDraft(client,next))return;
+    if(mutating||(next===view&&client===selected)||!leaveDraft(client,next))return;
     if(next!=='clients')inviteOpen=false;
-    view=next;selected=client;draw();
+    view=next;selected=client;draw('',{refresh:false});
   }
   async function boot(message=''){
     const g=++epoch;
@@ -92,39 +93,73 @@
     for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
     return on;
   }
-  async function draw(message=''){
+  async function draw(message='',{refresh=true}={}){
     if(!home)return;
     const g=++epoch;
+    workspaceRead?.abort();
+    const read=workspaceRead=new AbortController();
     notice.textContent=message;
     if(!trainerHeader()){renderClient();return;}
-    if(!setupDirty)root.replaceChildren(muted('Loading your team…'));
+    let detailRegion;
     try{
-      const rows=await api.request('roster',{day:date});
-      if(g!==epoch)return;
-      roster=rows.clients||[];
-      if(!roster.some(c=>c.id===selected&&c.state==='active'))selected=roster.find(c=>c.state==='active')?.id||null;
-      const frag=document.createDocumentFragment();
-      if(view==='dashboard')frag.append(dashboardPanel());
-      else {
-        if(view==='setup')frag.append(profileForm());
-        if(view==='clients')frag.append(invitationPanel());
-        const client=roster.find(c=>c.id===selected);
-        let record;
-        if(client){
-          record=await api.request('day',{id:client.id,day:date});
-          if(g!==epoch)return;
-        }
-        frag.append(el('div',{class:'coach-split'},clientList(),client
-          ?(view==='setup'?planEditor(client,record):dayPanel(client,record)):panel(h(view==='setup'?'Client setup':'Daily updates'),muted('Accepted clients appear here. Invitations are managed in Clients.'))));
+      // The already-rendered roster suffices for selection. Fresh client
+      // detail still goes through the existing consent check on every switch.
+      const fetchRoster=refresh||rosterDay===null||(view==='dashboard'&&rosterDay!==date);
+      if(fetchRoster){
+        if(!setupDirty)root.replaceChildren(muted('Loading your team…'));
+        const rows=await api.request('roster',{day:date},read.signal);
+        if(g!==epoch)return;
+        roster=rows.clients||[];
+        rosterDay=date;
       }
-      root.replaceChildren(frag);
+      if(!roster.some(c=>c.id===selected&&c.state==='active'))selected=roster.find(c=>c.state==='active')?.id||null;
+      if(view==='dashboard'){
+        root.replaceChildren(dashboardPanel());
+        return;
+      }
+      const client=roster.find(c=>c.id===selected);
+      const layout=root.firstElementChild;
+      detailRegion=fetchRoster||layout?.dataset.workspaceView!==view?null:layout.querySelector('[data-client-detail]');
+      if(!detailRegion){
+        detailRegion=el('div',{'data-client-detail':'','aria-label':'Selected client'});
+        const rail=el('div',{class:'coach-client-rail'},view==='setup'?profileForm():invitationPanel(),clientList());
+        root.replaceChildren(el('div',{class:'coach-split','data-workspace-view':view},rail,detailRegion));
+      }else{
+        for(const button of layout.querySelectorAll('[data-coach-client]'))
+          button.setAttribute('aria-current',String(button.dataset.coachClient===selected));
+      }
+      detailRegion.removeAttribute('aria-busy');
+      if(!client){
+        detailRegion.style.removeProperty('min-block-size');
+        detailRegion.replaceChildren(panel(h(view==='setup'?'Client setup':'Daily updates'),muted('Accepted clients appear here. Invitations are managed in Clients.')));
+        return;
+      }
+      const height=detailRegion.getBoundingClientRect().height;
+      if(height)detailRegion.style.minBlockSize=Math.min(innerHeight,height)+'px';
+      detailRegion.setAttribute('aria-busy','true');
+      detailRegion.replaceChildren(panel(h(view==='setup'?client.name+' – Plan':client.name),
+        el('p',{class:'coach-muted',role:'status'},'Loading client details…')));
+      const record=await api.request('day',{id:client.id,day:date},read.signal);
+      if(g!==epoch)return;
+      if(!api.sameAccount()){root.replaceChildren();return;}
+      detailRegion.style.removeProperty('min-block-size');
+      detailRegion.replaceChildren(view==='setup'?planEditor(client,record):dayPanel(client,record));
+      detailRegion.removeAttribute('aria-busy');
     }catch(e){
       if(g!==epoch)return;
       // Do not retain another client's data after an access failure.
       if(e.code==='forbidden'||e.code==='not_found'){
         tabs.hidden=true;inviteOpen=false;$('coach-trainer-badge').hidden=true;$('coach-team').textContent='';setupDraft=null;setupClient=null;setupDirty=false;
+        roster=[];rosterDay=null;
+      }else if(detailRegion&&api.sameAccount()){
+        detailRegion.style.removeProperty('min-block-size');
+        detailRegion.removeAttribute('aria-busy');
+        detailRegion.replaceChildren(panel(el('p',{role:'alert',class:'coach-muted'},e.message),btn('Retry client details',()=>draw('',{refresh:false}))));
+        return;
       }
       root.replaceChildren(btn('Refresh workspace',()=>boot()));fail(e);
+    }finally{
+      if(workspaceRead===read)workspaceRead=null;
     }
   }
   function dashboardPanel(){
@@ -188,7 +223,7 @@
   }
   function clientList(){
     const list=el('div',{class:'coach-roster'});
-    for(const c of roster.filter(c=>c.state==='active'))list.append(btn(c.name,()=>switchView(view,c.id),false,{'aria-current':String(c.id===selected)}));
+    for(const c of roster.filter(c=>c.state==='active'))list.append(btn(c.name,()=>switchView(view,c.id),false,{'data-coach-client':c.id,'aria-current':String(c.id===selected)}));
     return el('aside',{class:'coach-aside'},h('Clients',3),list);
   }
   function formatSet(set){
@@ -280,16 +315,16 @@
       try{bridge.continueTo(kind,client.id,client.name,draft,setupRevision,setupDay);}
       catch(e){setupDirty=dirty;fail(e);}
     };
-    const workout=el('div',{class:'coach-fieldset'},h('Training',3),
+    const workout=el('div',{class:'coach-fieldset coach-program-training'},h('Training',3),
       muted(draft.schedule.filter(d=>d.exercises.length).length+' scheduled days · Weekly workout plan'),
       actions(btn('Edit workout plan',()=>open('training'),true),btn('Workout library',()=>open('training-library'))));
-    const nutrition=el('div',{class:'coach-fieldset'},h('Nutrition',3),
+    const nutrition=el('div',{class:'coach-fieldset coach-program-nutrition'},h('Nutrition',3),
       muted((draft.nutrition.meals||[]).filter(m=>m.items.length).length+' meals · Daily template'),
       actions(btn('Edit meal plan',()=>open('nutrition'),true)),notesField('Diet guidance',draft.nutrition,'guide'));
     const [sleepField,sleepInput]=field('Sleep (hours)',{type:'number',min:.25,max:24,step:'any',
       value:draft.sleepMinutes==null?'':Number((draft.sleepMinutes/60).toFixed(2)),placeholder:'e.g. 7.5'});
     sleepInput.addEventListener('input',()=>{draft.sleepMinutes=sleepInput.value===''?null:Math.round(Number(sleepInput.value)*60);setupDirty=true;});
-    const check=el('div',{class:'coach-fieldset'},h('Daily targets',3),el('div',{class:'coach-grid'},
+    const check=el('div',{class:'coach-fieldset coach-program-targets'},h('Daily targets',3),el('div',{class:'coach-grid'},
       numberField('Steps',draft,'steps',1,100000),sleepField));
     const send=submit('Send plan');
     return panel(h(client.name+' – Plan'),
@@ -303,7 +338,7 @@
         bridge.clear(client.id);
         history.replaceState(null,'',location.pathname);
         setupDirty=false;setupDraft=null;await draw('Plan sent to '+client.name+'.');
-      });}},el('div',{class:'coach-plan-grid'},workout,el('div',{},nutrition,check)),actions(send,
+      });}},el('div',{class:'coach-plan-grid'},workout,nutrition,check),actions(send,
         btn('Reload saved plan',()=>{if(!setupDirty||confirm('Discard unsent plan edits?')){bridge.clear(client.id);history.replaceState(null,'',location.pathname);setupDraft=null;setupDirty=false;draw();}}))));
   }
   function planReadOnly(plan){
@@ -362,7 +397,7 @@
   tabs.addEventListener('click',e=>{const next=e.target.closest('button')?.dataset.view;if(next&&next!==view)switchView(next);});
   document.addEventListener('devfit:before-update',e=>{if(setupDirty||mutating)e.preventDefault();});
   addEventListener('beforeunload',e=>{if(setupDirty){e.preventDefault();e.returnValue='';}});
-  addEventListener('pagehide',()=>{epoch++;root.replaceChildren();});
+  addEventListener('pagehide',()=>{epoch++;workspaceRead?.abort();roster=[];rosterDay=null;root.replaceChildren();});
   addEventListener('pageshow',e=>{if(e.persisted)boot();});
   window.DevFitAuth.gate(()=>boot());
 })();

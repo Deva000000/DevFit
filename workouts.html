@@ -16,9 +16,9 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Training</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
-<script>if(typeof Chart==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"><\/script>')}</script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app-motion.css">
+<script src="app-charts.js"></script>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -631,10 +631,18 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function fmtDate(s){const d=new Date(s+'T12:00:00');return d.toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'});}
 
 // ---------- MODE SWITCH ----------
-let currentMode='log';
+let currentMode='log',modeSelection=0;
 document.querySelectorAll('.mode-btn').forEach(btn=>{
   btn.addEventListener('click',async()=>{
-    if(btn.dataset.mode==='progress' && !(await renderProgressView())) return;
+    const selection=++modeSelection;
+    for(const tab of document.querySelectorAll('.mode-btn'))tab.removeAttribute('aria-busy');
+    if(btn.dataset.mode==='progress'){
+      btn.setAttribute('aria-busy','true');
+      const allowed=await renderProgressView(()=>selection===modeSelection);
+      if(selection!==modeSelection)return;
+      btn.removeAttribute('aria-busy');
+      if(!allowed)return;
+    }
     currentMode=btn.dataset.mode;
     document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b===btn));
     document.getElementById('view-log').style.display     = currentMode==='log'?'':'none';
@@ -642,7 +650,7 @@ document.querySelectorAll('.mode-btn').forEach(btn=>{
     document.getElementById('view-progress').style.display= currentMode==='progress'?'':'none';
     if(currentMode==='log')      renderLog(true);
     if(currentMode==='plan')   { renderPlan(); loadPlanMeta(); renderPlanLibrary(); if(!trainerDraft)renderMesoCard(); }
-    // Progress was prepared above only after authoritative server approval.
+    // Progress is prepared only after authoritative server approval.
   });
 });
 
@@ -2152,8 +2160,9 @@ function plateauPill(exId,log,last,tip){
 
 // ---------- PROGRESS VIEW ----------
 let progChart=null;
-async function renderProgressView(){
+async function renderProgressView(isCurrent=()=>true){
   if(!window.DevFitAuth || !(await DevFitAuth.requirePro())) return false;
+  if(!isCurrent())return false;
   const sel=document.getElementById('prog-ex');
   const prev=sel.value;
   const seen=new Map();
@@ -2194,8 +2203,9 @@ function drawProgressChart(){
     <div style="font-size:11px;color:#666;margin-top:8px">Estimated 1-rep max per session (accounts for weight × reps).</div>`;
   if(progChart){progChart.destroy();progChart=null;}
   if(typeof Chart==='undefined'){
+    const loading=window.DevFitCharts?.whenReady(redrawVisibleTrainingChart);
     const canvas=document.getElementById('progChart');
-    if(canvas&&canvas.parentElement) canvas.parentElement.innerHTML='<div class="empty-msg">Chart temporarily unavailable. Your sessions and personal records are still saved.</div>';
+    if(canvas&&canvas.parentElement) canvas.parentElement.innerHTML='<div class="empty-msg">'+(loading?'Loading chart…':'Chart temporarily unavailable. Your sessions and personal records are still saved.')+'</div>';
     return;
   }
   progChart=new Chart(document.getElementById('progChart'),{
@@ -2203,6 +2213,9 @@ function drawProgressChart(){
     data:{labels:points.map(p=>p.date.slice(5)),datasets:[{label:'Est. 1RM (kg)',data:points.map(p=>p.e),borderColor:'#cc0000',backgroundColor:'rgba(204,0,0,0.12)',fill:true,tension:0.25,pointRadius:4,pointBackgroundColor:'#cc0000'}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Est. 1RM '+points[c.dataIndex].e+'kg ('+points[c.dataIndex].w+'kg × '+points[c.dataIndex].r+' reps)'}}},scales:{y:{beginAtZero:false,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}
   });
+}
+function redrawVisibleTrainingChart(){
+  if(currentMode==='progress')drawProgressChart();
 }
 
 // ============ STRAVA-STYLE EXPORT ============

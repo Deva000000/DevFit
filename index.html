@@ -66,6 +66,15 @@
   details.setup-card>summary::after{content:'▸';margin-left:auto;color:rgba(255,255,255,0.72);transition:transform .2s}
   details.setup-card[open]>summary::after{transform:rotate(90deg)}
   details.setup-card .setup-body{padding:0 14px 14px}
+  html .df-app #progress-layout[data-program-editor]{display:block}
+  #progress-layout[data-program-editor] > .progress-workspace,#progress-layout[data-program-editor] #today-overview{display:none}
+  #progress-layout[data-program-editor] > .progress-context{display:block;max-width:640px;margin-inline:auto}
+  #program-goals-screen h2{font-size:var(--app-section-heading);margin:0}
+  #program-goals-screen header{margin-bottom:12px}
+  #program-goals-screen header p{color:var(--app-muted);margin:4px 0 0}
+  #program-goals-screen .setup-body{display:grid;gap:8px}
+  #program-goals-screen .section-label{display:block}
+  #program-goals-screen .btn{justify-self:start}
 
   /* FRONT DASHBOARD — interactive condition snapshot */
   .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -444,11 +453,11 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- TODAY OVERVIEW — front-page snapshot -->
   <div class="progress-layout" id="progress-layout" data-progress-view="daily">
-  <aside class="progress-context" aria-label="Today and program">
+  <aside class="progress-context" aria-label="Today’s overview">
   <div class="card today-ov" id="today-overview">
     <div class="ov-head">
       <div><div class="ov-title">Today Overview</div><time id="ov-date" class="ov-date"></time></div>
-      <button class="ov-viewall" type="button" onclick="showProgSection('daily');var n=document.getElementById('prog-subnav');if(n)n.scrollIntoView({behavior:'smooth',block:'start'});">View all</button>
+      <button class="ov-viewall" id="ov-log-today" type="button" onclick="logTodayMetric(null,this)" hidden>Log today</button>
     </div>
     <div class="ov-grid">
       <div class="ov-tile">
@@ -494,42 +503,23 @@ html.nosplash #devfit-splash{display:none!important}
     </div>
   </div>
 
-  <!-- TRAINING STATUS — readiness + your routine schedule -->
-  <div class="card train-status" id="train-status">
-    <div class="section-label" style="margin:0 0 8px">Training status</div>
-    <div class="ts-body">
-      <div class="ts-ring">
-        <svg viewBox="0 0 78 78"><circle class="ts-ring-bg" cx="39" cy="39" r="35"/><circle class="ts-ring-fg" id="ts-ring-fg" cx="39" cy="39" r="35"/></svg>
-        <div class="ts-ring-ic" id="ts-ring-ic">—</div>
-      </div>
-      <div class="ts-info">
-        <div class="ts-status" id="ts-status">—</div>
-        <div class="ts-reason" id="ts-reason"></div>
-      </div>
-    </div>
-    <div class="ts-foot">
-      <div class="ts-cyc" id="ts-cycle" hidden><b id="ts-cycle-n"></b> workouts this cycle</div>
-      <div class="ts-nextline" id="ts-nextline"></div>
-    </div>
-  </div>
-
-  <!-- CLIENT INFO + GOAL (collapsible — day-1 setup, not needed daily) -->
-  <details class="setup-card" id="setup-card">
-    <summary><span class="setup-copy"><strong>Program setup</strong><small>Weights · duration · step &amp; sleep goals</small></span></summary>
+  <!-- Settings opens this editor separately from the Progress dashboard. -->
+  <section class="card" id="program-goals-screen" aria-labelledby="program-goals-title" hidden>
+    <header><h2 id="program-goals-title" tabindex="-1">Program &amp; goals</h2><p>Changes save as you edit. Existing logs are kept.</p></header>
     <div class="setup-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div>
-        <div class="section-label" style="margin-bottom:5px;">Start weight (kg)</div>
+        <label for="startWeight" class="section-label" style="margin-bottom:5px;">Start weight (kg)</label>
         <input style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;" id="startWeight" placeholder="e.g. 80" type="number" step="0.1" inputmode="decimal" onblur="saveProgramField(this);render()">
       </div>
       <div>
-        <div class="section-label" style="margin-bottom:5px;">Target weight (kg)</div>
+        <label for="goalInput" class="section-label" style="margin-bottom:5px;">Target weight (kg)</label>
         <input style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;" id="goalInput" placeholder="e.g. 70" type="number" step="0.1" inputmode="decimal" onblur="saveProgramField(this);render()">
       </div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div>
-        <div class="section-label" style="margin-bottom:5px;">Program duration</div>
+        <label for="programDuration" class="section-label" style="margin-bottom:5px;">Program duration</label>
         <select style="width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;cursor:pointer;" id="programDuration" onchange="changeProgramDuration()">
           <option value="4">4 weeks</option>
           <option value="8" selected>8 weeks</option>
@@ -538,14 +528,17 @@ html.nosplash #devfit-splash{display:none!important}
         </select>
       </div>
       <div>
-        <div class="section-label" style="margin-bottom:5px;">Program start (Week 1 Mon)</div>
+        <label for="programStart" class="section-label" style="margin-bottom:5px;">Program start (Monday)</label>
         <input style="width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#f3f4f6;color:#555;outline:none;" id="programStart" type="date" readonly aria-readonly="true">
       </div>
     </div>
     <div style="margin-bottom:10px;">
-      <div class="section-label" style="margin-bottom:5px;">Daily step goal</div>
+      <label for="targetSteps" class="section-label" style="margin-bottom:5px;">Daily step goal</label>
       <input style="width:100%;box-sizing:border-box;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;" id="targetSteps" placeholder="10000" type="number" step="500" inputmode="numeric" onblur="saveProgramField(this);render()">
-      <div style="font-size:10.5px;color:#aaa;margin-top:5px;line-height:1.4">Sleep is scored against the medical optimal of 7–9 hours.</div>
+    </div>
+    <div>
+      <label for="targetSleep" class="section-label" style="margin-bottom:5px;">Daily sleep goal (hours)</label>
+      <input id="targetSleep" class="program-sleep-input" placeholder="8" type="number" min="0.5" max="24" step="0.5" inputmode="decimal" onblur="if(this.validity.valid){saveProgramField(this);render();}">
     </div>
     <div>
       <div class="section-label" style="margin-bottom:5px;">Goal type</div>
@@ -559,16 +552,17 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="program-managed-copy"><b id="program-managed-title">Weeks managed automatically</b><span id="program-managed-sub">Your program expands from its start date. Logged history is never removed.</span></div>
       <button type="button" class="btn program-new" onclick="openNewProgram()">Start new program</button>
     </div>
+    <a class="btn daily-editor-done" href="settings.html#program-settings-title">Done · back to Settings</a>
     </div><!-- /setup-body -->
-  </details>
+  </section>
 
   </aside>
   <main class="progress-workspace" aria-label="Progress log">
   <!-- PROGRESS SUB-TAB NAV -->
   <nav class="prog-subnav" id="prog-subnav">
-    <button type="button" data-sec="daily" class="active" onclick="showProgSection('daily')">Daily</button>
-    <button type="button" data-sec="weekly" onclick="showProgSection('weekly')">Weekly</button>
-    <button type="button" data-sec="analytics" onclick="showProgSection('analytics')">Analytics</button>
+    <button type="button" data-sec="daily" class="active" aria-pressed="true" onclick="showProgSection('daily')">Daily</button>
+    <button type="button" data-sec="weekly" aria-pressed="false" onclick="showProgSection('weekly')">Weekly</button>
+    <button type="button" data-sec="analytics" aria-pressed="false" onclick="showProgSection('analytics')">Analytics</button>
   </nav>
 
   <!-- One week control; Free accounts keep the date caption without navigation. -->
@@ -1513,7 +1507,6 @@ dailyDialog.addEventListener('input',e=>{
     if(cell)paintDailyValue(cell,key,week,day);
   }
   renderTodayOverview();
-  if(key==='sleep')renderTrainingStatus();
 });
 dailyDialog.addEventListener('close',()=>{
   const context=dailyEdit;
@@ -1693,15 +1686,16 @@ function renderTodayOverview(){
   set('ov-st-v',fmt(m.steps));set('ov-st-s',m.steps===null?'Not logged':percent+'% of goal');bar('ov-st-b',percent);
   const sleepGoal=Number(appData.targetSleep)>0?Number(appData.targetSleep):8;
   set('ov-sl-v',fmt(m.sleep));set('ov-sl-u',m.sleep===null?'':'h');
-  set('ov-sl-s',m.sleep===null?'Not logged':fmt(sleepGoal)+' h target');bar('ov-sl-b',m.sleep===null?0:m.sleep/sleepGoal*100);
+  set('ov-sl-s',m.sleep===null?'Not logged':m.sleep>=sleepGoal?'Sleep target met':fmt(sleepGoal)+' h target');bar('ov-sl-b',m.sleep===null?0:m.sleep/sleepGoal*100);
   const canLogToday=m.day>=DevFitDaily.localDay(programStartDate())&&m.day<=DevFitDaily.localDay(weekDayDate(totalWeeks-1,6));
+  document.getElementById('ov-log-today').hidden=!canLogToday;
   for(const [id,value] of [['cal',m.calories],['wt',m.weight],['st',m.steps],['sl',m.sleep]]){
     document.getElementById('ov-'+id+'-log').hidden=value!==null||(id!=='cal'&&!canLogToday);
     document.getElementById('ov-'+id+'-b').parentElement.hidden=value===null;
   }
 }
 
-function logTodayMetric(key){
+function logTodayMetric(key,trigger=document.activeElement){
   // Daily switches synchronously; keep focus within the tap gesture on iOS.
   showProgSection('daily');
   const today=DevFitDaily.localDay();
@@ -1710,56 +1704,16 @@ function logTodayMetric(key){
   renderTabs();
   render();
   const row=dailyRows.querySelector('tr.is-today');
-  if(row)openDailyEditor(Number(row.dataset.day),key,document.querySelector('#'+({bw:'ov-wt',steps:'ov-st',sleep:'ov-sl'}[key])+'-log'));
+  if(row)openDailyEditor(Number(row.dataset.day),key,trigger);
 }
 
-function renderTrainingStatus(){
-  const statusEl=document.getElementById('ts-status'); if(!statusEl) return;
-  const ringFg=document.getElementById('ts-ring-fg');
-  const ringIc=document.getElementById('ts-ring-ic');
-  const reasonEl=document.getElementById('ts-reason');
-  const nextLine=document.getElementById('ts-nextline');
-  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const CIRC=220;
-
-  // Today's sleep is context, not a medical assessment or a training prescription.
-  const {sleep:s,day}=todaySnapshot();
-  const target=Number(appData.targetSleep)>0?Number(appData.targetSleep):8;
-  let label, reason, color, fill, glyph;
-  if(s===null){label='No sleep logged';reason='Log last night’s sleep to compare it with your target.';color='#8590a3';fill=0;glyph='–';}
-  else if(s<target){label='Below sleep target';reason=s+' h logged · '+target+' h target';color='#bb892b';fill=s/target;glyph='–';}
-  else {label='Sleep target met';reason=s+' h logged · '+target+' h target';color='#27a869';fill=1;glyph='✓';}
-  statusEl.textContent=label;
-  reasonEl.textContent=reason;
-  ringIc.textContent=glyph; ringIc.style.color=color;
-  if(ringFg){ ringFg.style.stroke=color; ringFg.style.strokeDashoffset=String(CIRC*(1-fill)); }
-
-  // Workout cycle: count distinct plan workouts logged in the CURRENT cycle.
-  // Walk newest→oldest; a repeat marks the previous cycle. Follows the user's
-  // own plan order and tolerates skips — it just suggests the next undone one.
-  let plan=[], sessions=[];
-  try{ const t=JSON.parse(localStorage.getItem('devfitTrainingV1')||'{}'); plan=(t.plan&&t.plan.workouts)||[]; sessions=t.sessions||[]; }catch(e){}
-  const logged=l=>l.sets&&l.sets.some(x=>(Number(x.reps)||0)>0||(Number(x.weight)||0)>0||(Number(x.min)||0)>0||(Number(x.km)||0)>0);
-  const N=plan.length;
-  const cycleEl=document.getElementById('ts-cycle-n');
-  document.getElementById('ts-cycle').hidden=!N;
-  if(!N){ cycleEl.textContent=''; nextLine.innerHTML='<a class="ts-empty" href="workouts.html">Set up your workouts in Training</a>'; return; }
-  const done=sessions.filter(se=>se.date<=day&&se.logs&&se.logs.some(logged)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  const cycleSet=new Set();
-  for(const se of done){
-    if(!plan.find(w=>w.id===se.workoutId)) continue;   // ignore deleted workouts
-    if(cycleSet.has(se.workoutId)) break;               // hit the previous cycle
-    cycleSet.add(se.workoutId);
-    if(cycleSet.size>=N) break;                         // full cycle done
-  }
-  const completed=cycleSet.size;
-  if(cycleEl) cycleEl.textContent=completed+'/'+N;
-  if(completed>=N){
-    nextLine.innerHTML='▸ Next: <span>'+esc(plan[0].name||'(unnamed)')+'</span> · new cycle';
-  } else {
-    const next=plan.find(w=>!cycleSet.has(w.id));
-    nextLine.innerHTML='▸ Next: <span>'+esc((next&&next.name)||'(unnamed)')+'</span>';
-  }
+function showProgramEditor(){
+  const editing=location.hash==='#program-goals';
+  const layout=document.getElementById('progress-layout');
+  layout.toggleAttribute('data-program-editor',editing);
+  document.getElementById('program-goals-screen').hidden=!editing;
+  layout.querySelector('.progress-context').setAttribute('aria-label',editing?'Program settings':'Today’s overview');
+  if(editing)document.getElementById('program-goals-title').focus({preventScroll:true});
 }
 
 const MEAS_FIELDS=['waist','chest','arms','thighs','hips'];
@@ -1918,15 +1872,10 @@ async function showProgSection(sec){
   if(target) target.classList.add('active');
   document.querySelectorAll('#prog-subnav button').forEach(b=>{
     b.classList.toggle('active', b.dataset.sec===sec);
+    b.setAttribute('aria-pressed',String(b.dataset.sec===sec));
   });
   try{ localStorage.setItem('devfit_progSection', sec); }catch(e){}
-  // The front dashboard (Today Overview + Training Status) is the Daily landing
-  // visual only — hide it on Weekly/Analytics so those focus on their own content.
-  const showDash = (sec==='daily');
-  ['today-overview','train-status'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el) el.style.display = showDash ? '' : 'none';
-  });
+  document.getElementById('today-overview').style.display=sec==='daily'?'':'none';
   // Charts live in the Analytics section — Chart.js needs a visible container to size correctly
   if(sec==='analytics') setTimeout(updateChart, 30);
 }
@@ -2033,7 +1982,6 @@ function render(){
   bindMeasurements();
   renderExtraCards();
   renderTodayOverview();
-  renderTrainingStatus();
   renderProgramHistory();
   updateChart();
 }
@@ -2541,6 +2489,8 @@ try{
   const savedSection=localStorage.getItem('devfit_progSection')||'daily';
   showProgSection(isPro()?savedSection:'daily');
 }catch(e){ showProgSection('daily'); }
+showProgramEditor();
+window.addEventListener('hashchange',showProgramEditor);
 showCountdown();
 scheduleAccessCheck();
 // Cloud sync — runs after localStorage render so UI is never blocked
@@ -2599,12 +2549,12 @@ function runProgressSync(){
 })(function(){ startFirstRun(); runProgressSync(); });
 // Re-sync when PWA returns to foreground (covers backgrounded mobile app)
 document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible'){renderTodayOverview();renderTrainingStatus();runProgressSync();}
+  if(document.visibilityState==='visible'){renderTodayOverview();runProgressSync();}
 });
 window.addEventListener('storage',e=>{if(e.key==='devfitNutritionV2')renderTodayOverview();});
 setInterval(()=>{
   if(!document.hidden&&document.getElementById('ov-date')?.dateTime!==DevFitDaily.localDay()){
-    renderTodayOverview();renderTrainingStatus();
+    renderTodayOverview();
   }
 },60_000);
 </script>

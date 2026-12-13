@@ -11,7 +11,7 @@
     self_invite:'You can’t invite your own account. Enter your client’s DevFit sign-in email.',
     conflict:'This item changed. Refresh before publishing again.',
     seat_limit:'No client slots available. Cancel an unused invitation in Clients, or ask the DevFit owner to raise the limit in Admin → Trainers.',
-    team_required:'Save your team name in Setup before inviting clients.',
+    team_required:'Save your trainer profile in Plans before inviting clients.',
     already_connected:'Disconnect from your current trainer before joining another team.',
     coach_busy:'Too many requests. Wait a minute and try again.',
     coach_unavailable:'Coaching is temporarily unavailable. Please try again.'

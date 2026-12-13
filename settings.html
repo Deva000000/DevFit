@@ -346,6 +346,13 @@ html.nosplash #devfit-splash{display:none!important}
     <a href="settings.html" class="active">Settings</a>
   </nav>
 
+  <div class="group-title" id="program-settings-title">Program &amp; goals</div>
+  <div class="card">
+    <p class="card-sub">Manage your weight, step and sleep goals, plus your program length. Your daily logs stay in Progress.</p>
+    <a class="df-flow-action" href="index.html#program-goals">Edit program &amp; goals</a>
+    <a class="df-flow-action" href="nutrition.html#nutrition-targets">Edit nutrition targets</a>
+  </div>
+
   <!-- ============================ GUIDE ============================ -->
   <div class="group-title">How DevFit works</div>
   <div class="card" id="card-guide">
@@ -354,15 +361,15 @@ html.nosplash #devfit-splash{display:none!important}
          needs to know what to DO today, not what the app contains. -->
     <div class="section-label">New here? Do these three things</div>
     <div class="bill-steps" style="margin-top:2px">
-      <div class="bill-step"><div class="n">1</div><div class="tx"><b>Set your target.</b> Open <b>Progress → Program setup</b> and enter your start weight, goal weight and how many weeks you're giving it. Everything else in the app measures against this.</div></div>
+      <div class="bill-step"><div class="n">1</div><div class="tx"><b>Set your target.</b> Open <b>Settings → Program &amp; goals</b> to adjust your start weight, goal weight and program length. Editing these goals keeps your existing logs.</div></div>
       <div class="bill-step"><div class="n">2</div><div class="tx"><b>Build one workout.</b> Go to <b>Training → Edit Plan</b>, add a routine (say "Push"), and add a few exercises with target sets × reps. You only have to do this once.</div></div>
       <div class="bill-step"><div class="n">3</div><div class="tx"><b>Log today.</b> Enter this morning's bodyweight on <b>Progress</b>, tick off your sets under <b>Training → Log Session</b>, and add your meals in <b>Nutrition</b>. That's the daily habit — about two minutes.</div></div>
     </div>
-    <div class="card-sub" style="margin-bottom:18px">Log for one week and the app starts telling you things you can't see day to day — whether your weight is genuinely moving, whether your lifts are climbing, and whether you're eating enough to recover.</div>
+    <div class="card-sub" style="margin-bottom:18px">Regular logs make it easier to compare weight, workouts and nutrition over time.</div>
 
     <div class="section-label">What each tab does</div>
     <div class="guide-list" style="margin-top:2px">
-      <div class="guide-item"><div class="gi-ic" style="background:rgba(47,158,87,0.16);color:#4ade80">◉</div><div class="gi-tx"><b>Progress — your home tab</b>Log <b>bodyweight, steps and sleep</b> each day. <b>Today Overview</b> shows them against your goals. <b>Training Status</b> reads last night's sleep and your recent workload to tell you whether you're recovered enough to train hard today, and which routine is due next. The <b>Daily / Weekly / Analytics</b> tabs at the top switch between logging today, reviewing the week, and seeing your trend.</div></div>
+      <div class="guide-item"><div class="gi-ic" style="background:rgba(47,158,87,0.16);color:#4ade80">◉</div><div class="gi-tx"><b>Progress — your home tab</b>Tap <b>Log today</b> to enter weight, steps and sleep. Use the <b>Daily log</b> to edit a specific day, or switch to <b>Weekly</b> and <b>Analytics</b> to review your progress.</div></div>
 
       <div class="guide-item"><div class="gi-ic" style="background:rgba(204,0,0,0.16);color:#ff6b6b">▦</div><div class="gi-tx"><b>Training — plan it, then log it</b>Two modes. <b>Edit Plan</b> is where you build routines and add moves — strength (sets × reps) or cardio (duration, distance, and sport-specific stats like rounds or goals). <b>Log Session</b> is where you fill in what you actually did. The <b>Last</b> column beside each set shows what you hit last time, so you always know what to beat, and a pill under each exercise tells you if your total volume went up, down or stayed flat. Save routines you reuse with <b>plan libraries</b>, and export the whole program as a PDF.</div></div>
 
@@ -632,7 +639,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <div class="footer">
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.102.3
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.102.5
   </div>
 
 
@@ -1420,14 +1427,6 @@ paintThemeToggle();
 // collapsible section so the page stays short — tap a header to expand it.
 (function collapsibleGroups(){
   try{
-    // Billing is the first settings group and opens by default so payment and
-    // receipt history never get buried under profile/appearance controls.
-    var billing=document.getElementById('billing-group-title');
-    var first=document.querySelector('.group-title');
-    if(billing&&first&&billing!==first){
-      var plan=document.getElementById('card-plan'),usage=document.getElementById('card-usage'),parent=first.parentNode;
-      parent.insertBefore(billing,first);if(plan)parent.insertBefore(plan,first);if(usage)parent.insertBefore(usage,first);
-    }
     var titles=[].slice.call(document.querySelectorAll('.group-title'));
     titles.forEach(function(t,idx){
       var body=document.createElement('div'); body.className='settings-group-body';
@@ -1435,18 +1434,33 @@ paintThemeToggle();
       while(el && !el.classList.contains('group-title')){ var nx=el.nextElementSibling; body.appendChild(el); el=nx; }
       t.parentNode.insertBefore(body, el);
       t.classList.add('group-toggle');
-      var chev=document.createElement('span'); chev.className='group-chev'; chev.textContent='▾'; t.appendChild(chev);
-      // All groups collapsed by default — tap a header to open it (max compact).
-      var open=t.id==='billing-group-title';
-      body.style.display=open?'':'none'; t.classList.toggle('collapsed',!open);
+      body.id='settings-section-'+idx;
+      t.setAttribute('role','button'); t.tabIndex=0;
+      t.setAttribute('aria-controls',body.id); t.setAttribute('aria-expanded','false');
+      var chev=document.createElement('span'); chev.className='group-chev'; chev.textContent='▾'; chev.setAttribute('aria-hidden','true'); t.appendChild(chev);
+      body.style.display='none'; t.classList.add('collapsed');
       t.addEventListener('click', function(){
         var hidden = body.style.display==='none';
         body.style.display = hidden ? '' : 'none';
         t.classList.toggle('collapsed', !hidden);
+        t.setAttribute('aria-expanded',String(hidden));
       });
+      t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click();}});
     });
+    function openLinkedGroup(){
+      var hash=location.hash;
+      var billingHash=['#payment-checkout','#billing-history'].includes(hash);
+      var params=new URLSearchParams(location.search);
+      var id=billingHash||params.has('payment_order')||params.has('payment_cancelled')?'billing-group-title':
+        ['#program-settings-title','#support-group-title','#reports-group'].includes(hash)?hash.slice(1):'';
+      var target=id&&document.getElementById(id);
+      if(target?.classList.contains('collapsed'))target.click();
+      if(hash==='#billing-history')document.getElementById('billing-history').open=true;
+      if(billingHash)requestAnimationFrame(function(){document.getElementById(hash.slice(1))?.scrollIntoView({block:'start'});});
+    }
+    openLinkedGroup();
+    window.addEventListener('hashchange',openLinkedGroup);
     var supportTitle=document.getElementById('support-group-title');
-    if(location.hash==='#support-group-title'&&supportTitle&&supportTitle.classList.contains('collapsed'))supportTitle.click();
     var supportLink=document.getElementById('footer-support-link');
     if(supportLink)supportLink.addEventListener('click',function(){
       if(supportTitle&&supportTitle.classList.contains('collapsed'))supportTitle.click();

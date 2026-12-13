@@ -350,6 +350,7 @@ html.nosplash #devfit-splash{display:none!important}
         <input type="date" class="inp log-date" id="log-date" aria-label="Workout log date">
         <button type="button" class="log-date-lock" id="log-date-lock" style="display:none">Today 🔒</button>
       </div>
+      <p id="training-cycle-summary" class="df-flow-note" hidden></p>
       <div class="training-picker" id="training-picker" hidden>
         <div class="training-picker-top">
           <label for="log-workout">Workout</label>
@@ -367,8 +368,11 @@ html.nosplash #devfit-splash{display:none!important}
         <span class="sb-main">Share today's win</span>
         <span class="sb-sub" id="share-btn-sub">Tap to make your card</span>
       </button>
-      <button class="reset-btn" id="del-session-btn" style="display:none">&#128465; Delete this day's log</button>
-      <button class="reset-btn" id="reset-history-btn">&#8634; Reset session history</button>
+      <details class="df-flow-disclosure">
+        <summary>Manage session history</summary>
+        <button class="reset-btn" id="del-session-btn" style="display:none">Delete selected session</button>
+        <button class="reset-btn" id="reset-history-btn">Reset session history</button>
+      </details>
     </div>
   </div>
 
@@ -1746,6 +1750,24 @@ document.getElementById('del-session-btn').addEventListener('click',()=>{
   toast('Log deleted');
 });
 
+function renderTrainingCycle(date,choices){
+  const summary=document.getElementById('training-cycle-summary');
+  const workouts=data.plan.workouts;
+  const assigned=choices.find(w=>isAssignedWorkout(w.id)&&!w.history);
+  summary.hidden=date!==todayStr()||(!assigned&&!workouts.length);
+  if(summary.hidden)return;
+  if(assigned){summary.textContent='Today’s coach workout: '+(assigned.name||'Coach workout');return;}
+  const ids=new Set(workouts.map(w=>w.id)),completed=new Set();
+  for(const session of data.sessions.filter(s=>s.date<=date&&ids.has(s.workoutId)&&s.logs?.some(logHasData))
+    .sort((a,b)=>b.date.localeCompare(a.date))){
+    if(completed.has(session.workoutId))break;
+    completed.add(session.workoutId);
+    if(completed.size===ids.size)break;
+  }
+  const next=workouts.find(w=>!completed.has(w.id))||workouts[0];
+  summary.textContent=completed.size+' / '+workouts.length+' workouts this cycle · Next in plan: '+(next.name||'Unnamed workout');
+}
+
 function renderLog(jumpToLast){
   // Log session + share (light/dark) are FREE; transparent theme is locked elsewhere
   const picker=document.getElementById('training-picker');
@@ -1771,11 +1793,13 @@ function renderLog(jumpToLast){
   shareBtn.style.display='none';
 
   const choices=logWorkouts(date);
+  renderTrainingCycle(date,choices);
   picker.hidden=choices.length===0;
   if(!choices.length){
     workoutSelect.replaceChildren();
     currentSession=null;
-    area.innerHTML='<div class="session-empty">No workouts in your plan yet.<br><br>Switch to <strong>Edit Plan</strong> to create one.</div>';
+    area.innerHTML='<div class="session-empty"><p>Create a workout or load one from your library to start logging sets.</p><button type="button" class="training-picker-action">Open workout plan</button></div>';
+    area.querySelector('button').addEventListener('click',()=>document.querySelector('.mode-btn[data-mode="plan"]').click());
     return;
   }
 

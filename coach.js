@@ -173,7 +173,10 @@
     });
     return panel(el('div',{class:'coach-toolbar'},h('Team activity'),el('div',{class:'coach-actions',style:'margin:0'},dateInput(),btn('Refresh',()=>boot()))),
       el('div',{class:'coach-counts'},counters.map(([k,s])=>el('div',{},el('strong',{},live.filter(c=>c.training===k).length),s))),
-      live.length?list:muted('No connected clients yet. Manage invitations in Clients.'),
+      live.length?list:el('div',{class:'coach-empty-next'},
+        muted(home.trainer.team?'Invite a client. After they accept, you can send their plan and review shared logs here.'
+          :'Set up your trainer profile before inviting a client.'),
+        btn(home.trainer.team?'Manage invitations':'Set up trainer profile',()=>switchView(home.trainer.team?'clients':'setup'),true)),
       muted('Activity is based on synced logs in Malaysia time. No workout logged does not mean a session was missed.'));
   }
   function invitationPanel(){
@@ -191,7 +194,7 @@
       open.setAttribute('aria-expanded',String(canInvite&&inviteOpen));
       controls.replaceChildren(...(canInvite
         ?(inviteOpen?[invitationForm(()=>{inviteOpen=false;paint();open.focus();})]:[])
-        :[muted('Save your trainer profile in Setup before inviting clients.'),actions(btn('Go to Setup',()=>switchView('setup')))]));
+        :[muted('Save your trainer profile before inviting clients.'),actions(btn('Set up trainer profile',()=>switchView('setup')))]));
     }
     toolbar.append(open);
     out.append(toolbar,muted('Client slot limit: '+home.trainer.seats+'. Active clients and pending invitations both use slots.'),controls);

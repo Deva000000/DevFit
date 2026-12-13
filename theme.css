@@ -1656,14 +1656,8 @@ html[data-theme] .df-app .group-title.group-toggle,html:not([data-theme]) .df-ap
   .df-app .devfit-bottomnav{inline-size:clamp(28.375rem,35vw,32rem)}
 }
 
-/* Tablets pair the context cards. Desktop puts the activity log on the same
-   row, without copying controls or moving the user's data between views. */
-@media (min-width:42rem) and (max-width:59.999rem){
-  .progress-layout[data-progress-view="daily"] > .progress-context{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--app-space-3);align-items:start
-  }
-  .progress-context > #setup-card{grid-column:1/-1}
-}
+/* Desktop puts the activity log beside Today's overview; narrower screens
+   keep the same reading order as the source. */
 @media (min-width:60rem){
   .progress-layout[data-progress-view="daily"],.df-app .nutrition-diary{
     display:grid;grid-template-columns:minmax(18rem,.95fr) minmax(0,2.05fr);
@@ -1738,11 +1732,7 @@ html[data-theme] .df-app .nutrition-diary.card,html:not([data-theme]) .df-app .n
   box-sizing:border-box;width:32px;height:44px;min-height:44px;display:grid;place-items:center;
   background:transparent!important;border:0!important;padding:0;border-radius:7px;color:var(--app-muted)!important
 }
-.df-app #meals-wrap .meal-add{width:44px;color:var(--app-accent)!important}
-.df-app #meals-wrap .meal-add span{
-  display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--app-active-tint);
-  font-size:19px;line-height:1;font-weight:600
-}
+.df-app #meals-wrap .meal-add{width:auto;min-width:64px;padding-inline:4px;white-space:nowrap;color:var(--app-accent)!important}
 .df-app #meals-wrap .meal-item{padding:6px 4px 6px 39px;background:transparent!important;border-color:var(--app-line)}
 .df-app #meals-wrap .mi-info{min-width:0}
 .df-app .nutrition-diary .add-meal-btn{min-height:44px;text-transform:none;border:0!important;background:transparent!important;color:var(--app-accent)!important;font-weight:650;text-align:start}
@@ -1825,4 +1815,22 @@ html .df-training #add-workout-btn{
   textarea{
     font-size:16px !important;
   }
+}
+
+/* Contextual actions share one treatment so secondary options stay easy to find. */
+.df-app .df-flow-action{
+  display:inline-flex;align-items:center;justify-content:start;min-height:var(--app-hit);
+  padding:0 8px;background:none;border:0;border-radius:var(--app-input-radius);
+  text-decoration:none;color:var(--app-accent);font:650 var(--app-control-text)/1.3 var(--app-font);cursor:pointer;
+}
+.df-app :is(.df-flow-action,#ov-log-today,#training-cycle-summary,#program-goals-screen)[hidden]{display:none!important}
+.df-app .df-flow-action:focus-visible,.df-app .group-toggle:focus-visible{outline:2px solid var(--app-focus);outline-offset:2px}
+.df-app .df-flow-note{margin:0;padding:4px 0;color:var(--app-muted);font-size:var(--app-control-text);overflow-wrap:anywhere}
+.df-app .df-flow-disclosure{margin-block-start:12px;border-top:1px solid var(--app-line);color:var(--app-muted);font-size:var(--app-control-text)}
+.df-app .df-flow-disclosure summary{padding-block:12px;cursor:pointer}
+.df-app .nutrition-date-context{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 4px}
+.df-app .nutrition-date-context .nutrition-week{margin-inline:auto}
+.df-app .program-sleep-input{
+  width:100%;min-height:var(--app-hit);padding:8px 12px;border:1px solid var(--app-line);border-radius:var(--app-input-radius);
+  background:var(--app-field);color:var(--app-ink);
 }

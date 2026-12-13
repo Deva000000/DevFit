@@ -297,17 +297,13 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- SLICER TABS -->
   <div class="diet-slicer">
-    <button class="ds-tab active" data-pane="today" type="button">Today</button>
-    <button class="ds-tab" data-pane="trends" type="button">Trends</button>
-    <button class="ds-tab" data-pane="targets" type="button">Targets</button>
+    <button class="ds-tab active" data-pane="today" type="button" aria-pressed="true">Diary</button>
+    <button class="ds-tab" data-pane="trends" type="button" aria-pressed="false">Trends</button>
+    <button class="ds-tab" data-pane="targets" type="button" aria-pressed="false">Targets</button>
   </div>
 
   <!-- ===== TODAY PANE ===== -->
   <div class="diet-pane" id="pane-today">
-    <details class="card coach-meals" id="coach-meals" hidden>
-      <summary>Your coach’s meal plan</summary>
-      <div id="coach-meal-list"></div>
-    </details>
     <div class="card nutrition-diary">
       <div class="nutrition-diary-summary">
       <div class="date-bar">
@@ -315,13 +311,14 @@ html.nosplash #devfit-splash{display:none!important}
         <input type="date" id="date-pick" aria-label="Nutrition date">
         <button id="next-day" aria-label="Next day">›</button>
       </div>
-      <div id="diet-week-badge" class="nutrition-week"></div>
+      <div class="nutrition-date-context"><div id="diet-week-badge" class="nutrition-week"></div><button class="df-flow-action" id="diet-today" type="button" hidden>Back to today</button></div>
       <div class="cal-summary">
         <div class="nutrition-energy">
           <div class="nutrition-energy-copy">
             <h2 class="cal-remain-lbl" id="cal-remain-lbl">Energy logged</h2>
             <div class="cal-summary-main"><span class="cal-remain-num" id="cal-remain-num">0</span><span class="nutrition-unit">kcal</span></div>
             <div class="cal-summary-eq" id="cal-summary-eq">Set a calorie target to track what’s left.</div>
+            <button class="df-flow-action" id="diet-set-targets" type="button" hidden>Set nutrition targets</button>
           </div>
           <div class="nutrition-ring" id="cal-ring" role="img" aria-label="No calorie target">
             <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -337,6 +334,10 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="nutrition-diary-log">
       <section class="nutrition-meals" aria-labelledby="nutrition-meals-title">
         <div class="nutrition-meals-heading"><h2 id="nutrition-meals-title">Meals</h2><span id="nutrition-meals-total"></span></div>
+        <details class="card coach-meals" id="coach-meals" hidden>
+          <summary>Your coach’s meal plan</summary>
+          <div id="coach-meal-list"></div>
+        </details>
         <div id="meals-wrap"></div>
       </section>
       <button class="add-meal-btn" id="add-meal-btn" type="button">+ Add Meal</button>
@@ -909,6 +910,17 @@ document.getElementById('date-pick').value=currentDate;
 
 document.getElementById('prev-day').addEventListener('click',()=>shiftDate(-1));
 document.getElementById('next-day').addEventListener('click',()=>shiftDate(1));
+document.getElementById('diet-today').addEventListener('click',()=>{
+  if(trainerDraft)return;
+  currentDate=todayStr();
+  document.getElementById('date-pick').value=currentDate;
+  renderDay();
+  document.getElementById('date-pick').focus();
+});
+document.getElementById('diet-set-targets').addEventListener('click',()=>{
+  const tab=document.querySelector('.ds-tab[data-pane="targets"]');
+  tab.click();tab.focus();
+});
 document.getElementById('date-pick').addEventListener('change',e=>{
   if(trainerDraft)return;
   currentDate=e.target.value||todayStr();
@@ -917,7 +929,7 @@ document.getElementById('date-pick').addEventListener('change',e=>{
 
 function shiftDate(delta){
   if(trainerDraft)return;
-  const d=new Date(currentDate);
+  const d=new Date(currentDate+'T12:00:00');
   d.setDate(d.getDate()+delta);
   currentDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   document.getElementById('date-pick').value=currentDate;
@@ -936,7 +948,9 @@ function weekOfDate(dateStr){ const s=progStart(); if(!s) return null; const d=n
 function renderDay(){
   ensureDay(currentDate);
   const wb=document.getElementById('diet-week-badge');
-  if(wb){ const wk=weekOfDate(currentDate); wb.textContent = wk===null ? '' : (wk<0 ? 'Before program start' : 'Program Week '+(wk+1)); }
+  if(wb){ const wk=weekOfDate(currentDate); wb.textContent=(currentDate===todayStr()?'Today':'Food diary')+
+    (wk===null?'':wk<0?' · Before program start':' · Week '+(wk+1)); }
+  document.getElementById('diet-today').hidden=trainerDraft||currentDate===todayStr();
   renderSummary();
   renderMeals();
   renderAssignedMeals();
@@ -988,6 +1002,7 @@ function renderSummary(){
   const m=getDayMacros(currentDate);
   const tCal=Number(data.targets.cal);
   const hasCalT=Number.isFinite(tCal)&&tCal>0;
+  document.getElementById('diet-set-targets').hidden=trainerDraft||hasCalT;
 
   const numEl=document.getElementById('cal-remain-num');
   const lblEl=document.getElementById('cal-remain-lbl');
@@ -1011,7 +1026,7 @@ function renderSummary(){
   } else {
     numEl.textContent=m.cal.toLocaleString();
     lblEl.textContent='Energy logged';
-    eqEl.textContent='Set a calorie goal in Targets.';
+    eqEl.textContent='Log meals with or without a target.';
   }
 
   // macro bars
@@ -1070,7 +1085,7 @@ function renderMeals(){
           '<span class="meal-kcal">'+mealKcal(meal)+' kcal</span>'+
           saveBtn+
           '<button class="meal-del" type="button" data-meal="'+meal.id+'" aria-label="Delete '+label+'">&times;</button>'+
-          '<button class="meal-add" type="button" data-meal="'+meal.id+'" aria-label="Add food to '+label+'"><span aria-hidden="true">+</span></button>'+
+          '<button class="meal-add" type="button" data-meal="'+meal.id+'" aria-label="Add food to '+label+'">+ Add food</button>'+
         '</div>'+
       '</div>'+
       items+
@@ -1466,12 +1481,15 @@ if(trainerDraft){
   } catch(e){}
 })();
 
-// Slicer tabs: Today / Trends / Targets
+// Diary / Trends / Targets
 (function bindSlicer(){
   document.querySelectorAll('.ds-tab').forEach(tab=>{
     tab.addEventListener('click',()=>{
       const pane=tab.dataset.pane;
-      document.querySelectorAll('.ds-tab').forEach(t=>t.classList.toggle('active',t===tab));
+      document.querySelectorAll('.ds-tab').forEach(t=>{
+        t.classList.toggle('active',t===tab);
+        t.setAttribute('aria-pressed',String(t===tab));
+      });
       document.querySelectorAll('.diet-pane').forEach(p=>{ p.hidden = (p.id!=='pane-'+pane); });
       // Charts must (re)render while their canvas is visible, else they size to 0
       if(pane==='trends') renderTrend();
@@ -1479,6 +1497,11 @@ if(trainerDraft){
       window.scrollTo(0,0);
     });
   });
+  function openLinkedTargets(){
+    if(!trainerDraft&&location.hash==='#nutrition-targets')document.querySelector('.ds-tab[data-pane="targets"]').click();
+  }
+  openLinkedTargets();
+  window.addEventListener('hashchange',openLinkedTargets);
 })();
 </script>
 

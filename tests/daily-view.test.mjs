@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import '../daily-view.js';
 const D=globalThis.DevFitDaily;
+test('goal ring uses the last real weigh-in and handles both directions without counting future entries',()=>{
+  const p={startWeight:80,goal:75,goalType:'loss',bw:[[80,78.5,'',75]]};
+  assert.deepEqual(D.weightGoal(p,'2026-11-30','2026-12-02'),
+    {latest:78.5,date:'2026-12-01',age:1,baseline:80,target:75,percent:30,reached:false});
+  assert.equal(D.weightGoal(p,'2026-11-30','2026-12-03').reached,true);
+  assert.equal(D.weightGoal({startWeight:70,goal:75,bw:[[69]]},'2026-11-30','2026-11-30').percent,0);
+  assert.equal(D.weightGoal({startWeight:70,goal:75,bw:[[74.99]]},'2026-11-30','2026-11-30').percent,99);
+  assert.equal(D.weightGoal({startWeight:70,goal:70,bw:[[70]]},'2026-11-30','2026-11-30').percent,null);
+  assert.equal(D.weightGoal(p,'2026-11-30','2026-11-29').latest,null);
+  assert.equal(D.weightGoal({startWeight:80,goal:75},'2026-11-30','2026-11-30').percent,null);
+});
 test('weekly summaries group steps, distinguish missing data from zero, and never change the stored entry',()=>{
   assert.equal(D.formatMetric('steps','16000'),'16,000');
   assert.equal(D.formatMetric('steps',100000),'100,000');

@@ -344,6 +344,7 @@ html.nosplash #devfit-splash{display:none!important}
     <a href="index.html#log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Daily Log</span></a>
     <a href="nutrition.html"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 7 5 11a5 5 0 1 1-10 0c0-4 4-7 5-11z"/></svg><span>Nutrition</span></a>
     <a href="workouts.html"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M2 10v4M22 10v4M6 12h12"/></svg><span>Training</span></a>
+    <a data-coach-tab href="coach.html" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m4 9v-2a4 4 0 0 0-3-4"/></svg><span>Coaching</span></a>
     <a href="settings.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg><span>Profile</span></a>
   </nav>
   </div>
@@ -372,7 +373,6 @@ html.nosplash #devfit-splash{display:none!important}
   <!-- ============================ PERSONAL ============================ -->
   <section class="card profile-coaching" id="profile-coaching" data-profile-standalone aria-labelledby="profile-coaching-title" hidden>
     <h2 id="profile-coaching-title">Coaching</h2>
-    <a class="df-flow-action" data-coach-profile="trainer" href="coach.html" hidden>Coach workspace</a>
     <a class="df-flow-action" data-coach-profile="client" href="coach.html?view=client" hidden>My Trainer</a>
   </section>
   <div class="group-title">Account &amp; personalization</div>
@@ -391,6 +391,12 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="section-label" style="margin-bottom:5px;">Display name</div>
       <input id="clientNameInput" type="text" placeholder="Your name" style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;outline:none;box-sizing:border-box;" onblur="saveClientName()">
     </div>
+      <form id="home-greeting-form" class="support-field" style="margin-top:12px">
+      <label class="section-label" style="display:block;margin-bottom:5px" for="home-greeting-name">Name used on Home</label>
+      <input id="home-greeting-name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name or nickname">
+      <button type="submit" class="df-flow-action">Save name</button>
+      <span id="home-greeting-status" role="status"></span>
+    </form>
     <div class="cloud-note">
       <svg viewBox="0 0 24 24"><path d="M20 17.6A4 4 0 0 0 18 10a6 6 0 0 0-11.6-1.6A4.5 4.5 0 0 0 6 17.6"/><path d="M9 13l2 2 4-4"/></svg>
       <div>Supported records are saved to your signed-in account whenever DevFit is online.</div>
@@ -693,6 +699,22 @@ if(window.DevFitAuth){
     if(!user.email || !user.approved){ window.location.href = 'login.html'; }
   }catch(e){ window.location.href = 'login.html'; }
 }
+
+(function bindHomeGreeting(){
+  const input=document.getElementById('home-greeting-name');
+  const status=document.getElementById('home-greeting-status');
+  const read=()=>{try{input.value=localStorage.getItem('devfit_greetingName')||'';}catch(_){}};
+  read();
+  window.addEventListener('devfit:greeting-restored',()=>{if(document.activeElement!==input)read();});
+  document.getElementById('home-greeting-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    try{
+      localStorage.setItem('devfit_greetingName',input.value.trim().replace(/\s+/g,' ').slice(0,40));
+      window.DevFitDB?.backupPrefs?.();
+      status.textContent='Name saved';
+    }catch(_){status.textContent='Could not save your name';}
+  });
+})();
 
 // ---------- SHARE CARD PREFERENCES ----------
 (function bindSharePrefs(){

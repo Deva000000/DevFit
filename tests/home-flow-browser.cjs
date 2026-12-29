@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const { readFileSync }=require('node:fs');
 const { join, basename }=require('node:path');
-const { chromium }=require(process.env.DEVFIT_PLAYWRIGHT_MODULE||'playwright');
+const playwright=require(process.env.DEVFIT_PLAYWRIGHT_MODULE||'playwright');
 
 const origin='http://127.0.0.1:47106';
 const root=join(__dirname,'..');
@@ -12,7 +12,9 @@ const readData=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('progress
 async function screen(page,selector){ await page.locator(selector).waitFor({state:'visible'}); }
 
 (async()=>{
-  const browser=await chromium.launch({headless:true,executablePath:process.env.DEVFIT_CHROME});
+  const engine=process.env.DEVFIT_BROWSER||'chromium';
+  const browser=await playwright[engine].launch({headless:true,executablePath:process.env.DEVFIT_BROWSER_EXE||
+    (engine==='chromium'?process.env.DEVFIT_CHROME:undefined)});
   async function fixture(options={}){
     const context=await browser.newContext({viewport:options.viewport||{width:390,height:844},
       timezoneId:'Asia/Kuala_Lumpur',deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'});
@@ -36,7 +38,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       sessionStorage.setItem('devfit_splash_shown','1');
       if(sessionStorage.getItem('home-qa-fixture'))return;
       sessionStorage.setItem('home-qa-fixture','1');
-      localStorage.setItem('devfit_user',JSON.stringify({email:'fixture@example.test'}));
+      localStorage.setItem('devfit_user',JSON.stringify({email:'fixture@example.test',name:'Alex Tan'}));
       localStorage.setItem('devfit_theme',theme);
       if(!returning)return;
       const now=new Date();
@@ -44,7 +46,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       now.setDate(now.getDate()-day);
       const start=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
       const weights=Array(7).fill('');weights[day]='72.5';
-      localStorage.setItem('progressLog2',JSON.stringify({startWeight:'71',programStart:start,bw:[weights],steps:[Array(7).fill('')]}));
+      localStorage.setItem('progressLog2',JSON.stringify({startWeight:'71',goal:'75',goalType:'gain',programStart:start,bw:[weights],steps:[Array(7).fill('')]}));
       localStorage.setItem('devfit_welcomed_fixture@example.test','1');
     },{theme:options.theme||'dark',returning:!!options.returning});
     const page=await context.newPage(), errors=[];
@@ -63,7 +65,10 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       assert.equal(await page.locator('#week-tabs').isVisible(),false);
       const dock=page.locator('.devfit-bottomnav');
       const tabs=['Home','Daily Log','Nutrition','Training','Profile'];
-      assert.deepEqual(await dock.locator('a').allTextContents(),tabs);
+      assert.deepEqual(await dock.locator('a:visible').allTextContents(),tabs);
+      assert.equal(await page.locator('#home-title').textContent(),'Hello, Alex');
+      assert.equal(await page.locator('#home-ring-value').textContent(),'38%');
+      const homeDockBounds=await dock.boundingBox();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       if(process.env.DEVFIT_QA_SCREENSHOTS)await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-home-'+theme+'.png')});
       await page.locator('[data-home-metric=steps]').click();
@@ -81,6 +86,8 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       await dock.getByRole('link',{name:'Daily Log'}).click();
       await screen(page,'#daily-log-title');
       assert.equal(await dock.locator('[aria-current=page]').textContent(),'Daily Log');
+      if(process.env.DEVFIT_QA_SCREENSHOTS&&theme==='dark')
+        await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-log-dark.png')});
       assert.equal(await page.locator('#home-title').isVisible(),false);
       await page.locator('.history-destinations a[href="#progress"]').click();
       await screen(page,theme==='light'?'#sec-weekly.active':'#progress-intro');
@@ -95,7 +102,8 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       await dock.getByRole('link',{name:'Profile'}).click();
       await screen(page,'#program-settings-title');
       assert.equal(await page.title(),'DevFit — Profile');
-      assert.deepEqual(await dock.locator('a').allTextContents(),tabs);
+      assert.deepEqual(await dock.locator('a:visible').allTextContents(),tabs);
+      assert.deepEqual(await dock.boundingBox(),homeDockBounds);
       assert.equal(await page.locator('#program-settings-title').getAttribute('aria-expanded'),'true');
       if(process.env.DEVFIT_QA_SCREENSHOTS&&theme==='dark')
         await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-profile-dark.png')});
@@ -104,15 +112,23 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       assert.equal(await dock.locator('[aria-current=page]').textContent(),'Profile');
       assert.equal(await page.locator('#home-title').isVisible(),false);
       assert.deepEqual(await readData(page),edited,'Opening Program settings does not rewrite logs');
+      await dock.getByRole('link',{name:'Home'}).click();
+      await screen(page,'#home-title');
+      assert.equal(await dock.count(),1);
+      assert.deepEqual(await dock.boundingBox(),homeDockBounds);
       assert.deepEqual(errors,[]);
       await context.close();
     }
     const fresh=await fixture();
+    await screen(fresh.page,'#onb-name-title');
+    await fresh.page.locator('#onb-name').fill('Maya');
+    await fresh.page.getByRole('button',{name:'Continue',exact:true}).click();
     await screen(fresh.page,'#onb-welcome-h');
     await fresh.page.getByRole('button',{name:'Explore first'}).click();
     assert.equal(await readData(fresh.page),null,'Exploring writes no program');
     await fresh.page.reload();
     assert.equal(await fresh.page.locator('#onb-overlay').isVisible(),false);
+    assert.equal(await fresh.page.locator('#home-title').textContent(),'Hello, Maya');
     assert.deepEqual(fresh.errors,[]);
     await fresh.context.close();
 
@@ -128,12 +144,15 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
     const coaching=await fixture({returning:true,coachRoles:{trainer:true,client:true}});
     await coaching.page.locator('.devfit-bottomnav a[href="settings.html"]').click();
     await screen(coaching.page,'#profile-coaching');
-    assert.equal(await coaching.page.locator('#profile-coaching a:visible').count(),2);
-    assert.equal(await coaching.page.locator('.devfit-bottomnav a').count(),5);
+    assert.deepEqual(await coaching.page.locator('#profile-coaching a:visible').allTextContents(),['My Trainer']);
+    assert.equal(await coaching.page.locator('.devfit-bottomnav a:visible').count(),6);
+    assert.equal(await coaching.page.locator('.devfit-bottomnav [data-coach-tab]').isVisible(),true);
     assert.deepEqual(coaching.errors,[]);
     await coaching.context.close();
 
     const guided=await fixture();
+    await guided.page.locator('#onb-name').fill('Maya');
+    await guided.page.getByRole('button',{name:'Continue',exact:true}).click();
     await guided.page.getByRole('button',{name:/Build muscle/}).click();
     await guided.page.getByRole('button',{name:'Continue',exact:true}).click();
     await guided.page.getByRole('button',{name:'Start tracking',exact:true}).click();

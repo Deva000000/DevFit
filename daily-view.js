@@ -55,5 +55,27 @@
     }
     return latest;
   }
-  root.DevFitDaily=Object.freeze({localDay,entry,limits,formatMetric,overview,latestSessionDate});
+  // Compare only recorded weights dated on or before today. A ring describes
+  // distance from the starting point, not the pace or quality of progress.
+  function weightGoal(progress,start,day){
+    const rows=Array.isArray(progress?.bw)?progress.bw:[];
+    const startDay=ordinal(start), end=ordinal(day);
+    const baseline=entry(progress?.startWeight,limits.bw);
+    const target=entry(progress?.goal,limits.bw);
+    let latest=null, date=null, age=null;
+    for(let i=Math.min(end-startDay,rows.length*7-1);i>=0;i--){
+      latest=entry(rows[Math.floor(i/7)]?.[i%7],limits.bw);
+      if(latest!==null){
+        date=new Date((startDay+i)*86400000).toISOString().slice(0,10);
+        age=end-startDay-i;
+        break;
+      }
+    }
+    const directional=baseline!==null&&target!==null&&baseline!==target&&progress?.goalType!=='maintain';
+    const percent=latest===null||!directional?null:
+      Math.round(Math.max(0,Math.min(1,(latest-baseline)/(target-baseline)))*100);
+    const reached=latest!==null&&directional&&(target>baseline?latest>=target:latest<=target);
+    return {latest,date,age,baseline,target,percent:percent===100&&!reached?99:percent,reached};
+  }
+  root.DevFitDaily=Object.freeze({localDay,entry,limits,formatMetric,overview,latestSessionDate,weightGoal});
 })(typeof window==='undefined'?globalThis:window);

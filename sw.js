@@ -68,11 +68,11 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "ee7807b5a23e4d6833e9c3e97a978ce99294067c0f2cc6c2148d3f654f0fcd68",
   "./install.html": "99a875a7cb7acca9cd90b37efb90bc086b55bfc5546df325dc3662addbc6c9fb",
-  "./index.html": "1cdb1005cb520851c3a29e6b920ad0f831ee16f934d95844e0a7c9c80e1a7d46",
-  "./nutrition.html": "ad4dd2db570539ad3d17a3f92bcb68a577a3b232524cbdcf98b7de6bd30a8063",
-  "./workouts.html": "1e34031c05d02bc46cb62c7f01763ef8545ca97c1f0ddc1a5f424ffece13faf0",
-  "./settings.html": "1575956cbd22e059cc39af481c008ef70183416c8616e241d01a6ed30cbf72fc",
-  "./coach.html": "7f6d866f1614f4ff4eefd0fedbb78c3942624f275801459461a9d86ecb2d4b43",
+  "./index.html": "6c86d78fc93fd9f5a05db5a6ec70b1c0ec1649bb2e848d2eb93ab4f0f0d311e1",
+  "./nutrition.html": "d8e6c93081ce479b6a9b8fb5b542025e9ffd5f5f090454a2f900a52916c69bed",
+  "./workouts.html": "41a4a3ca21c6a2b40d9a53551ce2af50a4a5000d4d623057d0f3de966ca9cecd",
+  "./settings.html": "b47977e1d80762f513686f1492db60a8f2f6d1038b721b250568748b5f242f88",
+  "./coach.html": "ca57e0929b76b6d12898c6219909f04a2b048084fb7d72bc2480c7f873e26511",
   "./landing.html": "6c3b82006efb63f548148f1a6de84dadf0d21ab9465da3b9c43dbd8f5e41dc81",
   "./pricing.html": "490dff659ed4ee1c4be811a59a320b28281663f7aa910a1850e618309754cae0",
   "./privacy.html": "4cd64619c0c2e43216bf9b320279a63502bf66aced7a3f230259d99e3889a415",
@@ -86,8 +86,8 @@ const SHELL_HASHES = {
   "./logo-white.png": "f00ce5f5601efb53416e3595d9f7a982ab8d0b3eca07a2a10e130aee5088c4a8",
   "./favicon.svg": "f43214851b39639310e47edfde2cf27649248571cdc35d01f2d05c4b7ec26f17",
   "./favicon.ico": "9db4466a0ca79e01e2a45d89768958307290e913268d037df37a6337da2b9ee5",
-  "./devfit-db.js": "be4d69bcae29356b62da785a3d00759c44bb3bf451c9e6a4ec1b3024cbd7a8bc",
-  "./devfit-auth.js": "24591a74395d20cd0ed5b1cacd8ff5171ad078df55e60619fd2919766560f2a8",
+  "./devfit-db.js": "811ffaf17698bfca5bde07ef20455ccfbdc24a3a3c443825c783d1786cce4b39",
+  "./devfit-auth.js": "6977a20098bba66c44286c28667d9e38cfe3146b09cf1296441ad02e5950d150",
   "./billing-ui.js": "082d94eb926aa5a96814b7966e05708f019bad41d02a2929731967d0690a8a70",
   "./qr-billing-ui.js": "c20680e00ff7c15bd10075abbfc18736ba2557078c2efd6d09f5170adbafc639",
   "./input-limits.js": "05b91043997e9c813f4390115c6d1db37f30e97a398855faabb8b6cd58b7521b",
@@ -100,22 +100,22 @@ const SHELL_HASHES = {
   "./foods-bulk.js": "938c82feb73b34349b58b21cdc01e00501aad4a26b68b84222299ac5683c241f",
   "./scoring.js": "358935ba7ce8d349dea4678e1c500e83c4b34b1f0b9979bd63eabf6382eda89c",
   "./progress-model.js": "5ea50691b1dbf62cafab657074928b8d086893f919175c2a0d28ec9ca4487eb1",
-  "./daily-view.js": "355294b6939b8192e23f5715f39983a297423d34d964abaa9d1451937e3cd2c5",
+  "./daily-view.js": "d5034fc04d2d1cc3ed3fbd64b927c64f7155ac0089899a68ea1a428728c347c0",
   "./report-engine.js": "bf996dac117eba05986907dab6de918e77a8b6e8d541db196a374223ff1f96b5",
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
-  "./theme.css": "c6b68565ac23c3d9f2becc72db77c528200ad9174c533dd7c8505d3f680eb2a3",
-  "./app-ui.js": "a0ba268728884ccc0126a51a28bbad4c59f1aaf5522a27d8c243f27e262b7260",
-  "./app-motion.css": "96a28b6c0e851b18a88733bb30f4e3e3de6b971a8ca523fa4d63ed21669339d3",
+  "./theme.css": "5b9e5ca017759f03af566239d827bdef82b44e2a7471f1b1db97d4b9dd80c0a9",
+  "./app-ui.js": "693a508e088d05f266c47abebf571778574d9090c296e6f78d47cb1fc20fff8f",
+  "./app-motion.css": "6726432f1669e7ea13731aa776b008b659c1d5dfb9d1fe7cc80b454b6191f7bb",
   "./app-charts.js": "17ca8ee65b6aeeebc8a06c025257c6edfe69d182b7b0e8ced47efe65ec6b2bf3",
   "./coach.css": "a1dbcd500cb56833f5f45974c65f8c98fd791a7671994f60a41594c103eda56f",
-  "./coach-api.js": "8168ffefb287bb0ecf104362f303f31abbedb41350dab61e6bf1d83946c8f2c3",
+  "./coach-api.js": "e7a086141db5c072eee840089f8adf78c109b6e261a1ca3394dadd35a47b2f9c",
   "./coach-plan-bridge.js": "96021cccaaa6984154ba4b3c334acb30ad025e6d439e656c9d0a9c9ec4432879",
   "./notifications.js": "66cbe90d1337d6c5f1bdd299cfa177ff89041908cee7eecf5d784012f29b0e05",
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "f53c916a6d6d8f4c9eed8969f917ca77eda10cde2ed2a549b9a4997c1cab3fd0"
 };
-const RELEASE_ID = "c9a7be47baa85aefd4f06a7a5b2fdd5858ab901842fe637999f8ffd9cf5c2ec7";
+const RELEASE_ID = "fda3a1c4d348b57156430b6393c5df6efcb3ee5a10b05ccb14a3d2ddc08a9b0b";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

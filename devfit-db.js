@@ -922,7 +922,7 @@
   // We mirror them to the cloud under a 'prefs' row and restore any that are
   // missing locally — non-destructive, so a fresher local value always wins.
   const PREF_KEYS = [
-    'devfit_displayName', 'devfit_cardioGoalKm', 'devfit_cardioSessGoal',
+    'devfit_displayName', 'devfit_greetingName', 'devfit_cardioGoalKm', 'devfit_cardioSessGoal',
     'devfit_trendRange', 'devfit_progSection', 'devfit_theme', 'devfit_shareFont'
   ];
 
@@ -945,10 +945,17 @@
       const row = ((r && r.rows) || []).filter(function (x) { return x.data_type === 'prefs'; })[0];
       if (!row || !row.data) return;
       rememberCloud('prefs', row.data, row.updated_at, r.syncProtocol);
+      let restoredGreeting=false;
       Object.keys(row.data).forEach(function (k) {
         if (PREF_KEYS.indexOf(k) < 0) return;
-        try { if (localStorage.getItem(k) == null) localStorage.setItem(k, row.data[k]); } catch (e) {}
+        try {
+          if (localStorage.getItem(k) == null) {
+            localStorage.setItem(k, row.data[k]);
+            if(k==='devfit_greetingName')restoredGreeting=true;
+          }
+        } catch (e) {}
       });
+      if(restoredGreeting)window.dispatchEvent(new Event('devfit:greeting-restored'));
     } catch (e) {}
   }
 

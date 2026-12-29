@@ -21,6 +21,7 @@
   const navKey='devfit_coaching_nav_v1';
   const nav=document.querySelector('.devfit-bottomnav');
   const coachPage=Boolean(document.getElementById('coach-content'));
+  const draftId=new URLSearchParams(location.search).get('coachDraft');
   const sameAccount=()=>Boolean(owner&&owner===account()&&window.DevFitAuth?.getToken());
   let navRequest=null;
   let rolesNow=null,assignmentRequest=null,assignmentListener=null;
@@ -55,13 +56,31 @@
     }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
   }
   function paintNavigation(roles){
-    const coaching=document.getElementById('profile-coaching');
-    if(!coaching)return;
+    const tab=nav?.querySelector('[data-coach-tab]');
     const allowed=Boolean(roles&&sameAccount());
     const trainer=allowed&&Boolean(roles.trainer), client=allowed&&Boolean(roles.client);
-    coaching.querySelector('[data-coach-profile="trainer"]').hidden=!trainer;
+    if(tab){
+      const active=trainer&&(coachPage||Boolean(draftId));
+      const profile=nav.querySelector('a[href="settings.html"]');
+      tab.hidden=!trainer;
+      tab.href=trainer&&draftId?'coach.html?planDraft='+encodeURIComponent(draftId):'coach.html';
+      nav.toggleAttribute('data-coach-visible',trainer);
+      tab.classList.toggle('active',active);
+      if(active)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');
+      if(coachPage&&profile){
+        profile.classList.toggle('active',!active);
+        if(active)profile.removeAttribute('aria-current');else profile.setAttribute('aria-current','page');
+      }
+      if(draftId&&active){
+        nav.querySelectorAll('a.active:not([data-coach-tab])').forEach(a=>{
+          a.classList.remove('active');a.removeAttribute('aria-current');
+        });
+      }
+    }
+    const coaching=document.getElementById('profile-coaching');
+    if(!coaching)return;
     coaching.querySelector('[data-coach-profile="client"]').hidden=!client;
-    coaching.hidden=!trainer&&!client;
+    coaching.hidden=!client;
   }
   function rememberNavigation(roles){
     if(!sameAccount())return;

@@ -61,7 +61,20 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       await screen(page,'#home-title');
       assert.equal(await page.title(),'DevFit — Home');
       const initial=await readData(page);
-      assert.equal(await page.locator('#home-checklist-count').textContent(),'1 of 4 logged');
+      assert.equal(await page.locator('#home-checklist-count').textContent(),'1 of 3 logged');
+      // Seed food and training to check the dashboard summaries.
+      await page.evaluate(()=>{
+        const day=DevFitDaily.localDay();
+        localStorage.setItem('devfitNutritionV2',JSON.stringify({targets:{cal:2000,p:150},days:{[day]:{meals:[{items:[{cal:700,p:40}]}]}}}));
+        localStorage.setItem('devfitTrainingV1',JSON.stringify({plan:{workouts:[{id:'a',name:'Push',exercises:[{}]},{id:'b',name:'Pull',exercises:[{},{}]}]},
+          sessions:[{workoutId:'a',date:'2020-01-01',logs:[]}]}));
+        renderTodayOverview();
+      });
+      assert.equal(await page.locator('#home-cal-value').textContent(),'1,300');
+      assert.equal(await page.locator('#home-cal-unit').textContent(),'kcal left');
+      assert.equal(await page.locator('[data-home-macro=p] dd').textContent(),'40 / 150 g');
+      assert.equal(await page.locator('#home-training-name').textContent(),'Pull');
+      assert.equal(await page.locator('#home-training-link').textContent(),'Start workout');
       assert.equal(await page.locator('#week-tabs').isVisible(),false);
       const dock=page.locator('.devfit-bottomnav');
       const tabs=['Home','Daily Log','Nutrition','Training','Profile'];

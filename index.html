@@ -76,76 +76,88 @@
   #progress-layout[data-destination="progress"] #sec-daily,
   #progress-layout[data-destination="progress"][data-progress-view="daily"] #week-tabs,
   #progress-layout [hidden].home-screen,#progress-intro[hidden]{display:none!important}
-  .home-heading{margin:20px 0 18px;color:var(--app-ink)}
-  .home-heading h1{font-size:clamp(25px,4vw,30px);line-height:1.2;margin:4px 0;letter-spacing:-.02em}
-  .home-heading :is(time,p),.home-workout p,#home-log-note,#progress-intro p{
-    color:var(--app-muted);font-size:14px;line-height:1.5
-  }
-  .home-today{display:grid;gap:16px;align-items:start}
-  .df-app .home-today .card{margin:0;padding:18px;border-radius:var(--app-card-radius,18px)}
-  .home-today h2,#progress-intro h2{font-size:18px;line-height:1.3;margin:0 0 6px;font-weight:650}
-  .home-primary{
-    display:inline-flex;align-items:center;justify-content:center;min-height:48px;
-    font-size:16px;font-weight:700;padding:8px 18px;margin-top:16px;border-radius:12px;
-    color:#fff;background:#b91822;text-decoration:none;text-align:center
-  }
-  .home-primary:hover{background:#a5121c}
-  .home-checklist>header{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
-  #home-checklist-count{color:var(--app-muted);font-size:14px}
-  .home-metrics{list-style:none;padding:0;margin:3px 0 0}
-  .home-metrics li+li{border-top:1px solid var(--app-line)}
+  .home-heading{margin:0 2px 14px;color:var(--app-ink)}
+  .home-heading time{display:block;color:var(--app-muted);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .home-heading h1{font-size:clamp(28px,6vw,40px);font-weight:700;line-height:1.15;margin:4px 0 0;letter-spacing:-.035em;overflow-wrap:anywhere}
+  .home-workout p,#home-log-note,#progress-intro p{color:var(--app-muted);font-size:14px;line-height:1.5}
+  .home-today{display:grid;gap:12px;align-items:start}
+  .df-app .home-today .card{margin:0;padding:14px 18px}
+  html[data-theme="light"] .df-app .home-today .card{border:1px solid var(--app-line)!important}
+  .home-today h2,#progress-intro h2{font-size:18px;line-height:1.3;margin:0;font-weight:650;letter-spacing:-.01em}
+  .home-today h2{color:var(--app-muted);font-size:13px;letter-spacing:.02em}
+  .home-today .card>header{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;min-height:20px}
+  .home-today .card>header .df-flow-action{margin:-12px 0;padding-inline:0}
+  .home-today p{margin:2px 0 0}
+  .home-train-body{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-top:8px}
+  .home-train-body>div{flex:1 1 9rem;min-width:0}
+  .home-train-body p{color:var(--app-muted);font-size:13px;line-height:1.45}
+  .home-train-name,.home-fuel-value{display:block;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
+  .home-fuel-value{margin-top:6px;font-size:clamp(38px,10.5vw,48px);line-height:1.05;font-variant-numeric:tabular-nums}
+  .home-fuel-value small{margin-left:8px;font-size:15px;font-weight:600;letter-spacing:0;color:var(--app-muted)}
+  .home-fuel[data-over] .home-fuel-value{color:var(--app-accent)}
+  .home-bar{height:6px;margin-top:8px;border-radius:3px;background:var(--app-line);overflow:hidden}
+  .home-bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--app-accent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .home-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 0}
+  .home-macros dt{color:var(--app-muted);font-size:12px}
+  .home-macros dd{margin:0;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+  .home-macros .home-bar{height:3px;margin-top:4px}
+  .home-macros .home-bar i{background:var(--app-ink)}
+  #home-checklist-count{color:var(--app-muted);font-size:13px}
+  .home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:12px 0 0}
   [data-home-metric]{
-    display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;
-    color:var(--app-ink);background:none;border:0;width:100%;min-height:48px;padding:6px 2px;
-    text-align:left;text-decoration:none;font:inherit;font-size:16px;cursor:pointer
+    display:grid;justify-items:center;gap:4px;width:100%;height:100%;min-height:92px;padding:12px 4px;border-radius:14px;
+    border:1px solid var(--app-line);background:var(--app-field);color:var(--app-ink);font:inherit;cursor:pointer
   }
-  [data-home-metric] [data-home-value]{color:var(--app-muted);font-weight:650;font-variant-numeric:tabular-nums}
-  [data-home-metric][data-logged] [data-home-value]{color:var(--app-positive)}
-  [data-home-metric]:disabled{cursor:default;opacity:.7}
-  #home-log-note{margin-top:12px}
+  [data-home-metric] svg{width:20px;height:20px;fill:none;stroke:var(--app-muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  [data-home-metric] strong{font-size:13px;font-weight:600}
+  [data-home-value]{color:var(--app-muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  [data-home-metric][data-logged] [data-home-value]{color:var(--app-ink);font-size:16px;font-weight:700}
+  [data-home-metric][data-logged] svg{stroke:var(--app-positive)}
+  [data-home-metric]:disabled{cursor:default;opacity:.6}
+  .home-primary{
+    display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px;margin-top:12px;padding:8px 18px;
+    border:0;border-radius:14px;color:#fff!important;background:var(--app-action);font:700 15px/1.3 var(--app-font);text-decoration:none;cursor:pointer
+  }
+  .home-primary:hover{filter:brightness(1.12)}
+  .home-today #home-log-note{margin-top:12px}
   #home-log-note a{color:var(--app-accent)}
-  .history-destinations{display:flex;gap:8px 20px;flex-wrap:wrap}
-  .history-destinations a{display:inline-flex;align-items:center;min-height:44px;color:var(--app-muted);font-size:16px}
-  .history-destinations a[aria-current="page"]{color:var(--app-accent);font-weight:700;text-underline-offset:4px}
-  .df-app :is(.home-primary,[data-home-metric],.history-destinations a):focus-visible{
+  .home-secondary{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:14px;
+    border:1px solid var(--app-field-line);color:var(--app-ink);font-size:15px;font-weight:650;text-decoration:none
+  }
+  .df-app :is(.home-primary,.home-secondary,[data-home-metric]){touch-action:manipulation;transition:transform .12s ease,filter .12s ease,border-color .12s ease}
+  .df-app :is(.home-primary,.home-secondary,[data-home-metric]:not(:disabled)):active{transform:scale(.975)}
+  .df-app [data-home-metric]:hover:not(:disabled){border-color:var(--app-field-line)}
+  @media(prefers-reduced-motion:reduce){.home-bar i,.home-ring-fill,.df-app :is(.home-primary,.home-secondary,[data-home-metric]){transition:none!important}}
+  .history-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin-top:12px;border-radius:14px;background:var(--app-surface)}
+  .history-destinations a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border-radius:11px;color:var(--app-muted);font-size:14px;font-weight:600;text-decoration:none}
+  .history-destinations a[aria-current="page"]{color:var(--app-ink);background:var(--app-active-tint);font-weight:700}
+  .df-app h1[tabindex="-1"]:focus,.df-app h2[tabindex="-1"]:focus{outline:none}
+  .df-app :is(.home-primary,.home-secondary,[data-home-metric],.history-destinations a):focus-visible{
     outline:2px solid var(--app-focus);outline-offset:2px
   }
   @media(min-width:760px){
-    .home-screen{max-width:1050px;margin-inline:auto}
-    .home-today{align-items:start;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+    .home-screen{max-width:960px;margin-inline:auto}
+    .home-today{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:16px}
+    .home-fuel{grid-column:2;grid-row:1/span 2;display:flex;flex-direction:column;justify-content:center}
+    .home-checklist{grid-column:1/-1}
   }
-  .home-heading h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.035em;overflow-wrap:anywhere}
-  #home-screen .card.home-goal,#progress-layout :is(.history-destinations,.daily-log,.week-picker){
-    background-image:linear-gradient(145deg,var(--app-glass-rebound),transparent 70%)!important;
-    box-shadow:inset 0 1px 0 var(--app-glass-edge)
-  }
-  #home-screen .card.home-goal{grid-column:1/-1;padding:18px}
-  .home-goal>header{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
-  .home-goal-tag,.home-goal-caption{font-size:13px;color:var(--app-muted)}
-  .home-goal-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,112px);gap:10px 14px;align-items:center;margin:12px 0}
-  .home-goal-weight{display:block;font-size:clamp(29px,8vw,46px);line-height:1.08;font-weight:750;letter-spacing:-.04em;margin:3px 0 10px}
+  .home-goal-tag{font-size:13px;color:var(--app-muted)}
+  .home-goal-main{display:flex;gap:16px;align-items:center;margin-top:10px}
+  .home-goal-main>div:last-child{min-width:0}
+  .home-goal-weight{display:block;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.04em;margin-bottom:4px;font-variant-numeric:tabular-nums}
   .home-goal-weight small{font-size:15px;letter-spacing:0;color:var(--app-muted);margin-left:4px}
-  .home-goal-ring{position:relative;aspect-ratio:1;display:grid;place-items:center;text-align:center}
+  #home-goal-target,#home-goal-note{color:var(--app-muted);font-size:13px;line-height:1.5}
+  .home-goal-main .df-flow-action{padding-inline:0}
+  .home-goal-ring[data-empty]{display:none}
+  .home-goal-ring{position:relative;flex:0 0 92px;aspect-ratio:1;display:grid;place-items:center;text-align:center}
   .home-goal-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
   .home-ring-base{stroke:var(--app-line)}
-  .home-ring-fill{stroke:var(--app-accent);stroke-linecap:round}
+  .home-ring-fill{stroke:var(--app-accent);stroke-linecap:round;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
   .home-goal-ring[data-reached] .home-ring-fill{stroke:var(--app-positive)}
   .home-ring-copy{display:grid;gap:2px;line-height:1.12}
   .home-ring-copy strong{font-size:clamp(18px,5vw,25px);font-variant-numeric:tabular-nums}
   .home-ring-copy small{font-size:11px;color:var(--app-muted)}
-  .home-goal-note{border-top:1px solid var(--app-line);padding-top:7px;display:flex;align-items:center;justify-content:space-between;gap:3px 12px;flex-wrap:wrap;color:var(--app-muted);font-size:13px}
-  .home-goal-note .df-flow-action{padding-inline:0}
-  .home-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .home-metrics li+li{border:0}
-  [data-home-metric]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:60px;padding:8px 11px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-surface);font-size:13px}
-  [data-home-metric] [data-home-value]{font-size:15px}
-  .df-app .home-today .home-workout{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:12px 14px;flex-wrap:wrap}
-  .home-workout .home-primary{min-height:44px;margin:0;padding:6px 12px;background:var(--app-raised);color:var(--app-ink);border:1px solid var(--app-line);font-size:14px}
-  .home-workout .home-primary:hover{background:var(--app-field)}
-  .history-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin-top:12px;border-radius:14px;background:var(--app-surface)}
-  .history-destinations a{justify-content:center;text-decoration:none;border-radius:11px;padding:4px 8px;font-size:15px}
-  .history-destinations a[aria-current="page"]{color:var(--app-ink);background:var(--app-active-tint)}
-  @media(min-width:760px){.home-goal-main{grid-template-columns:minmax(0,1fr) 132px}}
   #program-goals-screen h2{font-size:var(--app-section-heading);margin:0}
   #program-goals-screen header{margin-bottom:12px}
   #program-goals-screen header p{color:var(--app-muted);margin:4px 0 0}
@@ -542,10 +554,6 @@ html.nosplash #devfit-splash{display:none!important}
         <section class="card home-goal" aria-labelledby="home-goal-title">
           <header><h2 id="home-goal-title">Weight goal</h2><span class="home-goal-tag" id="home-goal-tag"></span></header>
           <div class="home-goal-main">
-            <div><span class="home-goal-caption">Latest weigh-in</span>
-              <strong class="home-goal-weight"><span id="home-latest-weight">—</span><small id="home-weight-unit" hidden>kg</small></strong>
-              <div id="home-goal-target">No target set</div>
-            </div>
             <div class="home-goal-ring" id="home-goal-ring">
               <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
                 <circle class="home-ring-base" cx="50" cy="50" r="43" stroke-width="7"/>
@@ -553,25 +561,42 @@ html.nosplash #devfit-splash{display:none!important}
               </svg>
               <div class="home-ring-copy"><strong id="home-ring-value">—</strong><small id="home-ring-label">No data yet</small></div>
             </div>
-          </div>
-          <div class="home-goal-note"><span id="home-goal-note">Log a weigh-in to get started.</span>
-            <a class="df-flow-action" id="home-goal-setup" href="#program-goals">Set weight goal</a>
-            <button type="button" class="df-flow-action" id="home-goal-log" onclick="logTodayMetric('bw',this)" hidden>Log weight</button>
+            <div>
+              <strong class="home-goal-weight"><span id="home-latest-weight">—</span><small id="home-weight-unit" hidden>kg</small></strong>
+              <div id="home-goal-target">No target set</div>
+              <div id="home-goal-note">Log a weigh-in to get started.</div>
+              <a class="df-flow-action" id="home-goal-setup" href="#program-goals">Set weight goal</a>
+            </div>
           </div>
         </section>
-        <section class="home-checklist" aria-labelledby="home-checklist-title">
-          <header><h2 id="home-checklist-title">Today’s overview</h2><span id="home-checklist-count" role="status"></span></header>
+        <section class="card home-train" aria-labelledby="home-training-title">
+          <header><h2 id="home-training-title">Today’s training</h2><span class="home-goal-tag" id="home-training-tag"></span></header>
+          <div class="home-train-body">
+            <div><strong class="home-train-name" id="home-training-name">Training</strong>
+              <p id="home-training-note">Choose or continue a workout.</p></div>
+            <a class="home-secondary" id="home-training-link" href="workouts.html">Open Training</a>
+          </div>
+        </section>
+        <section class="card home-fuel" aria-labelledby="home-fuel-title">
+          <header><h2 id="home-fuel-title">Calories</h2><a class="df-flow-action" id="home-cal-target" href="nutrition.html#nutrition-targets" hidden>Set target</a></header>
+          <strong class="home-fuel-value"><span id="home-cal-value">0</span><small id="home-cal-unit">kcal eaten</small></strong>
+          <p id="home-cal-note">Nothing logged yet today.</p>
+          <div class="home-bar" id="home-cal-bar" aria-hidden="true"><i></i></div>
+          <dl class="home-macros">
+            <div data-home-macro="p"><dt>Protein</dt><dd>0 g</dd><div class="home-bar" aria-hidden="true"><i></i></div></div>
+            <div data-home-macro="c"><dt>Carbs</dt><dd>0 g</dd><div class="home-bar" aria-hidden="true"><i></i></div></div>
+            <div data-home-macro="f"><dt>Fat</dt><dd>0 g</dd><div class="home-bar" aria-hidden="true"><i></i></div></div>
+          </dl>
+          <a class="home-primary" href="nutrition.html#meals-wrap">Add food</a>
+        </section>
+        <section class="card home-checklist" aria-labelledby="home-checklist-title">
+          <header><h2 id="home-checklist-title">Daily check-in</h2><span id="home-checklist-count" role="status"></span></header>
           <ul class="home-metrics">
-            <li><a href="nutrition.html#meals-wrap" data-home-metric="calories"><span>Meals</span><span data-home-value>Log food</span></a></li>
-            <li><button type="button" data-home-metric="weight" onclick="logTodayMetric('bw',this)"><span>Weight</span><span data-home-value>Log weight</span></button></li>
-            <li><button type="button" data-home-metric="steps" onclick="logTodayMetric('steps',this)"><span>Steps</span><span data-home-value>Log steps</span></button></li>
-            <li><button type="button" data-home-metric="sleep" onclick="logTodayMetric('sleep',this)"><span>Sleep</span><span data-home-value>Log sleep</span></button></li>
+            <li><button type="button" data-home-metric="weight" onclick="logTodayMetric('bw',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0L12 13"/></svg><strong>Weight</strong><span data-home-value>Add</span></button></li>
+            <li><button type="button" data-home-metric="steps" onclick="logTodayMetric('steps',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><strong>Steps</strong><span data-home-value>Add</span></button></li>
+            <li><button type="button" data-home-metric="sleep" onclick="logTodayMetric('sleep',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><strong>Sleep</strong><span data-home-value>Add</span></button></li>
           </ul>
           <p id="home-log-note" hidden>Today is outside your program dates. <a href="settings.html#program-settings-title">Check your program settings</a>.</p>
-        </section>
-        <section class="card home-workout" aria-labelledby="home-training-title">
-          <div><h2 id="home-training-title">Training</h2><p id="home-training-note">Choose or continue a workout.</p></div>
-          <a class="home-primary" id="home-training-link" href="workouts.html">Open Training</a>
         </section>
       </div>
     </div>
@@ -1736,11 +1761,11 @@ function renderHomeGoal(day){
   fill.setAttribute('stroke-dasharray',(g.percent||0)+' 100');
   fill.setAttribute('visibility',g.percent>0?'visible':'hidden');
   document.getElementById('home-goal-ring').toggleAttribute('data-reached',g.reached);
-  const summary=g.age===0?'Recorded today':g.date?'Last logged '+new Date(g.date+'T12:00:00').toLocaleDateString('en-MY',{day:'numeric',month:'short'}):'No weigh-ins yet';
-  const diff=g.percent!==null&&!g.reached?' · '+(Math.round(Math.abs(g.target-g.latest)*100)/100).toLocaleString('en-MY')+' kg to go':'';
-  text('home-goal-note',summary+diff);
+  document.getElementById('home-goal-ring').toggleAttribute('data-empty',g.percent===null);
+  const summary=g.age===0?'':g.date?'Last weigh-in '+new Date(g.date+'T12:00:00').toLocaleDateString('en-MY',{day:'numeric',month:'short'}):'No weigh-ins yet';
+  const diff=g.percent!==null&&!g.reached?(Math.round(Math.abs(g.target-g.latest)*100)/100).toLocaleString('en-MY')+' kg to go':'';
+  text('home-goal-note',[diff,summary].filter(Boolean).join(' · '));
   document.getElementById('home-goal-setup').hidden=g.target!==null&&g.baseline!==null;
-  document.getElementById('home-goal-log').hidden=g.target===null||g.baseline===null||loadFailed||day<ymd(programStartDate())||day>ymd(weekDayDate(totalWeeks-1,6));
 }
 
 function renderTodayOverview(){
@@ -1752,25 +1777,82 @@ function renderTodayOverview(){
   const canLog=m.day>=ymd(programStartDate())&&m.day<=ymd(weekDayDate(totalWeeks-1,6));
   document.getElementById('home-log-note').hidden=canLog||loadFailed;
   const fmt=n=>n.toLocaleString('en-MY',{maximumFractionDigits:2});
-  const metrics=[
-    ['calories','Log food',' kcal'],['weight','Log weight',' kg'],
-    ['steps','Log steps',''],['sleep','Log sleep',' h']
-  ];
+  const metrics=[['weight',' kg'],['steps',''],['sleep',' h']];
   let logged=0;
-  for(const [key,empty,unit] of metrics){
-    const row=document.querySelector('[data-home-metric="'+key+'"]');
+  for(const [key,unit] of metrics){
+    const tile=document.querySelector('[data-home-metric="'+key+'"]');
     const value=m[key], present=value!==null;
     if(present)logged++;
-    row.toggleAttribute('data-logged',present);
-    row.querySelector('[data-home-value]').textContent=present?fmt(value)+unit:empty;
-    if(row.tagName==='BUTTON')row.disabled=!canLog||loadFailed;
+    tile.toggleAttribute('data-logged',present);
+    tile.querySelector('[data-home-value]').textContent=present?fmt(value)+unit:'Add';
+    tile.disabled=!canLog||loadFailed;
   }
-  document.getElementById('home-checklist-count').textContent=logged+' of 4 logged';
-  const hasWorkout=sessionsInLastDays(1).length>0;
-  document.getElementById('home-training-note').textContent=hasWorkout
-    ?'You’ve logged a workout today. Open Training to review it or continue logging.'
-    :'Choose a workout in Training when you’re ready.';
-  document.getElementById('home-training-link').textContent=hasWorkout?'View Training':'Open Training';
+  document.getElementById('home-checklist-count').textContent=logged+' of '+metrics.length+' logged';
+  renderHomeFuel(m);
+  renderHomeTraining(m.day);
+}
+
+function renderHomeFuel(m){
+  let nutrition={};
+  try{nutrition=JSON.parse(localStorage.getItem('devfitNutritionV2')||'{}')||{};}catch(_){}
+  const day=nutrition.days?.[m.day];
+  const items=Array.isArray(day?.meals)?day.meals.flatMap(meal=>meal?.items||[]):day?[day]:[];
+  const whole=n=>Math.round(n).toLocaleString('en-MY');
+  const share=(value,target)=>(target?Math.min(100,value/target*100):0)+'%';
+  const eaten=m.calories||0,target=m.calorieTarget,left=target===null?null:Math.round(target-eaten);
+  const text=(id,value)=>{document.getElementById(id).textContent=value;};
+  text('home-cal-value',whole(left===null?eaten:Math.abs(left)));
+  text('home-cal-unit',left===null?'kcal eaten':left<0?'kcal over':'kcal left');
+  text('home-cal-note',left!==null?whole(eaten)+' eaten of '+whole(target)+' kcal'
+    :m.calories===null?'Nothing logged yet today.':'Set a target to see what’s left.');
+  document.querySelector('.home-fuel').toggleAttribute('data-over',left!==null&&left<0);
+  document.getElementById('home-cal-target').hidden=target!==null;
+  const bar=document.getElementById('home-cal-bar');
+  bar.hidden=target===null;
+  bar.firstElementChild.style.width=share(eaten,target);
+  for(const row of document.querySelectorAll('[data-home-macro]')){
+    const key=row.dataset.homeMacro;
+    const sum=items.reduce((total,item)=>total+(DevFitDaily.entry(item?.[key])||0),0);
+    const goal=DevFitDaily.entry(nutrition.targets?.[key],{min:1});
+    row.querySelector('dd').textContent=whole(sum)+(goal===null?' g':' / '+whole(goal)+' g');
+    row.querySelector('.home-bar').hidden=goal===null;
+    row.querySelector('i').style.width=share(sum,goal);
+  }
+}
+
+// Same order as Training's own auto-pick: a logged session, then the coach's
+// workout for today, then the least recently trained workout in the plan.
+let homeCoachConnection=null;
+function renderHomeTraining(today){
+  let training={};
+  try{training=JSON.parse(localStorage.getItem('devfitTrainingV1')||'{}')||{};}catch(_){}
+  const sessions=training.sessions||[],plan=training.plan?.workouts||[];
+  const done=sessionsInLastDays(1);
+  const assigned=window.DevFitCoach?.sameAccount()?window.DevFitCoachPlan?.forDay(homeCoachConnection,today):null;
+  const lastDone=w=>sessions.filter(s=>s.workoutId===w.id).map(s=>s.date).sort().pop()||'';
+  const next=assigned||plan.reduce((best,w)=>!best||lastDone(w)<lastDone(best)?w:best,null);
+  let tag='',name,note,action;
+  if(done.length){
+    tag='Done';
+    name=done.map(s=>s.workoutName||'Workout').join(', ');
+    note='Logged today. Nice work.';
+    action='View session';
+  }else if(next){
+    const count=next.exercises?.length||0;
+    tag=assigned?'From your coach':'Up next';
+    name=next.name||'Workout';
+    note=count?count+(count===1?' exercise':' exercises'):'No exercises added yet.';
+    action='Start workout';
+  }else{
+    name='No workout plan yet';
+    note='Create a plan once and your next workout shows here.';
+    action='Create plan';
+  }
+  const text=(id,value)=>{document.getElementById(id).textContent=value;};
+  text('home-training-tag',tag);
+  text('home-training-name',name);
+  text('home-training-note',note);
+  text('home-training-link',action);
 }
 
 function logTodayMetric(key,trigger=document.activeElement){
@@ -2676,10 +2758,16 @@ function runProgressSync(){
     waited+=100;
     if(ready() || waited>=5000){ clearInterval(iv); cb(); }
   },100);
-})(function(){ startFirstRun(); runProgressSync(); });
+})(function(){ startFirstRun(); runProgressSync(); runHomeSync(); });
+// The dashboard also summarizes food and training, so a new device needs both.
+function runHomeSync(){
+  if(typeof DevFitDB==='undefined') return;
+  DevFitDB.cloudSync('nutrition','devfitNutritionV2',renderTodayOverview);
+  DevFitDB.cloudSync('workouts','devfitTrainingV1',renderTodayOverview);
+}
 // Re-sync when PWA returns to foreground (covers backgrounded mobile app)
 document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible'){renderTodayOverview();runProgressSync();}
+  if(document.visibilityState==='visible'){renderTodayOverview();runProgressSync();runHomeSync();}
 });
 window.addEventListener('pageshow',()=>renderTodayOverview());
 window.addEventListener('devfit:greeting-restored',()=>renderHomeGoal(DevFitDaily.localDay()));
@@ -2939,7 +3027,11 @@ setInterval(()=>{
 nav.devfit-tabnav{display:none!important}
 </style>
 <script src="devfit-db.js"></script>
+<script src="coach-plan-bridge.js"></script>
 <script src="coach-api.js"></script>
+<script>
+window.DevFitCoach?.watchAssignment(connection=>{homeCoachConnection=connection;renderTodayOverview();});
+</script>
 <script src="devfit-pdf.js"></script>
 <script src="notifications.js"></script>
 <script src="app-ui.js"></script>

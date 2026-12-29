@@ -297,6 +297,8 @@ html.nosplash #devfit-splash{display:none!important}
     <a href="settings.html">Settings</a>
   </nav>
 
+  <h1 class="app-page-title">Nutrition</h1>
+
   <!-- SLICER TABS -->
   <div class="diet-slicer">
     <button class="ds-tab active" data-pane="today" type="button" aria-pressed="true">Diary</button>
@@ -1165,7 +1167,7 @@ function deleteMeal(mealId){
   const day=ensureDay(currentDate);
   const meal=day.meals.find(m=>m.id===mealId); if(!meal) return;
   const hasItems=(meal.items||[]).length>0;
-  if(hasItems && !confirm('Delete "'+meal.name+'" and its '+meal.items.length+' item(s)?')) return;
+  if(!confirm('Delete "'+meal.name+'"'+(hasItems?' and its '+meal.items.length+' item(s)':'')+'?')) return;
   markNutritionDeleted(currentDate+'|meal:'+mealId);
   day.meals=day.meals.filter(m=>m.id!==mealId);
   save(); renderDay();

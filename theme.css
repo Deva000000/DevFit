@@ -1401,9 +1401,10 @@ html[data-theme="light"] .df-app :is(.section-label,.section-label-dark,.ov-titl
   .df-app .daily-table :is(th,td){padding-inline:2px}
 }
 .df-app :is(.mode-switch,.diet-slicer,.prog-subnav,#coach-tabs){
-  background:var(--app-surface)!important;border:0!important;border-radius:var(--app-input-radius);
-  box-shadow:none!important;padding:2px
+  background:var(--app-surface)!important;border:0!important;border-radius:14px;
+  box-shadow:none!important;padding:4px;gap:4px
 }
+.df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button){border-radius:11px!important}
 .df-app #coach-tabs{max-width:none;margin-bottom:14px}
 .df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button){
   min-height:var(--app-hit);position:relative;box-shadow:none!important;
@@ -1413,10 +1414,7 @@ html[data-theme="light"] .df-app :is(.section-label,.section-label-dark,.ov-titl
 .df-app #coach-tabs button{font-size:var(--app-control-text);min-height:44px}
 html .df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button):not(.active,[aria-pressed="true"]){color:var(--app-muted)!important}
 html .df-app :is(.mode-btn.active,.ds-tab.active,.prog-subnav button.active,#coach-tabs button[aria-pressed="true"]){
-  background:transparent!important;color:var(--app-accent)!important;box-shadow:none!important
-}
-.df-app :is(.mode-btn.active,.ds-tab.active,.prog-subnav button.active,#coach-tabs button[aria-pressed="true"])::after{
-  content:"";display:block!important;position:absolute;inset:auto calc(50% - 10px) 4px;height:2px;border-radius:2px;background:currentColor;pointer-events:none
+  background:var(--app-active-tint)!important;color:var(--app-ink)!important;box-shadow:none!important
 }
 
 /* Flat separators and distinct input wells are intentional in both themes. */
@@ -1505,8 +1503,10 @@ html .df-app :is(.food-modal,.serving-modal,.share-modal,.ws-modal,.ds-modal,.co
   min-height:var(--app-hit);border-radius:var(--app-input-radius);font:700 var(--app-control-text)/1.2 var(--app-font);
   letter-spacing:0;text-transform:none;box-shadow:none!important
 }
-.df-app :is(.diet-share-btn,.share-btn,.support-submit,#log-save-btn){background:var(--app-action)!important;color:#fff!important}
-.df-app :is(.diet-pdf-btn,.export-btn){background:var(--app-field)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+.df-app :is(.support-submit,#log-save-btn){background:var(--app-action)!important;color:#fff!important}
+.df-app :is(.diet-share-btn,.share-btn,.diet-pdf-btn,.export-btn){
+  background:transparent!important;color:var(--app-ink)!important;border:1px solid var(--app-line)!important
+}
 .df-app :is(.diet-lib-summary,.food-modal-title,.serving-food-name,.coach-plan-summary){
   font:650 var(--app-section-heading)/1.25 var(--app-font);letter-spacing:0;text-transform:none;color:var(--app-ink)!important
 }
@@ -1573,6 +1573,10 @@ html .df-app .payment-offer-summary{
 html:has(.df-app){scroll-padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(88px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
 @media (hover:hover) and (pointer:fine){html:has(.df-app){scrollbar-gutter:stable}}
 .df-app :is(button,a,summary):focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+/* Immediate tap response everywhere; no 300ms delay or grey flash. */
+.df-app :is(button,a,summary){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.df-app :is(button,summary,.df-flow-action):active:not(:disabled){opacity:.7}
+.df-app :is(.meal-del,.mi-del){min-width:36px;min-height:44px}
 @media (prefers-reduced-motion:reduce){
   html:has(.df-app){scroll-behavior:auto!important}
   .df-app :is(.devfit-bottomnav > a,.mode-btn,.ds-tab,.prog-subnav button,#coach-tabs button){transition:none!important}
@@ -1725,13 +1729,16 @@ html[data-theme] .df-app .nutrition-diary.card,html:not([data-theme]) .df-app .n
   background:transparent!important;border:0!important;padding:0;border-radius:7px;color:var(--app-muted)!important
 }
 .df-app #meals-wrap .meal-add{width:auto;min-width:64px;padding-inline:4px;white-space:nowrap;color:var(--app-accent)!important}
+.df-app #meals-wrap .meal-del{margin-right:8px} /* keep delete away from "Add food" */
 .df-app #meals-wrap .meal-item{padding:6px 4px 6px 39px;background:transparent!important;border-color:var(--app-line)}
 .df-app #meals-wrap .mi-info{min-width:0}
 .df-app .nutrition-diary .add-meal-btn{min-height:44px;text-transform:none;border:0!important;background:transparent!important;color:var(--app-accent)!important;font-weight:650;text-align:start}
 @media(max-width:360px){
   .df-app #meals-wrap .meal-head{gap:4px}
   .df-app #meals-wrap .meal-icon{width:26px;height:26px;flex-basis:26px}
-  .df-app #meals-wrap :is(.meal-del,.meal-save){width:26px}
+  .df-app #meals-wrap :is(.meal-del,.meal-save){width:26px;min-width:26px}
+  .df-app #meals-wrap .meal-del{margin-right:0}
+  .df-app #meals-wrap .meal-name svg{display:none} /* room for the full meal name */
 }
 
 /* Training is a working sheet: group rows with whitespace and rules, not cards
@@ -1744,6 +1751,9 @@ html[data-theme] .df-app .nutrition-diary.card,html:not([data-theme]) .df-app .n
 .df-training .training-picker-action{
   padding:0 2px;min-height:32px;border:0;border-radius:4px;background:transparent;color:var(--app-accent);
   font:700 13px/1.2 'DM Sans',system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px
+}
+.df-training .session-empty .training-picker-action{
+  display:block;width:100%;min-height:44px;margin-top:14px;border-radius:12px;background:var(--app-action);color:#fff;text-decoration:none
 }
 .df-training :is(.training-picker,.training-picker-action)[hidden]{display:none!important}
 .df-training .training-select-wrap{position:relative;min-width:0}
@@ -1826,3 +1836,10 @@ html .df-training #add-workout-btn{
   width:100%;min-height:var(--app-hit);padding:8px 12px;border:1px solid var(--app-line);border-radius:var(--app-input-radius);
   background:var(--app-field);color:var(--app-ink);
 }
+
+/* A quiet header: the brand only. Each screen's own H1 names the page. */
+html .df-app:not(.coach-page) .header{background:transparent!important;padding-inline:2px;margin-block-end:4px}
+.df-app:not(.coach-page) .header :is(.app-sub,.app-title>span:nth-child(2)){display:none}
+.df-app .app-page-title{margin:8px 2px 16px;color:var(--app-ink);font:700 clamp(28px,6vw,36px)/1.15 var(--app-font);letter-spacing:-.035em}
+.df-app .progress-workspace>h1,.df-app .profile-heading h1{font-size:clamp(28px,6vw,36px);font-weight:700;letter-spacing:-.035em}
+html[data-theme="light"] .df-app .card{box-shadow:0 1px 2px #17171908,0 8px 24px #17171909!important}

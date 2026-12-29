@@ -46,7 +46,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       now.setDate(now.getDate()-day);
       const start=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
       const weights=Array(7).fill('');weights[day]='72.5';
-      localStorage.setItem('progressLog2',JSON.stringify({startWeight:'71',goal:'75',goalType:'gain',programStart:start,bw:[weights],steps:[Array(7).fill('')]}));
+      localStorage.setItem('progressLog2',JSON.stringify({startWeight:'71',goal:'75',goalType:'gain',programStart:start,targetSteps:'10000',bw:[weights],steps:[Array(7).fill('')]}));
       localStorage.setItem('devfit_welcomed_fixture@example.test','1');
     },{theme:options.theme||'dark',returning:!!options.returning});
     const page=await context.newPage(), errors=[];
@@ -83,6 +83,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       assert.equal(await page.locator('#home-ring-value').textContent(),'38%');
       const homeDockBounds=await dock.boundingBox();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'Home fits without scrolling');
       if(process.env.DEVFIT_QA_SCREENSHOTS)await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-home-'+theme+'.png')});
       await page.locator('[data-home-metric=steps]').click();
       await screen(page,'#daily-editor[open]');
@@ -90,6 +91,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       await page.locator('#daily-steps').fill('16000');
       await page.locator('#daily-editor button[type=submit]').click();
       assert.equal(await page.locator('[data-home-metric=steps] [data-home-value]').textContent(),'16,000');
+      assert.equal(await page.locator('[data-home-metric=steps]').getAttribute('data-met'),'','Reached step goal is marked');
       assert.equal(await page.locator('[data-home-metric=steps]').evaluate(e=>e===document.activeElement),true);
       const edited=await readData(page);
       const active=edited.programs.find(p=>p.id===edited.activeProgramId);
@@ -117,9 +119,12 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       assert.equal(await page.title(),'DevFit — Profile');
       assert.deepEqual(await dock.locator('a:visible').allTextContents(),tabs);
       assert.deepEqual(await dock.boundingBox(),homeDockBounds);
-      assert.equal(await page.locator('#program-settings-title').getAttribute('aria-expanded'),'true');
+      await page.locator('#program-settings-title[aria-expanded="false"]').waitFor();
+      assert.equal(await page.locator('#profile-title').textContent(),'Alex Tan');
+      assert.equal(await page.locator('#member-card').getAttribute('data-tier'),theme==='light'?'pro':'free');
       if(process.env.DEVFIT_QA_SCREENSHOTS&&theme==='dark')
         await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-profile-dark.png')});
+      await page.locator('#program-settings-title').click();
       await page.getByRole('link',{name:'Edit goals and program'}).click();
       await screen(page,'#program-goals-title');
       assert.equal(await dock.locator('[aria-current=page]').textContent(),'Profile');

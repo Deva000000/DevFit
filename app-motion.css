@@ -1,11 +1,41 @@
-/* Match the app canvas before content paints. Animate only small, live
-   surfaces; full-document snapshots were unstable in WebKit testing. */
+/* Pages slide in dock order while the page being left dims behind. Browsers
+   without view transitions simply switch, then fade the new content in. The
+   canvas colour is matched so nothing flashes between pages. */
 html{background-color:#0d0d0f}
 html[data-theme="light"]{background-color:#f2f2f4}
 @media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .df-app .devfit-bottomnav{view-transition-name:df-dock}
+  ::view-transition-group(df-dock){animation:none;z-index:2}
+  ::view-transition-old(df-dock){display:none}
+  ::view-transition-new(df-dock){animation:none}
+  ::view-transition-group(root){animation-duration:.36s}
+  ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.36s;
+    animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+  ::view-transition-old(root){animation-name:df-dim}
+  ::view-transition-new(root){animation-name:df-fade}
+  html[data-nav="forward"]::view-transition-old(root){animation-name:df-leave-left}
+  html[data-nav="forward"]::view-transition-new(root){animation-name:df-from-right}
+  html[data-nav="back"]::view-transition-old(root){animation-name:df-leave-right}
+  html[data-nav="back"]::view-transition-new(root){animation-name:df-from-left}
+  html[data-nav="grow"]::view-transition-old(root){animation-name:df-under}
+  html[data-nav="grow"]::view-transition-new(root){animation-name:df-grow}
   :is(#coach-content [data-client-detail]:not([aria-busy]),#coach-content > .coach-panel,.diet-pane:not([hidden]),#view-log,#view-plan,#view-progress,.prog-section.active){
-    animation:df-pane-enter 130ms ease-out both
+    animation:df-pane-enter .22s cubic-bezier(.2,.8,.2,1) backwards
   }
 }
+@supports not selector(::view-transition){
+  @media (prefers-reduced-motion:no-preference){.df-app > .page{animation:df-pane-enter .22s ease-out backwards}}
+}
 .df-app :is(.mode-btn,.prog-subnav button)[aria-busy="true"]{cursor:progress;opacity:.7}
-@keyframes df-pane-enter{from{opacity:.72}to{opacity:1}}
+.df-app .devfit-bottomnav > a[data-dock-pending]{background:var(--app-active-tint);color:var(--app-dock-accent)}
+@keyframes df-pane-enter{from{opacity:.3;translate:0 10px}}
+@keyframes df-dim{to{filter:brightness(.45);opacity:0}}
+@keyframes df-under{to{filter:brightness(.55)}}
+@keyframes df-fade{from{opacity:0}}
+@keyframes df-from-right{from{transform:translateX(100%)}}
+@keyframes df-from-left{from{transform:translateX(-100%)}}
+@keyframes df-leave-left{to{transform:translateX(-24%);filter:brightness(.4);opacity:.3}}
+@keyframes df-leave-right{to{transform:translateX(24%);filter:brightness(.4);opacity:.3}}
+@keyframes df-grow{from{clip-path:inset(var(--grow-top) var(--grow-right) var(--grow-bottom) var(--grow-left) round 20px);opacity:.4}
+  to{clip-path:inset(0 0 0 0 round 0);opacity:1}}

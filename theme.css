@@ -1229,7 +1229,7 @@ html[data-theme="light"] .df-app{color-scheme:light}
   --app-canvas:#0d0d0f;--app-surface:#18181b;--app-raised:#222225;
   --app-field:#252528;--app-line:#2c2c30;--app-field-line:#737379;
   --app-ink:#f5f5f7;--app-muted:#a1a1aa;--app-accent:#ff696f;--app-action:#c90000;
-  --app-positive:#91dda9;--app-critical:#ff8389;--app-active-tint:#ff696f1c;
+  --app-positive:#91dda9;--app-critical:#ff8389;--app-active-tint:#ff696f1c;--app-warn:#f5b942;
   --app-dock:#151517ad;--app-dock-ink:#f5f5f7;--app-dock-accent:#fff0f1;--app-glass-edge:#ffffff16;
   --app-sheen:#ffffff22;--app-glass-rebound:#ffffff0a;--app-lens:#ff7b851b;
   --app-chrome-shadow:#0006;--app-dialog-shadow:0 20px 56px #0008;
@@ -1261,7 +1261,7 @@ html[data-theme="light"] .df-app{
   --app-canvas:#f2f2f4;--app-surface:#ffffff;--app-raised:#f7f7f9;
   --app-field:#efeff2;--app-line:#e5e5e8;--app-field-line:#828288;
   --app-ink:#171719;--app-muted:#616169;--app-accent:#c90000;--app-action:#c90000;
-  --app-positive:#1b6a43;--app-critical:#ae1723;--app-active-tint:#c900000e;
+  --app-positive:#1b6a43;--app-critical:#ae1723;--app-active-tint:#c900000e;--app-warn:#b07800;
   --app-dock:#f2f2f498;--app-dock-ink:#141416;--app-dock-accent:#48070d;--app-glass-edge:#ffffff68;
   --app-sheen:#ffffff80;--app-glass-rebound:#ffffff19;--app-lens:#8b0e1514;
   --app-chrome-shadow:#24242b24;--app-dialog-shadow:0 20px 56px #24242b30;
@@ -1306,7 +1306,6 @@ html:not([data-theme="light"]) .df-app,html[data-theme="light"] .df-app{
   width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
 }
 .df-app .devfit-bottomnav > a.active{color:var(--app-dock-accent);background:var(--app-active-tint)}
-.df-app .devfit-bottomnav > a:active{transform:scale(.93)}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .df-app .devfit-bottomnav{
     --dock-blur:10px;background:linear-gradient(177deg,var(--app-glass-rebound),transparent 46%),var(--app-dock);
@@ -1414,7 +1413,11 @@ html[data-theme="light"] .df-app :is(.section-label,.section-label-dark,.ov-titl
 .df-app #coach-tabs button{font-size:var(--app-control-text);min-height:44px}
 html .df-app :is(.mode-btn,.ds-tab,#coach-tabs button,.prog-subnav button):not(.active,[aria-pressed="true"]){color:var(--app-muted)!important}
 html .df-app :is(.mode-btn.active,.ds-tab.active,.prog-subnav button.active,#coach-tabs button[aria-pressed="true"]){
-  background:var(--app-active-tint)!important;color:var(--app-ink)!important;box-shadow:none!important
+  background:linear-gradient(165deg,var(--app-glass-rebound),transparent 75%),var(--app-active-tint)!important;
+  color:var(--app-ink)!important;box-shadow:inset 0 1px 0 var(--app-sheen)!important
+}
+html .df-app .history-destinations a[aria-current="page"]{
+  background-image:linear-gradient(165deg,var(--app-glass-rebound),transparent 75%);box-shadow:inset 0 1px 0 var(--app-sheen)
 }
 
 /* Flat separators and distinct input wells are intentional in both themes. */
@@ -1837,9 +1840,11 @@ html .df-training #add-workout-btn{
   background:var(--app-field);color:var(--app-ink);
 }
 
-/* A quiet header: the brand only. Each screen's own H1 names the page. */
-html .df-app:not(.coach-page) .header{background:transparent!important;padding-inline:2px;margin-block-end:4px}
-.df-app:not(.coach-page) .header :is(.app-sub,.app-title>span:nth-child(2)){display:none}
-.df-app .app-page-title{margin:8px 2px 16px;color:var(--app-ink);font:700 clamp(28px,6vw,36px)/1.15 var(--app-font);letter-spacing:-.035em}
-.df-app .progress-workspace>h1,.df-app .profile-heading h1{font-size:clamp(28px,6vw,36px);font-weight:700;letter-spacing:-.035em}
+/* Home carries the greeting and bell; every other screen opens on its own title. */
+.df-app:not(.coach-page) .header{display:none!important}
+.df-app.coach-page .coach-head :is(.header-logo,.coach-wordmark,.app-sub){display:none}
+.df-app.coach-page .coach-head{background:transparent!important;padding-inline:2px}
+.df-app :is(.app-page-title,.progress-workspace>h1,.profile-heading h1,.coach-head h1,#program-goals-title){
+  margin:8px 2px 14px;color:var(--app-ink);font:700 clamp(28px,6vw,36px)/1.15 var(--app-font);letter-spacing:-.035em}
+.df-app .coach-head h1,.df-app .profile-heading h1{margin:4px 0}
 html[data-theme="light"] .df-app .card{box-shadow:0 1px 2px #17171908,0 8px 24px #17171909!important}

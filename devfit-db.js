@@ -411,6 +411,11 @@
     return out;
   }
 
+  // The profile photo can change on any device, so the newest choice wins.
+  function photoStamp(value) {
+    try { return Number(JSON.parse(value).t) || 0; } catch (_) { return 0; }
+  }
+
   function mergeDoc(dataType, winner, loser, authoritative) {
     const w = winner || {}, l = loser || {};
     if (!winner) return l;
@@ -419,6 +424,9 @@
       if (dataType === 'workouts') return mergeWorkouts(w, l);
       if (dataType === 'nutrition') return mergeNutrition(w, l);
       if (dataType === 'progress') return mergeProgress(w, l, authoritative || cloudSnapshot.progress);
+      if (dataType === 'prefs' && photoStamp(l.devfit_photo) > photoStamp(w.devfit_photo)) {
+        return Object.assign({}, w, { devfit_photo: l.devfit_photo });
+      }
     } catch (e) {
       console.warn('[DevFit Cloud] merge failed (' + dataType + '), keeping winner:', e);
     }
@@ -923,7 +931,7 @@
   // missing locally — non-destructive, so a fresher local value always wins.
   const PREF_KEYS = [
     'devfit_displayName', 'devfit_greetingName', 'devfit_cardioGoalKm', 'devfit_cardioSessGoal',
-    'devfit_trendRange', 'devfit_progSection', 'devfit_theme', 'devfit_shareFont'
+    'devfit_trendRange', 'devfit_progSection', 'devfit_theme', 'devfit_shareFont', 'devfit_photo'
   ];
 
   async function backupPrefs() {
@@ -945,17 +953,20 @@
       const row = ((r && r.rows) || []).filter(function (x) { return x.data_type === 'prefs'; })[0];
       if (!row || !row.data) return;
       rememberCloud('prefs', row.data, row.updated_at, r.syncProtocol);
-      let restoredGreeting=false;
+      let restoredGreeting=false, restoredPhoto=false;
       Object.keys(row.data).forEach(function (k) {
         if (PREF_KEYS.indexOf(k) < 0) return;
         try {
-          if (localStorage.getItem(k) == null) {
+          const local = localStorage.getItem(k);
+          if (local == null || (k === 'devfit_photo' && photoStamp(row.data[k]) > photoStamp(local))) {
             localStorage.setItem(k, row.data[k]);
             if(k==='devfit_greetingName')restoredGreeting=true;
+            if(k==='devfit_photo')restoredPhoto=true;
           }
         } catch (e) {}
       });
       if(restoredGreeting)window.dispatchEvent(new Event('devfit:greeting-restored'));
+      if(restoredPhoto)window.dispatchEvent(new Event('devfit:photo-restored'));
     } catch (e) {}
   }
 

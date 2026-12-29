@@ -18,6 +18,8 @@
 <title>DevFit — Nutrition</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app-motion.css">
+<link rel="expect" blocking="render" href="#df-ready">
+<script src="app-motion.js"></script>
 <script src="app-charts.js"></script>
 <script src="foods-local.js?v=4.57"></script>
 <script src="foods-bulk.js?v=4.57" defer></script>
@@ -2852,6 +2854,7 @@ if(!trainerDraft&&typeof DevFitDB!=='undefined'){
   });
 }
 </script>
+<div id="df-ready" hidden></div>
 <script src="app-ui.js"></script>
 </body>
 </html>

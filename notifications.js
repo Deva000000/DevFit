@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const header=document.querySelector('.header,.coach-head');
+  const header=document.querySelector('.home-top')||document.querySelector('.header,.coach-head');
   const auth=window.DevFitAuth;
   const account=()=>String(auth?.getUser()?.email||'').trim().toLowerCase();
   const owner=account();

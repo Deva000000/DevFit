@@ -18,6 +18,8 @@
 <title>DevFit — Profile</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app-motion.css">
+<link rel="expect" blocking="render" href="#df-ready">
+<script src="app-motion.js"></script>
 <script src="progress-model.js"></script><!-- versioned programs + safe account merge -->
 <script src="scoring.js"></script><!-- shared scoring engine (app score === report score) -->
 <script src="report-engine.js"></script><!-- report date and range helpers; paid analysis runs on the server -->
@@ -156,6 +158,33 @@
   .profile-heading{margin:20px 0 16px;color:var(--app-ink)}
   .profile-heading h1{margin:0 0 5px;font-size:clamp(25px,4vw,30px);line-height:1.2;letter-spacing:-.02em}
   .profile-heading p{color:var(--app-muted);font-size:14px;line-height:1.5;margin:0}
+  /* Identity card: metal finishes stay the same in both themes. */
+  .member-card{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;padding:18px 20px;color:#1d1f24;
+    background:linear-gradient(135deg,#f4f6f8 0%,#b9c0c9 38%,#eef1f4 55%,#9aa2ad 100%);
+    border:1px solid #ffffffb3;box-shadow:0 18px 40px #00000040,inset 0 1px 0 #fff;
+    transition:transform .25s ease;touch-action:pan-y;animation:member-in .55s cubic-bezier(.2,.8,.2,1) both}
+  .member-card[data-tier="pro"]{color:#2b1d00;background:linear-gradient(135deg,#fff1b8 0%,#d9a83c 36%,#fbe49a 56%,#a97a16 100%);border-color:#ffeeb0b3}
+  .member-card::after{content:'';position:absolute;inset:-60% -30%;z-index:-1;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,#ffffffa6 50%,transparent 58%);transform:translateX(-70%);animation:member-sheen 5.5s ease-in-out .5s infinite}
+  .member-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.16em}
+  .member-tier{border:1px solid currentColor;border-radius:99px;padding:4px 10px;letter-spacing:.1em;font-size:11px}
+  .member-who{display:flex;align-items:center;gap:14px;margin:22px 0 18px;min-width:0}
+  .member-photo{position:relative;flex:none;width:68px;height:68px;padding:0;border:2px solid #ffffffd9;border-radius:50%;background:#00000024;color:inherit;cursor:pointer}
+  .member-edit{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1d1f24;color:#fff;font-size:12px}
+  [data-avatar-face]{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;font-weight:800;font-size:20px}
+  .member-name{min-width:0;font-size:22px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+  .member-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+  .member-dates dt{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+  .member-dates dd{margin:3px 0 0;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+  .member-status{margin:6px 2px 0;font-size:12px;color:var(--app-muted)}
+  .member-status:empty{display:none}
+  .member-links{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 4px}
+  .member-links :is(a,button){min-height:44px;display:inline-flex;align-items:center;border:0;background:none;padding:0;font:600 13px var(--app-font);color:var(--app-muted);text-decoration:underline;cursor:pointer}
+  .member-links [hidden]{display:none}
+  .profile-avatar{overflow:hidden}
+  @keyframes member-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+  @keyframes member-sheen{0%,55%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
+  @media (prefers-reduced-motion:reduce){.member-card,.member-card::after{animation:none;transition:none}}
   .df-app .profile-coaching{margin-block:12px}
   .profile-coaching h2{font-size:17px;margin:0 0 4px}
   .profile-coaching[hidden]{display:none!important}
@@ -324,6 +353,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script src="devfit-errorlog.js"></script>
 <script defer src="theme.js"></script>
 <script src="devfit-auth.js"></script>
+<script src="devfit-profile.js"></script>
 </head>
 <body class="df-app">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
@@ -358,9 +388,29 @@ html.nosplash #devfit-splash{display:none!important}
   </nav>
 
   <header class="profile-heading">
-    <h1>Profile</h1>
-    <p>Manage your program, membership and app settings.</p>
+    <h1 id="profile-title">Profile</h1>
   </header>
+  <section class="member-card" id="member-card" data-tier="free" aria-label="Membership card" data-profile-standalone>
+    <div class="member-top">
+      <span class="member-brand">DEVFIT</span>
+      <span class="member-tier" id="member-tier">FREE MEMBER</span>
+    </div>
+    <div class="member-who">
+      <button type="button" class="member-photo" data-avatar id="member-photo" aria-label="Change profile photo"><span class="member-edit" aria-hidden="true">✎</span></button>
+      <div class="member-name" id="member-name">DevFit member</div>
+    </div>
+    <dl class="member-dates">
+      <div><dt id="member-start-label">Activated</dt><dd id="member-start">—</dd></div>
+      <div><dt>Valid until</dt><dd id="member-end">—</dd></div>
+      <div><dt>Remaining</dt><dd id="member-left">—</dd></div>
+    </dl>
+    <input type="file" id="member-photo-input" accept="image/*" hidden>
+  </section>
+  <p class="member-status" id="member-status" role="status"></p>
+  <div class="member-links">
+    <a href="#payment-checkout">Manage membership</a>
+    <button type="button" id="member-photo-remove" hidden>Remove photo</button>
+  </div>
   <div class="group-title" id="program-settings-title">Program Setup</div>
   <div class="card">
     <p class="card-sub">Set your goal, program length, step target and sleep target. Changes keep your existing logs.</p>
@@ -381,14 +431,14 @@ html.nosplash #devfit-splash{display:none!important}
   <div class="card" id="card-account">
     <div class="section-label">Account</div>
     <div class="profile-row">
-      <div class="profile-avatar" id="profile-avatar">DF</div>
+      <div class="profile-avatar" id="profile-avatar" data-avatar></div>
       <div class="profile-info">
         <div class="profile-name" id="profile-name">—</div>
         <div class="profile-email" id="profile-email">—</div>
       </div>
     </div>
     <div>
-      <div class="section-label" style="margin-bottom:5px;">Display name</div>
+      <div class="section-label" style="margin-bottom:5px;">Name on PDF reports</div>
       <input id="clientNameInput" type="text" placeholder="Your name" style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;outline:none;box-sizing:border-box;" onblur="saveClientName()">
     </div>
       <form id="home-greeting-form" class="support-field" style="margin-top:12px">
@@ -665,7 +715,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <div class="footer" data-profile-standalone>
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.102.6
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.103.0
   </div>
 
 
@@ -711,6 +761,7 @@ if(window.DevFitAuth){
     try{
       localStorage.setItem('devfit_greetingName',input.value.trim().replace(/\s+/g,' ').slice(0,40));
       window.DevFitDB?.backupPrefs?.();
+      window.dispatchEvent(new Event('devfit:name-changed'));
       status.textContent='Name saved';
     }catch(_){status.textContent='Could not save your name';}
   });
@@ -867,10 +918,7 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
 (function renderAccount(){
   try{
     const user = JSON.parse(localStorage.getItem('devfit_user')||'{}');
-    const name = 'Your account';
-    document.getElementById('profile-name').textContent = name;
     document.getElementById('profile-email').textContent = user.email ? '••••••••' : '—';
-    document.getElementById('profile-avatar').textContent = 'DF';
 
     // ---------- PLAN / BILLING ----------
     const rawTier  = (user.tier||'pro').toLowerCase();
@@ -941,6 +989,54 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
 
     buildRangeOptions();
   }catch(e){}
+})();
+
+// ---------- IDENTITY CARD ----------
+(function memberCard(){
+  const $=id=>document.getElementById(id);
+  const card=$('member-card'),input=$('member-photo-input'),remove=$('member-photo-remove'),status=$('member-status');
+  function paint(){
+    const user=(()=>{try{return JSON.parse(localStorage.getItem('devfit_user')||'{}');}catch(_){return{};}})();
+    const name=DevFitProfile.name();
+    $('profile-title').textContent=name||'Profile';
+    $('member-name').textContent=name||'DevFit member';
+    $('profile-name').textContent=name||'Your account';
+    const pro=getUserTier()==='pro';
+    const left=acctDaysLeft(user.expiry);
+    const ended=!pro&&left!==null&&left<=0;
+    card.dataset.tier=pro?'pro':'free';
+    $('member-tier').textContent=pro?'PRO MEMBER':'FREE MEMBER';
+    $('member-start-label').textContent=ended?'Pro started':'Activated';
+    $('member-start').textContent=user.startDate?fmtDate(user.startDate):'—';
+    $('member-end').textContent=pro?(left===null?'No expiry':fmtDate(user.expiry)):ended?'Ended '+fmtDate(user.expiry):'No expiry';
+    $('member-left').textContent=pro?(left===null?'Unlimited':left+' day'+(left===1?'':'s')):ended?'0 days':'Free plan';
+    remove.hidden=!DevFitProfile.photo();
+    DevFitProfile.render();
+  }
+  $('member-photo').addEventListener('click',()=>input.click());
+  input.addEventListener('change',async()=>{
+    const file=input.files[0];input.value='';
+    if(!file)return;
+    try{await DevFitProfile.setPhoto(file);status.textContent='Photo updated';}
+    catch(e){status.textContent=e.message;}
+    paint();
+  });
+  remove.addEventListener('click',()=>{
+    try{DevFitProfile.removePhoto();status.textContent='Photo removed';}
+    catch(_){status.textContent='Could not remove the photo';}
+    paint();
+  });
+  // A gentle tilt that follows the finger or cursor.
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    card.addEventListener('pointermove',e=>{
+      const box=card.getBoundingClientRect();
+      const x=(e.clientX-box.left)/box.width-.5,y=(e.clientY-box.top)/box.height-.5;
+      card.style.transform='perspective(800px) rotateX('+(-y*8).toFixed(2)+'deg) rotateY('+(x*10).toFixed(2)+'deg)';
+    });
+    ['pointerleave','pointerup','pointercancel'].forEach(type=>card.addEventListener(type,()=>{card.style.transform='';}));
+  }
+  ['devfit:name-changed','devfit:greeting-restored','devfit:photo-restored','pageshow'].forEach(type=>window.addEventListener(type,paint));
+  document.addEventListener('DOMContentLoaded',paint);
 })();
 
 // Billing controls are implemented in billing-ui.js.
@@ -1099,7 +1195,7 @@ function saveClientName(){
     localStorage.setItem('progressLog2',JSON.stringify(canonical));
     if(typeof DevFitDB!=='undefined') DevFitDB.cloudSave('progress',canonical);
     loadReportData();
-    // refresh display name in profile
+    window.dispatchEvent(new Event('devfit:name-changed'));
   }catch(e){}
 }
 
@@ -1494,7 +1590,7 @@ paintThemeToggle();
       var billingHash=['#payment-checkout','#billing-history'].includes(hash);
       var params=new URLSearchParams(location.search);
       var id=billingHash||params.has('payment_order')||params.has('payment_cancelled')?'billing-group-title':
-        ['#program-settings-title','#support-group-title','#reports-group'].includes(hash)?hash.slice(1):!hash?'program-settings-title':'';
+        ['#program-settings-title','#support-group-title','#reports-group'].includes(hash)?hash.slice(1):'';
       var target=id&&document.getElementById(id);
       if(target?.classList.contains('collapsed'))target.click();
       if(hash==='#billing-history')document.getElementById('billing-history').open=true;
@@ -1510,6 +1606,7 @@ paintThemeToggle();
   }catch(e){}
 })();
 </script>
+<div id="df-ready" hidden></div>
 <script src="app-ui.js"></script>
 </body>
 </html>

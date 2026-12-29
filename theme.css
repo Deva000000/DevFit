@@ -1287,14 +1287,13 @@ html:not([data-theme="light"]) .df-app,html[data-theme="light"] .df-app{
 .df-app .df-inbox{--df-inbox-bg:var(--app-surface);--df-inbox-raise:var(--app-raised);--df-inbox-ink:var(--app-ink);--df-inbox-muted:var(--app-muted);--df-inbox-border:var(--app-line)}
 /* One glass layer. Avoid animated filters, scroll handlers and SVG displacement. */
 .df-app .devfit-bottomnav{
-  --dock-count:4;--dock-pad:5px;--dock-rail:calc(100% - 2 * var(--dock-pad));
+  --dock-count:5;--dock-pad:5px;--dock-rail:calc(100% - 2 * var(--dock-pad));
   box-sizing:border-box;position:fixed;left:50%;bottom:var(--df-dock-bottom);transform:translateX(-50%);
   inline-size:min(454px,calc(100% - 2 * max(var(--app-space-2),var(--app-safe-inline))));
   block-size:var(--df-dock-height);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   padding:var(--dock-pad);border:1px solid var(--app-line);border-radius:var(--app-pill);
   background:var(--app-surface);box-shadow:0 5px 16px var(--app-chrome-shadow);z-index:9000
 }
-.df-app .devfit-bottomnav.has-coach-tab{--dock-count:5}
 .df-app .devfit-bottomnav [aria-current="page"]{color:var(--app-dock-accent)}
 .df-app .devfit-bottomnav > a{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;

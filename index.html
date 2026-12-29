@@ -15,7 +15,7 @@
 }catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>DevFit — Progress</title>
+<title>DevFit — Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app-motion.css">
 <script src="app-charts.js"></script>
@@ -69,6 +69,51 @@
   html .df-app #progress-layout[data-program-editor]{display:block}
   #progress-layout[data-program-editor] > .progress-workspace,#progress-layout[data-program-editor] #today-overview{display:none}
   #progress-layout[data-program-editor] > .progress-context{display:block;max-width:640px;margin-inline:auto}
+  html .df-app #progress-layout[data-destination]{display:block}
+  #progress-layout:is([data-destination="home"],[data-destination="settings"])>.progress-workspace,
+  #progress-layout:is([data-destination="log"],[data-destination="progress"])>.progress-context,
+  #progress-layout[data-destination="log"] #prog-subnav,
+  #progress-layout[data-destination="progress"] #sec-daily,
+  #progress-layout[data-destination="progress"][data-progress-view="daily"] #week-tabs,
+  #progress-layout [hidden].home-screen,#progress-intro[hidden]{display:none!important}
+  .home-heading{margin:20px 0 18px;color:var(--app-ink)}
+  .home-heading h1{font-size:clamp(25px,4vw,30px);line-height:1.2;margin:4px 0;letter-spacing:-.02em}
+  .home-heading :is(time,p),.home-workout p,#home-log-note,#progress-intro p{
+    color:var(--app-muted);font-size:14px;line-height:1.5
+  }
+  .home-today{display:grid;gap:16px;align-items:start}
+  .df-app .home-today .card{margin:0;padding:18px;border-radius:var(--app-card-radius,18px)}
+  .home-today h2,#progress-intro h2{font-size:18px;line-height:1.3;margin:0 0 6px;font-weight:650}
+  .home-primary{
+    display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+    font-size:16px;font-weight:700;padding:8px 18px;margin-top:16px;border-radius:12px;
+    color:#fff;background:#b91822;text-decoration:none;text-align:center
+  }
+  .home-primary:hover{background:#a5121c}
+  .home-checklist>header{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+  #home-checklist-count{color:var(--app-muted);font-size:14px}
+  .home-metrics{list-style:none;padding:0;margin:3px 0 0}
+  .home-metrics li+li{border-top:1px solid var(--app-line)}
+  [data-home-metric]{
+    display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;
+    color:var(--app-ink);background:none;border:0;width:100%;min-height:48px;padding:6px 2px;
+    text-align:left;text-decoration:none;font:inherit;font-size:16px;cursor:pointer
+  }
+  [data-home-metric] [data-home-value]{color:var(--app-muted);font-weight:650;font-variant-numeric:tabular-nums}
+  [data-home-metric][data-logged] [data-home-value]{color:var(--app-positive)}
+  [data-home-metric]:disabled{cursor:default;opacity:.7}
+  #home-log-note{margin-top:12px}
+  #home-log-note a{color:var(--app-accent)}
+  .history-destinations{display:flex;gap:8px 20px;flex-wrap:wrap}
+  .history-destinations a{display:inline-flex;align-items:center;min-height:44px;color:var(--app-muted);font-size:16px}
+  .history-destinations a[aria-current="page"]{color:var(--app-accent);font-weight:700;text-underline-offset:4px}
+  .df-app :is(.home-primary,[data-home-metric],.history-destinations a):focus-visible{
+    outline:2px solid var(--app-focus);outline-offset:2px
+  }
+  @media(min-width:760px){
+    .home-screen{max-width:1050px;margin-inline:auto}
+    .home-today{align-items:start;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  }
   #program-goals-screen h2{font-size:var(--app-section-heading);margin:0}
   #program-goals-screen header{margin-bottom:12px}
   #program-goals-screen header p{color:var(--app-muted);margin:4px 0 0}
@@ -424,15 +469,16 @@ html.nosplash #devfit-splash{display:none!important}
   <div class="header">
     <img src="logo-header.png" alt="DevFit" class="header-logo" onerror="this.style.display='none'">
     <div>
-      <div class="app-title"><span style="font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;letter-spacing:.005em;"><span style="color:#fff;">DEV</span><span style="color:#cc0000;">FIT</span></span> <span style="color:#fff;">Progress Log</span></div>
+      <div class="app-title"><span style="font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;letter-spacing:.005em;"><span style="color:#fff;">DEV</span><span style="color:#cc0000;">FIT</span></span> <span id="index-shell-title" style="color:#fff;">Home</span></div>
       <div class="app-sub">Dominance Through Discipline</div>
     </div>
   </div>
-  <nav class="devfit-bottomnav" aria-label="Main navigation">
-    <a href="index.html" class="active" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Progress</span></a>
+<nav class="devfit-bottomnav" aria-label="Main navigation">
+    <a href="index.html" class="active" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
+    <a href="index.html#log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Daily Log</span></a>
     <a href="nutrition.html"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 7 5 11a5 5 0 1 1-10 0c0-4 4-7 5-11z"/></svg><span>Nutrition</span></a>
     <a href="workouts.html"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M2 10v4M22 10v4M6 12h12"/></svg><span>Training</span></a>
-    <a href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
+    <a href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg><span>Profile</span></a>
   </nav>
   </div>
 
@@ -452,60 +498,36 @@ html.nosplash #devfit-splash{display:none!important}
 
 
   <!-- TODAY OVERVIEW — front-page snapshot -->
-  <div class="progress-layout" id="progress-layout" data-progress-view="daily">
-  <aside class="progress-context" aria-label="Today’s overview">
-  <div class="card today-ov" id="today-overview">
-    <div class="ov-head">
-      <div><div class="ov-title">Today Overview</div><time id="ov-date" class="ov-date"></time></div>
-      <button class="ov-viewall" id="ov-log-today" type="button" onclick="logTodayMetric(null,this)" hidden>Log today</button>
-    </div>
-    <div class="ov-grid">
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(245,158,11,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 6 7 8.5 7 12.5a5 5 0 0 0 10 0c0-2-1-3.3-2-4.5 0 1.6-1 2.3-1.6 2.5C14 8 13 4.8 12 2z"/></svg>
-        </div>
-        <div class="ov-lbl">Calories</div>
-        <div class="ov-val"><span id="ov-cal-v">—</span></div>
-        <div class="ov-sub" id="ov-cal-s"></div>
-        <div class="ov-bar"><i id="ov-cal-b" style="background:#f59e0b"></i></div>
-        <a class="metric-log" id="ov-cal-log" href="nutrition.html#meals-wrap" hidden>Log food</a>
-      </div>
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(59,130,246,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="2"/><path d="M12 10V8.2"/></svg>
-        </div>
-        <div class="ov-lbl">Weight</div>
-        <div class="ov-val"><span id="ov-wt-v">—</span><span class="u" id="ov-wt-u"></span></div>
-        <div class="ov-sub" id="ov-wt-s"></div>
-        <div class="ov-bar"><i id="ov-wt-b" style="background:#3b82f6"></i></div>
-        <button class="metric-log" id="ov-wt-log" type="button" onclick="logTodayMetric('bw')" hidden>Log weight</button>
-      </div>
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(34,197,94,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.8"/><path d="M12 8l-2.4 4.4L12 15l1 5M12 8l3.4 1.8 2.4.6M9.6 12.4 7 17"/></svg>
-        </div>
-        <div class="ov-lbl">Steps</div>
-        <div class="ov-val"><span id="ov-st-v">—</span></div>
-        <div class="ov-sub" id="ov-st-s"></div>
-        <div class="ov-bar"><i id="ov-st-b" style="background:#22c55e"></i></div>
-        <button class="metric-log" id="ov-st-log" type="button" onclick="logTodayMetric('steps')" hidden>Log steps</button>
-      </div>
-      <div class="ov-tile">
-        <div class="ov-icon" style="background:rgba(168,85,247,0.18)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.3 6.3 0 0 0 20 14.5z"/></svg>
-        </div>
-        <div class="ov-lbl">Sleep</div>
-        <div class="ov-val"><span id="ov-sl-v">—</span><span class="u" id="ov-sl-u"></span></div>
-        <div class="ov-sub" id="ov-sl-s"></div>
-        <div class="ov-bar"><i id="ov-sl-b" style="background:#a855f7"></i></div>
-        <button class="metric-log" id="ov-sl-log" type="button" onclick="logTodayMetric('sleep')" hidden>Log sleep</button>
+  <div class="progress-layout" id="progress-layout" data-progress-view="daily" data-destination="home">
+  <main class="progress-context" aria-label="Home">
+    <div class="home-screen" id="home-screen">
+      <header class="home-heading">
+        <time id="ov-date"></time>
+        <h1 id="home-title" tabindex="-1">Home</h1>
+        <p>Here’s what you can do today.</p>
+      </header>
+      <div class="home-today">
+        <section class="card home-workout" aria-labelledby="home-training-title">
+          <h2 id="home-training-title">Today’s training</h2>
+          <p id="home-training-note">Choose a workout in Training when you’re ready.</p>
+          <a class="home-primary" id="home-training-link" href="workouts.html">Go to Training</a>
+        </section>
+        <section class="card home-checklist" aria-labelledby="home-checklist-title">
+          <header><h2 id="home-checklist-title">Today’s checklist</h2><span id="home-checklist-count" role="status"></span></header>
+          <ul class="home-metrics">
+            <li><a href="nutrition.html#meals-wrap" data-home-metric="calories"><span>Meals</span><span data-home-value>Log food</span></a></li>
+            <li><button type="button" data-home-metric="weight" onclick="logTodayMetric('bw',this)"><span>Weight</span><span data-home-value>Log weight</span></button></li>
+            <li><button type="button" data-home-metric="steps" onclick="logTodayMetric('steps',this)"><span>Steps</span><span data-home-value>Log steps</span></button></li>
+            <li><button type="button" data-home-metric="sleep" onclick="logTodayMetric('sleep',this)"><span>Sleep</span><span data-home-value>Log sleep</span></button></li>
+          </ul>
+          <p id="home-log-note" hidden>Today is outside your program dates. <a href="settings.html#program-settings-title">Check your program settings</a>.</p>
+        </section>
       </div>
     </div>
-  </div>
 
-  <!-- Settings opens this editor separately from the Progress dashboard. -->
+  <!-- Profile opens this editor without moving or duplicating the existing program data bindings. -->
   <section class="card" id="program-goals-screen" aria-labelledby="program-goals-title" hidden>
-    <header><h2 id="program-goals-title" tabindex="-1">Program &amp; goals</h2><p>Changes save as you edit. Existing logs are kept.</p></header>
+    <header><a class="df-flow-action" href="settings.html#program-settings-title">Back to Profile</a><h2 id="program-goals-title" tabindex="-1">Program Setup</h2><p>Changes save as you edit. Existing logs are kept.</p></header>
     <div class="setup-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div>
@@ -552,18 +574,26 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="program-managed-copy"><b id="program-managed-title">Weeks managed automatically</b><span id="program-managed-sub">Your program expands from its start date. Logged history is never removed.</span></div>
       <button type="button" class="btn program-new" onclick="openNewProgram()">Start new program</button>
     </div>
-    <a class="btn daily-editor-done" href="settings.html#program-settings-title">Done · back to Settings</a>
+    <a class="btn daily-editor-done" href="settings.html#program-settings-title">Done</a>
     </div><!-- /setup-body -->
   </section>
 
-  </aside>
-  <main class="progress-workspace" aria-label="Progress log">
-  <!-- PROGRESS SUB-TAB NAV -->
-  <nav class="prog-subnav" id="prog-subnav">
-    <button type="button" data-sec="daily" class="active" aria-pressed="true" onclick="showProgSection('daily')">Daily</button>
-    <button type="button" data-sec="weekly" aria-pressed="false" onclick="showProgSection('weekly')">Weekly</button>
-    <button type="button" data-sec="analytics" aria-pressed="false" onclick="showProgSection('analytics')">Analytics</button>
+  </main>
+  <main class="progress-workspace" aria-labelledby="history-title">
+  <header class="home-heading">
+    <h1 id="history-title" tabindex="-1">Daily Log</h1>
+    <nav class="history-destinations" aria-label="Daily Log views">
+      <a href="#log">Entries</a><a href="#progress">Progress</a>
+    </nav>
+  </header>
+  <nav class="prog-subnav" id="prog-subnav" aria-label="Progress views">
+    <button type="button" data-sec="weekly" aria-pressed="false" onclick="showProgSection('weekly')">Weekly summary</button>
+    <button type="button" data-sec="analytics" aria-pressed="false" onclick="showProgSection('analytics')">Trends</button>
   </nav>
+  <section id="progress-intro" class="card" hidden>
+    <h2>Weekly summaries and trends</h2>
+    <p>Review your workouts, nutrition and weight over time with DevFit Pro. Your daily entries are still available in Daily Log.</p>
+  </section>
 
   <!-- One week control; Free accounts keep the date caption without navigation. -->
   <div class="week-picker is-current-only" id="week-tabs" role="group" aria-label="Program week">
@@ -871,27 +901,16 @@ html.nosplash #devfit-splash{display:none!important}
 
 <!-- ===== ONBOARDING ===== -->
 <div class="onb-overlay" id="onb-overlay">
-  <div class="onb-card">
+  <div class="onb-card" role="dialog" aria-modal="true" aria-label="DevFit setup">
     <div class="onb-top">
       <img class="onb-logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
       <div class="onb-brand"><span class="d">DEV</span><span class="f">FIT</span></div>
       <div class="onb-dots" id="onb-dots"></div>
     </div>
 
-    <!-- Step 0 · Welcome -->
     <div class="onb-step active" data-step="0">
-      <div class="onb-eyebrow">Let's get started</div>
-      <div class="onb-h" id="onb-welcome-h">Welcome to DevFit</div>
-      <div class="onb-p">Two minutes to set up your program. We use this to score your <b style="color:#cfcfd6">real</b> weekly progress — not just the number on the scale.</div>
-      <div class="onb-nav">
-        <button class="onb-btn primary" onclick="onbNext()">Set up my program &rarr;</button>
-      </div>
-    </div>
-
-    <!-- Step 1 · Goal -->
-    <div class="onb-step" data-step="1">
-      <div class="onb-eyebrow">Step 1 &middot; Your goal</div>
-      <div class="onb-h">What are you here to do?</div>
+      <h2 class="onb-h" id="onb-welcome-h" tabindex="-1">What’s your goal?</h2>
+      <p class="onb-p">Pick a goal to start, or explore DevFit without setting up a program.</p>
       <div class="onb-goals" id="onb-goals">
         <button type="button" class="onb-goal" data-goal="loss" onclick="onbPickGoal('loss')">
           <span class="gi">&#128293;</span><span><span class="gt">Lose fat</span><span class="gs">Drop weight while holding onto muscle</span></span></button>
@@ -901,60 +920,26 @@ html.nosplash #devfit-splash{display:none!important}
           <span class="gi">&#9878;</span><span><span class="gt">Maintain</span><span class="gs">Hold your weight, get stronger</span></span></button>
       </div>
       <div class="onb-nav">
-        <button class="onb-btn ghost" onclick="onbBack()">Back</button>
-        <button class="onb-btn primary" id="onb-goal-next" onclick="onbNext()" disabled>Continue &rarr;</button>
+        <button type="button" class="onb-btn ghost" onclick="onbExplore()">Explore first</button>
+        <button type="button" class="onb-btn primary" id="onb-goal-next" onclick="onbNext()" disabled>Continue</button>
       </div>
     </div>
 
-    <!-- Step 2 · Numbers -->
-    <div class="onb-step" data-step="2">
-      <div class="onb-eyebrow">Step 2 &middot; Your numbers</div>
-      <div class="onb-h">Where are you starting?</div>
+    <div class="onb-step" data-step="1">
+      <h2 class="onb-h" id="onb-weight-title" tabindex="-1">Add your starting weight</h2>
+      <p class="onb-p">You can change your goal, targets and program duration later in Settings.</p>
       <div class="onb-field">
-        <label class="onb-label">Current weight</label>
-        <div class="onb-suffix"><input class="onb-input" id="onb-startw" type="number" inputmode="decimal" step="0.1" placeholder="70.0"><span>kg</span></div>
+        <label class="onb-label" for="onb-startw">Current weight (kg)</label>
+        <input class="onb-input" id="onb-startw" type="number" inputmode="decimal" step="any" placeholder="70.0">
       </div>
       <div class="onb-field" id="onb-goalw-field">
-        <label class="onb-label">Goal weight</label>
-        <div class="onb-suffix"><input class="onb-input" id="onb-goalw" type="number" inputmode="decimal" step="0.1" placeholder="65.0"><span>kg</span></div>
+        <label class="onb-label" for="onb-goalw">Target weight (kg, optional)</label>
+        <input class="onb-input" id="onb-goalw" type="number" inputmode="decimal" step="any">
       </div>
-      <div class="onb-err" id="onb-w-err"></div>
+      <div class="onb-err" id="onb-w-err" role="alert"></div>
       <div class="onb-nav">
-        <button class="onb-btn ghost" onclick="onbBack()">Back</button>
-        <button class="onb-btn primary" onclick="onbValidateWeights()">Continue &rarr;</button>
-      </div>
-    </div>
-
-    <!-- Step 3 · Timeline -->
-    <div class="onb-step" data-step="3">
-      <div class="onb-eyebrow">Step 3 &middot; Your timeline</div>
-      <div class="onb-h">How long is this push?</div>
-      <div class="onb-row">
-        <div class="onb-field">
-          <label class="onb-label">Length</label>
-          <select class="onb-select" id="onb-dur"><option value="4">4 weeks</option><option value="8" selected>8 weeks</option><option value="12">12 weeks</option><option value="16">16 weeks</option></select>
-        </div>
-        <div class="onb-field">
-          <label class="onb-label">Start date</label>
-          <input class="onb-input" id="onb-start" type="date">
-        </div>
-      </div>
-      <div class="onb-p" style="margin-bottom:0;font-size:12px">Weeks anchor to this date across Progress, Training &amp; Nutrition. Most people start on a Monday.</div>
-      <div class="onb-nav">
-        <button class="onb-btn ghost" onclick="onbBack()">Back</button>
-        <button class="onb-btn primary" onclick="onbNext()">Continue &rarr;</button>
-      </div>
-    </div>
-
-    <!-- Step 4 · Summary -->
-    <div class="onb-step" data-step="4">
-      <div class="onb-eyebrow">You're all set</div>
-      <div class="onb-h">Your program</div>
-      <div class="onb-summary" id="onb-summary"></div>
-      <div class="onb-p" style="margin-bottom:0">Change any of this later in the Progress tab. Log daily — your weekly score updates automatically.</div>
-      <div class="onb-nav">
-        <button class="onb-btn ghost" onclick="onbBack()">Back</button>
-        <button class="onb-btn primary" onclick="onbFinish()">Start tracking &rarr;</button>
+        <button type="button" class="onb-btn ghost" onclick="onbBack()">Back</button>
+        <button type="button" class="onb-btn primary" onclick="onbFinish()">Start tracking</button>
       </div>
     </div>
   </div>
@@ -1262,6 +1247,7 @@ function save(){
   }
   saveWarned=false;
   if(typeof DevFitDB!=='undefined') DevFitDB.cloudSave('progress',appData);
+  return true;
 }
 
 function setGoal(type){ appData.goalType=type; save(); render(); }
@@ -1668,52 +1654,83 @@ function todaySnapshot(){
 }
 function renderTodayOverview(){
   const m=todaySnapshot();
-  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
-  const bar=(id,pct)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,pct))+'%';};
-  const fmt=n=>n===null?'—':n.toLocaleString('en-MY',{maximumFractionDigits:2});
   const stamp=document.getElementById('ov-date');
-  if(stamp){stamp.dateTime=m.day;stamp.textContent=new Date(m.day+'T12:00:00').toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short'});}
-  set('ov-cal-v',fmt(m.calories));
-  set('ov-cal-s',m.calories===null?'Not logged'+(m.calorieTarget?' · '+fmt(m.calorieTarget)+' goal':''):m.calorieTarget?'/ '+fmt(m.calorieTarget)+' kcal':'kcal logged');
-  bar('ov-cal-b',m.calories!==null&&m.calorieTarget?m.calories/m.calorieTarget*100:0);
-  set('ov-wt-v',fmt(m.weight));set('ov-wt-u',m.weight===null?'':'kg');
-  const change=m.weight!==null&&m.previousWeight!==null?+(m.weight-m.previousWeight).toFixed(2):null;
-  set('ov-wt-s',m.weight===null?'Not logged':change===null?'First weigh-in':(change>0?'+':'')+fmt(change)+' kg vs last');
-  const sw=Number(appData.startWeight),gw=Number(appData.goal);
-  bar('ov-wt-b',m.weight!==null&&sw>0&&gw>0&&sw!==gw?(m.weight-sw)/(gw-sw)*100:0);
-  const stepsGoal=Number(appData.targetSteps)>0?Number(appData.targetSteps):10000;
-  const percent=m.steps===null?0:Math.round(m.steps/stepsGoal*100);
-  set('ov-st-v',fmt(m.steps));set('ov-st-s',m.steps===null?'Not logged':percent+'% of goal');bar('ov-st-b',percent);
-  const sleepGoal=Number(appData.targetSleep)>0?Number(appData.targetSleep):8;
-  set('ov-sl-v',fmt(m.sleep));set('ov-sl-u',m.sleep===null?'':'h');
-  set('ov-sl-s',m.sleep===null?'Not logged':m.sleep>=sleepGoal?'Sleep target met':fmt(sleepGoal)+' h target');bar('ov-sl-b',m.sleep===null?0:m.sleep/sleepGoal*100);
-  const canLogToday=m.day>=DevFitDaily.localDay(programStartDate())&&m.day<=DevFitDaily.localDay(weekDayDate(totalWeeks-1,6));
-  document.getElementById('ov-log-today').hidden=!canLogToday;
-  for(const [id,value] of [['cal',m.calories],['wt',m.weight],['st',m.steps],['sl',m.sleep]]){
-    document.getElementById('ov-'+id+'-log').hidden=value!==null||(id!=='cal'&&!canLogToday);
-    document.getElementById('ov-'+id+'-b').parentElement.hidden=value===null;
+  stamp.dateTime=m.day;
+  stamp.textContent=new Date(m.day+'T12:00:00').toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'});
+  const canLog=m.day>=ymd(programStartDate())&&m.day<=ymd(weekDayDate(totalWeeks-1,6));
+  document.getElementById('home-log-note').hidden=canLog||loadFailed;
+  const fmt=n=>n.toLocaleString('en-MY',{maximumFractionDigits:2});
+  const metrics=[
+    ['calories','Log food',' kcal'],['weight','Log weight',' kg'],
+    ['steps','Log steps',''],['sleep','Log sleep',' h']
+  ];
+  let logged=0;
+  for(const [key,empty,unit] of metrics){
+    const row=document.querySelector('[data-home-metric="'+key+'"]');
+    const value=m[key], present=value!==null;
+    if(present)logged++;
+    row.toggleAttribute('data-logged',present);
+    row.querySelector('[data-home-value]').textContent=present?fmt(value)+unit:empty;
+    if(row.tagName==='BUTTON')row.disabled=!canLog||loadFailed;
   }
+  document.getElementById('home-checklist-count').textContent=logged+' of 4 logged';
+  const hasWorkout=sessionsInLastDays(1).length>0;
+  document.getElementById('home-training-note').textContent=hasWorkout
+    ?'You’ve logged a workout today. Open Training to review it or continue logging.'
+    :'Choose a workout in Training when you’re ready.';
+  document.getElementById('home-training-link').textContent=hasWorkout?'View Training':'Go to Training';
 }
 
 function logTodayMetric(key,trigger=document.activeElement){
-  // Daily switches synchronously; keep focus within the tap gesture on iOS.
-  showProgSection('daily');
   const today=DevFitDaily.localDay();
-  if(today<DevFitDaily.localDay(programStartDate())||today>DevFitDaily.localDay(weekDayDate(totalWeeks-1,6)))return;
-  currentWeek=currentWeekIndex();
-  renderTabs();
-  render();
-  const row=dailyRows.querySelector('tr.is-today');
+  if(loadFailed||today<ymd(programStartDate())||today>ymd(weekDayDate(totalWeeks-1,6)))return;
+  const rowForToday=()=>dailyRows.querySelector('time[datetime="'+today+'"]')?.closest('tr');
+  if(currentWeek!==currentWeekIndex()||!rowForToday()){
+    currentWeek=currentWeekIndex();
+    renderTabs();
+    render();
+  }
+  const row=rowForToday();
   if(row)openDailyEditor(Number(row.dataset.day),key,trigger);
 }
 
-function showProgramEditor(){
-  const editing=location.hash==='#program-goals';
+function showProgressDestination(moveFocus=false){
+  const hash=location.hash;
+  const destination=hash==='#program-goals'?'settings':hash==='#log'?'log':hash==='#progress'?'progress':'home';
   const layout=document.getElementById('progress-layout');
-  layout.toggleAttribute('data-program-editor',editing);
-  document.getElementById('program-goals-screen').hidden=!editing;
-  layout.querySelector('.progress-context').setAttribute('aria-label',editing?'Program settings':'Today’s overview');
-  if(editing)document.getElementById('program-goals-title').focus({preventScroll:true});
+  layout.dataset.destination=destination;
+  layout.toggleAttribute('data-program-editor',destination==='settings');
+  document.getElementById('home-screen').hidden=destination!=='home';
+  document.getElementById('program-goals-screen').hidden=destination!=='settings';
+  layout.querySelector('.progress-context').setAttribute('aria-label',destination==='settings'?'Program settings':'Home');
+  const title=document.getElementById('history-title');
+  const activeDock=destination==='settings'?'settings.html':destination==='home'?'index.html':'index.html#log';
+  document.querySelectorAll('.devfit-bottomnav > a').forEach(a=>{
+    const active=a.getAttribute('href')===activeDock;
+    a.classList.toggle('active',active);
+    if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  document.getElementById('index-shell-title').textContent=
+    destination==='home'?'Home':destination==='settings'?'Profile':'Daily Log';
+  document.querySelectorAll('.history-destinations a').forEach(a=>{
+    if(a.hash===hash)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  document.getElementById('progress-intro').hidden=destination!=='progress';
+  document.title='DevFit — '+({settings:'Program Setup',home:'Home',log:'Daily Log',progress:'Daily Log · Progress'}[destination]);
+  // Invalidate any entitlement check that was in flight when leaving Progress.
+  showProgSection('daily');
+  if(destination==='progress'&&isPro()){
+    let saved;
+    try{ saved=localStorage.getItem('devfit_progSection'); }catch(_){}
+    showProgSection(saved==='analytics'?'analytics':'weekly');
+  }
+  if(moveFocus){
+    window.scrollTo(0,0);
+    const heading=destination==='settings'?document.getElementById('program-goals-title')
+      :destination==='home'?document.getElementById('home-title')
+      :document.querySelector('.history-destinations a[aria-current="page"]')||title;
+    heading.focus({preventScroll:true});
+  }
 }
 
 const MEAS_FIELDS=['waist','chest','arms','thighs','hips'];
@@ -1861,7 +1878,7 @@ async function showProgSection(sec){
   if(sec!=='daily'){
     const tab=[...tabs].find(b=>b.dataset.sec===sec);
     tab?.setAttribute('aria-busy','true');
-    const allowed=await window.DevFitAuth?.requirePro();
+    const allowed=window.DevFitAuth && await DevFitAuth.requirePro();
     if(selection!==progressSelection)return;
     tab?.removeAttribute('aria-busy');
     if(!allowed)return;
@@ -1874,8 +1891,10 @@ async function showProgSection(sec){
     b.classList.toggle('active', b.dataset.sec===sec);
     b.setAttribute('aria-pressed',String(b.dataset.sec===sec));
   });
-  try{ localStorage.setItem('devfit_progSection', sec); }catch(e){}
-  document.getElementById('today-overview').style.display=sec==='daily'?'':'none';
+  if(sec!=='daily'){
+    document.getElementById('progress-intro').hidden=true;
+    try{ localStorage.setItem('devfit_progSection',sec); }catch(_){}
+  }
   // Charts live in the Analytics section — Chart.js needs a visible container to size correctly
   if(sec==='analytics') setTimeout(updateChart, 30);
 }
@@ -2269,7 +2288,7 @@ function showCountdown(){
 
 // ===== ONBOARDING (first-run program setup) =====
 let onbStep = 0, onbGoal = null;
-const ONB_TOTAL = 5; // steps 0..4
+const ONB_TOTAL = 2;
 function onbRenderDots(){
   const c=document.getElementById('onb-dots'); if(!c) return;
   let h=''; for(let i=0;i<ONB_TOTAL;i++) h+='<div class="onb-dot'+(i<=onbStep?' on':'')+'"></div>';
@@ -2279,72 +2298,66 @@ function onbShow(n){
   onbStep=Math.max(0,Math.min(ONB_TOTAL-1,n));
   document.querySelectorAll('.onb-step').forEach(s=>s.classList.toggle('active',(+s.dataset.step)===onbStep));
   onbRenderDots();
-  if(onbStep===4) onbRenderSummary();
+  document.getElementById(onbStep?'onb-weight-title':'onb-welcome-h').focus();
 }
 function onbNext(){ onbShow(onbStep+1); }
 function onbBack(){ onbShow(onbStep-1); }
 function onbPickGoal(g){
   onbGoal=g;
-  document.querySelectorAll('#onb-goals .onb-goal').forEach(b=>b.classList.toggle('sel',b.dataset.goal===g));
+  document.querySelectorAll('#onb-goals .onb-goal').forEach(b=>{
+    b.classList.toggle('sel',b.dataset.goal===g);
+    b.setAttribute('aria-pressed',String(b.dataset.goal===g));
+  });
   const nx=document.getElementById('onb-goal-next'); if(nx) nx.disabled=false;
   const gf=document.getElementById('onb-goalw-field');
   if(gf) gf.style.display = (g==='maintain') ? 'none' : '';
 }
-function onbValidateWeights(){
-  const err=document.getElementById('onb-w-err');
-  const sw=parseFloat(document.getElementById('onb-startw').value);
-  if(isNaN(sw)||sw<25||sw>400){ err.textContent='Enter your current weight in kg.'; return; }
-  if(onbGoal!=='maintain'){
-    const gw=parseFloat(document.getElementById('onb-goalw').value);
-    if(isNaN(gw)||gw<25||gw>400){ err.textContent='Enter a goal weight in kg.'; return; }
-    if(onbGoal==='loss'&&gw>=sw){ err.textContent='For fat loss, your goal should be below your current weight.'; return; }
-    if(onbGoal==='gain'&&gw<=sw){ err.textContent='For muscle gain, your goal should be above your current weight.'; return; }
-  }
-  err.textContent='';
-  onbNext();
+function onbExplore(){
+  if(localHasProgress()){applyRestoredProgress();return;}
+  try{ sessionStorage.setItem('devfit_setup_deferred_'+onbAccount(),'1'); }catch(_){}
+  dismissOnboarding();
 }
-function onbRenderSummary(){
-  const sw=parseFloat(document.getElementById('onb-startw').value);
-  const gw=parseFloat(document.getElementById('onb-goalw').value);
-  const dur=document.getElementById('onb-dur').value;
-  const start=document.getElementById('onb-start').value;
-  const goalLabel=onbGoal==='gain'?'Build muscle':onbGoal==='maintain'?'Maintain':'Lose fat';
-  function fd(d){ try{const x=new Date(d); if(isNaN(x)) return d; return x.toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return d;} }
-  let h='';
-  h+='<div class="onb-srow"><span class="k">Goal</span><span class="v">'+goalLabel+'</span></div>';
-  h+='<div class="onb-srow"><span class="k">Current weight</span><span class="v">'+(isNaN(sw)?'—':sw+' kg')+'</span></div>';
-  if(onbGoal!=='maintain') h+='<div class="onb-srow"><span class="k">Target weight</span><span class="v">'+(isNaN(gw)?'—':gw+' kg')+'</span></div>';
-  h+='<div class="onb-srow"><span class="k">Program</span><span class="v">'+dur+' weeks</span></div>';
-  h+='<div class="onb-srow"><span class="k">Starts</span><span class="v">'+fd(start)+'</span></div>';
-  document.getElementById('onb-summary').innerHTML=h;
+function onbAccount(){
+  try{return JSON.parse(localStorage.getItem('devfit_user')||'{}').email||'';}catch(_){return '';}
+}
+function dismissOnboarding(){
+  document.getElementById('onb-overlay').classList.remove('show');
+  document.querySelector('.page').inert=false;
+  if(location.hash)location.hash='';
+  else document.getElementById('home-title').focus({preventScroll:true});
 }
 function onbMarkDone(){
   try{ const u=JSON.parse(localStorage.getItem('devfit_user')||'{}'); const e=u.email||'';
     localStorage.setItem('devfit_onboarded_'+e,'1'); localStorage.setItem('devfit_welcomed_'+e,'1'); }catch(e){}
 }
 function onbFinish(){
-  // Recovery may complete while the setup wizard is open. An existing program
-  // wins over this stale first-run form, including sleep/steps-only history.
+  // Recovery may have completed while this setup sheet was open.
   if(localHasProgress()){applyRestoredProgress();return;}
-  const sw=document.getElementById('onb-startw').value;
-  const gw=document.getElementById('onb-goalw').value;
-  const dur=document.getElementById('onb-dur').value;
-  const start=document.getElementById('onb-start').value;
-  appData=DevFitProgress.startProgram(appData,{goalType:onbGoal||'loss',startWeight:sw||'',
-    goal:onbGoal==='maintain'?(sw||''):(gw||''),duration:dur||'8',start:start||ymd(programStartDate())});
+  if(loadFailed||!onbGoal)return;
+  const raw=document.getElementById('onb-startw');
+  const target=document.getElementById('onb-goalw');
+  const err=document.getElementById('onb-w-err');
+  const sw=raw.valueAsNumber,gw=target.valueAsNumber;
+  if(!Number.isFinite(sw)||sw<25||sw>400){err.textContent='Enter your current weight in kg.';raw.focus();return;}
+  const hasTarget=onbGoal!=='maintain'&&(target.value!==''||target.validity.badInput);
+  if(hasTarget&&(!Number.isFinite(gw)||gw<25||gw>400||
+    (onbGoal==='loss'&&gw>=sw)||(onbGoal==='gain'&&gw<=sw))){
+    err.textContent=onbGoal==='loss'?'Enter a target weight below your current weight, or leave it blank.'
+      :'Enter a target weight above your current weight, or leave it blank.';
+    target.focus();return;
+  }
+  const now=new Date(),today=(now.getDay()+6)%7;
+  const previous=appData;
+  appData=DevFitProgress.startProgram(JSON.parse(JSON.stringify(appData)),{goalType:onbGoal,startWeight:raw.value,
+    goal:onbGoal==='maintain'?raw.value:hasTarget?target.value:'',duration:'8',start:ymd(mondayOf(now))});
+  // StartProgram seeds Monday for historical programs. Here the weigh-in was today.
+  if(today!==0){appData.bw[0][0]='';appData.bw[0][today]=raw.value;}
+  if(!save()){appData=previous;err.textContent='Could not save on this device. Try again.';return;}
   totalWeeks=appData.bw.length;currentWeek=0;
-  // Mirror into the visible profile inputs so the Progress tab matches, then persist.
-  try{
-    const gi=document.getElementById('goalInput'); if(gi) gi.value=appData.goal;
-    const swi=document.getElementById('startWeight'); if(swi) swi.value=appData.startWeight;
-    const pd=document.getElementById('programDuration'); if(pd) pd.value=appData.programDuration;
-    const ps=document.getElementById('programStart'); if(ps) ps.value=appData.programStart;
-  }catch(e){}
-  save();
+  populateProgramInputs();
   onbMarkDone();
-  const ov=document.getElementById('onb-overlay'); if(ov) ov.classList.remove('show');
-  try{ renderGoalBtns(); }catch(e){}
-  renderTabs(); render();
+  dismissOnboarding();
+  renderTabs();render();
 }
 function localHasProgress(){
   try{
@@ -2376,6 +2389,7 @@ function applyRestoredProgress(){
     populateProgramInputs();
     onbMarkDone();
     const onb=document.getElementById('onb-overlay'); if(onb) onb.classList.remove('show');
+    document.querySelector('.page').inert=false;
     hideRestoreState();
     renderTabs(); render(); applyTierGates();
     showWelcomeScreen();
@@ -2384,7 +2398,11 @@ function applyRestoredProgress(){
 function startFirstRun(isRetry){
   const attempt=++restoreAttempt;
   let email=''; try{ email=(JSON.parse(localStorage.getItem('devfit_user')||'{}').email)||''; }catch(e){}
-  let done=false; try{ done=!!localStorage.getItem('devfit_onboarded_'+email); }catch(e){}
+  let done=false,deferred=false;
+  try{
+    done=!!localStorage.getItem('devfit_onboarded_'+email);
+    deferred=!!sessionStorage.getItem('devfit_setup_deferred_'+email);
+  }catch(e){}
   // Existing users who already have data shouldn't be interrupted — mark done silently.
   const hasData = appData.startWeight || (appData.programs||[]).some(DevFitProgress.programHasData);
   if(hasData){ onbMarkDone(); hideRestoreState(); showWelcomeScreen(); return Promise.resolve({ok:true}); }
@@ -2404,7 +2422,7 @@ function startFirstRun(isRetry){
         applyRestoredProgress();
       } else if(result && result.ok && !result.hasData && !done){
         hideRestoreState();
-        showOnboardingOverlay();
+        if(!deferred)showOnboardingOverlay();
       } else if(result && result.ok && !result.hasData && done){
         showRestoreState('Your device remembers this account, but its saved program is not available yet. Nothing new will replace it. Please try again or contact DevFit.',true);
       } else if(result && result.ok && result.hasData){
@@ -2426,12 +2444,9 @@ function startFirstRun(isRetry){
 function showOnboardingOverlay(){
   const ov=document.getElementById('onb-overlay');
   if(!ov){ showWelcomeScreen(); return; }
-  // Personalise greeting + default the start date to this week's Monday anchor.
-  try{ const u=JSON.parse(localStorage.getItem('devfit_user')||'{}'); const wn=document.getElementById('onb-welcome-h');
-    if(wn && u.name) wn.textContent='Welcome, '+String(u.name).split(' ')[0]; }catch(e){}
-  try{ document.getElementById('onb-start').value=ymd(programStartDate()); }catch(e){}
-  onbShow(0);
   ov.classList.add('show');
+  document.querySelector('.page').inert=true;
+  onbShow(0);
 }
 
 function showWelcomeScreen(){
@@ -2485,12 +2500,20 @@ loadData();
 renderTabs();
 render();
 applyTierGates();
-try{
-  const savedSection=localStorage.getItem('devfit_progSection')||'daily';
-  showProgSection(isPro()?savedSection:'daily');
-}catch(e){ showProgSection('daily'); }
-showProgramEditor();
-window.addEventListener('hashchange',showProgramEditor);
+showProgressDestination();
+window.addEventListener('hashchange',()=>showProgressDestination(true));
+// Home and Daily Log share the same shell. Keep mouse/keyboard back history,
+// without reloading the document or interrupting an open daily editor.
+document.querySelector('.devfit-bottomnav').addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  const href=a?.getAttribute('href');
+  if((href!=='index.html'&&href!=='index.html#log')||e.button!==0||
+    e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  const next=href==='index.html'?'':'#log';
+  if(location.hash!==next)location.hash=next;
+  else if(!next&&location.hash==='')document.getElementById('home-title').focus({preventScroll:true});
+});
 showCountdown();
 scheduleAccessCheck();
 // Cloud sync — runs after localStorage render so UI is never blocked
@@ -2551,7 +2574,9 @@ function runProgressSync(){
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='visible'){renderTodayOverview();runProgressSync();}
 });
-window.addEventListener('storage',e=>{if(e.key==='devfitNutritionV2')renderTodayOverview();});
+window.addEventListener('storage',e=>{
+  if(e.key==='devfitNutritionV2'||e.key==='devfitTrainingV1')renderTodayOverview();
+});
 setInterval(()=>{
   if(!document.hidden&&document.getElementById('ov-date')?.dateTime!==DevFitDaily.localDay()){
     renderTodayOverview();

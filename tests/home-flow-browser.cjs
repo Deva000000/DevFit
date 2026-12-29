@@ -1,0 +1,158 @@
+// Local browser regression; no production network, credentials or user records.
+// Set DEVFIT_PLAYWRIGHT_MODULE and DEVFIT_CHROME when Playwright is provided externally.
+const assert=require('node:assert/strict');
+const { readFileSync }=require('node:fs');
+const { join, basename }=require('node:path');
+const { chromium }=require(process.env.DEVFIT_PLAYWRIGHT_MODULE||'playwright');
+
+const origin='http://127.0.0.1:47106';
+const root=join(__dirname,'..');
+const types={html:'text/html',js:'application/javascript',css:'text/css',png:'image/png',json:'application/json',svg:'image/svg+xml'};
+const readData=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('progressLog2')||'null'));
+async function screen(page,selector){ await page.locator(selector).waitFor({state:'visible'}); }
+
+(async()=>{
+  const browser=await chromium.launch({headless:true,executablePath:process.env.DEVFIT_CHROME});
+  async function fixture(options={}){
+    const context=await browser.newContext({viewport:options.viewport||{width:390,height:844},
+      timezoneId:'Asia/Kuala_Lumpur',deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'});
+    await context.route('**/*',async route=>{
+      const url=new URL(route.request().url());
+      if(url.origin!==origin)return route.fulfill({status:200,body:''});
+      if(url.pathname==='/api/data')return route.fulfill({json:options.coachRoles||{trainer:false,client:false}});
+      const file=basename(url.pathname)||'index.html';
+      if(file==='devfit-auth.js')return route.fulfill({contentType:types.js,body:
+        'window.DevFitAuth={gate:cb=>cb?.(),getUserTier:()=>'+JSON.stringify(options.pro?'pro':'free')+
+        ',getToken:()=>'+JSON.stringify(options.coachRoles?'mock-token':'')+
+        ',getUser:()=>({email:"fixture@example.test"})'+
+        ',requirePro:async()=>{window.proChecks=(window.proChecks||0)+1;return '+(!!options.pro&&!options.denyPro)+'}};'});
+      if(file==='devfit-db.js')return route.fulfill({contentType:types.js,body:
+        'window.DevFitDB={forceSyncAll(){},cloudSync(){},cloudSave(){window.saves=(window.saves||0)+1},restoreAccount:async()=>('+
+        JSON.stringify(options.restore||{ok:true,hasData:false})+')};'});
+      try{return await route.fulfill({contentType:types[file.split('.').pop()]||'text/plain',body:readFileSync(join(root,file))});}
+      catch{return route.fulfill({status:404,body:''});}
+    });
+    await context.addInitScript(({theme,returning})=>{
+      sessionStorage.setItem('devfit_splash_shown','1');
+      if(sessionStorage.getItem('home-qa-fixture'))return;
+      sessionStorage.setItem('home-qa-fixture','1');
+      localStorage.setItem('devfit_user',JSON.stringify({email:'fixture@example.test'}));
+      localStorage.setItem('devfit_theme',theme);
+      if(!returning)return;
+      const now=new Date();
+      const day=(now.getDay()+6)%7;
+      now.setDate(now.getDate()-day);
+      const start=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+      const weights=Array(7).fill('');weights[day]='72.5';
+      localStorage.setItem('progressLog2',JSON.stringify({startWeight:'71',programStart:start,bw:[weights],steps:[Array(7).fill('')]}));
+      localStorage.setItem('devfit_welcomed_fixture@example.test','1');
+    },{theme:options.theme||'dark',returning:!!options.returning});
+    const page=await context.newPage(), errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(5000);
+    await page.goto(origin+'/index.html'+(options.hash||''));
+    return {context,page,errors};
+  }
+  try{
+    for(const [theme,viewport] of [['dark',{width:390,height:844}],['light',{width:1280,height:900}]]){
+      const {page,context,errors}=await fixture({returning:true,theme,viewport,pro:theme==='light'});
+      await screen(page,'#home-title');
+      assert.equal(await page.title(),'DevFit — Home');
+      const initial=await readData(page);
+      assert.equal(await page.locator('#home-checklist-count').textContent(),'1 of 4 logged');
+      assert.equal(await page.locator('#week-tabs').isVisible(),false);
+      const dock=page.locator('.devfit-bottomnav');
+      const tabs=['Home','Daily Log','Nutrition','Training','Profile'];
+      assert.deepEqual(await dock.locator('a').allTextContents(),tabs);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      if(process.env.DEVFIT_QA_SCREENSHOTS)await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-home-'+theme+'.png')});
+      await page.locator('[data-home-metric=steps]').click();
+      await screen(page,'#daily-editor[open]');
+      assert.equal(await page.locator('#daily-steps').evaluate(e=>e===document.activeElement),true);
+      await page.locator('#daily-steps').fill('16000');
+      await page.locator('#daily-editor button[type=submit]').click();
+      assert.equal(await page.locator('[data-home-metric=steps] [data-home-value]').textContent(),'16,000');
+      assert.equal(await page.locator('[data-home-metric=steps]').evaluate(e=>e===document.activeElement),true);
+      const edited=await readData(page);
+      const active=edited.programs.find(p=>p.id===edited.activeProgramId);
+      assert.ok(edited.bw[0].includes('72.5'));
+      assert.ok(active.steps[0].includes('16000')||active.steps[0].includes(16000));
+      assert.equal(edited.programStart,initial.programStart);
+      await dock.getByRole('link',{name:'Daily Log'}).click();
+      await screen(page,'#daily-log-title');
+      assert.equal(await dock.locator('[aria-current=page]').textContent(),'Daily Log');
+      assert.equal(await page.locator('#home-title').isVisible(),false);
+      await page.locator('.history-destinations a[href="#progress"]').click();
+      await screen(page,theme==='light'?'#sec-weekly.active':'#progress-intro');
+      assert.equal(await dock.locator('[aria-current=page]').textContent(),'Daily Log');
+      assert.equal(await page.locator('#daily-log-title').isVisible(),false);
+      if(theme==='light')assert.equal(await page.evaluate(()=>window.proChecks),1);
+      await page.goBack();
+      await screen(page,'#daily-log-title');
+      await page.reload();
+      await screen(page,'#daily-log-title');
+      assert.deepEqual(await readData(page),edited,'Navigation and reload do not rewrite the log');
+      await dock.getByRole('link',{name:'Profile'}).click();
+      await screen(page,'#program-settings-title');
+      assert.equal(await page.title(),'DevFit — Profile');
+      assert.deepEqual(await dock.locator('a').allTextContents(),tabs);
+      assert.equal(await page.locator('#program-settings-title').getAttribute('aria-expanded'),'true');
+      if(process.env.DEVFIT_QA_SCREENSHOTS&&theme==='dark')
+        await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-profile-dark.png')});
+      await page.getByRole('link',{name:'Edit goals and program'}).click();
+      await screen(page,'#program-goals-title');
+      assert.equal(await dock.locator('[aria-current=page]').textContent(),'Profile');
+      assert.equal(await page.locator('#home-title').isVisible(),false);
+      assert.deepEqual(await readData(page),edited,'Opening Program settings does not rewrite logs');
+      assert.deepEqual(errors,[]);
+      await context.close();
+    }
+    const fresh=await fixture();
+    await screen(fresh.page,'#onb-welcome-h');
+    await fresh.page.getByRole('button',{name:'Explore first'}).click();
+    assert.equal(await readData(fresh.page),null,'Exploring writes no program');
+    await fresh.page.reload();
+    assert.equal(await fresh.page.locator('#onb-overlay').isVisible(),false);
+    assert.deepEqual(fresh.errors,[]);
+    await fresh.context.close();
+
+    const denied=await fixture({returning:true,pro:true,denyPro:true,hash:'#progress',viewport:{width:320,height:568}});
+    await screen(denied.page,'#progress-intro');
+    await denied.page.waitForFunction(()=>window.proChecks===1);
+    assert.equal(await denied.page.locator('#sec-weekly').isVisible(),false);
+    assert.equal(await denied.page.locator('#sec-analytics').isVisible(),false);
+    assert.equal(await denied.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    assert.deepEqual(denied.errors,[]);
+    await denied.context.close();
+
+    const coaching=await fixture({returning:true,coachRoles:{trainer:true,client:true}});
+    await coaching.page.locator('.devfit-bottomnav a[href="settings.html"]').click();
+    await screen(coaching.page,'#profile-coaching');
+    assert.equal(await coaching.page.locator('#profile-coaching a:visible').count(),2);
+    assert.equal(await coaching.page.locator('.devfit-bottomnav a').count(),5);
+    assert.deepEqual(coaching.errors,[]);
+    await coaching.context.close();
+
+    const guided=await fixture();
+    await guided.page.getByRole('button',{name:/Build muscle/}).click();
+    await guided.page.getByRole('button',{name:'Continue',exact:true}).click();
+    await guided.page.getByRole('button',{name:'Start tracking',exact:true}).click();
+    assert.match(await guided.page.locator('#onb-w-err').textContent(),/current weight/);
+    await guided.page.locator('#onb-startw').fill('72.5');
+    await guided.page.getByRole('button',{name:'Start tracking',exact:true}).click();
+    assert.equal(await guided.page.locator('#onb-overlay').isVisible(),false);
+    assert.equal((await readData(guided.page)).goalType,'gain');
+    assert.equal(await guided.page.locator('[data-home-metric=weight] [data-home-value]').textContent(),'72.5 kg');
+    assert.equal(await guided.page.evaluate(()=>window.saves),1);
+    assert.deepEqual(guided.errors,[]);
+    await guided.context.close();
+
+    const offline=await fixture({restore:{ok:false}});
+    await screen(offline.page,'#restore-retry');
+    assert.equal(await offline.page.locator('#onb-overlay').isVisible(),false);
+    assert.equal(await readData(offline.page),null);
+    assert.deepEqual(offline.errors,[]);
+    await offline.context.close();
+    console.log('PASS: Home, log and Progress, reload, entitlement, optional/short setup, failed restore, mobile dark and desktop light');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

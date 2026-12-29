@@ -21,8 +21,6 @@
   const navKey='devfit_coaching_nav_v1';
   const nav=document.querySelector('.devfit-bottomnav');
   const coachPage=Boolean(document.getElementById('coach-content'));
-  const coachDraft=new URLSearchParams(location.search).get('coachDraft');
-  const clientPage=coachPage&&new URLSearchParams(location.search).get('view')==='client';
   const sameAccount=()=>Boolean(owner&&owner===account()&&window.DevFitAuth?.getToken());
   let navRequest=null;
   let rolesNow=null,assignmentRequest=null,assignmentListener=null;
@@ -57,29 +55,13 @@
     }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
   }
   function paintNavigation(roles){
-    if(!nav)return;
-    const current=nav.querySelector('a[data-coach-nav]');
-    if(!roles||!sameAccount()||(!roles.trainer&&!roles.client)){
-      current?.remove();nav.classList.remove('has-coach-tab');return;
-    }
-    const link=current||document.createElement('a');
-    if(!current){
-      link.dataset.coachNav='';
-      const ns='http://www.w3.org/2000/svg';
-      const icon=document.createElementNS(ns,'svg');
-      const lines=document.createElementNS(ns,'path');
-      icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
-      lines.setAttribute('d','M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.9M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm2-3.9a4 4 0 0 1 0 7.8');
-      icon.append(lines);link.append(icon,document.createElement('span'));
-      nav.insertBefore(link,nav.querySelector('[href="settings.html"]'));
-    }
-    const trainer=roles.trainer&&!clientPage;
-    link.querySelector('span').textContent=trainer?'Coach':'My Trainer';
-    link.href=trainer?(coachDraft?'coach.html?planDraft='+encodeURIComponent(coachDraft):'coach.html'):'coach.html?view=client';
-    link.classList.toggle('active',coachPage||Boolean(coachDraft&&trainer));
-    if(coachDraft&&trainer)nav.querySelector('.active:not([data-coach-nav])')?.classList.remove('active');
-    if(coachPage||(coachDraft&&trainer))link.setAttribute('aria-current','page');
-    nav.classList.add('has-coach-tab');
+    const coaching=document.getElementById('profile-coaching');
+    if(!coaching)return;
+    const allowed=Boolean(roles&&sameAccount());
+    const trainer=allowed&&Boolean(roles.trainer), client=allowed&&Boolean(roles.client);
+    coaching.querySelector('[data-coach-profile="trainer"]').hidden=!trainer;
+    coaching.querySelector('[data-coach-profile="client"]').hidden=!client;
+    coaching.hidden=!trainer&&!client;
   }
   function rememberNavigation(roles){
     if(!sameAccount())return;

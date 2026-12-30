@@ -586,7 +586,7 @@ test('PWA install control supports Android prompt and honest iPhone fallback', (
   assert.match(guide,/data-install-steps="ios-safari"/);
   assert.match(guide,/<strong>Add to Home Screen<\/strong>/);
   assert.equal(manifest.display, 'standalone');
-  const version=worker.match(/const VERSION = 'devfit-(v\d+\.\d+\.\d+)'/);
+  const version=worker.match(/const VERSION = 'devfit-(v\d+\.\d+(?:\.\d+)?)'/);
   assert.ok(version,'worker has a release version');
   assert.ok(settings.includes(version[1]),'settings and worker release labels agree');
   assert.doesNotMatch(worker, /\.then\(\(\) => self\.skipWaiting\(\)\)/);

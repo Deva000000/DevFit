@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v4.108.0
+/* DevFit Service Worker — v1.0
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v4.108.0';
+const VERSION = 'devfit-v1.0';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -76,7 +76,7 @@ const SHELL_HASHES = {
   "./index.html": "065683beb0a9fcc9b657c1e82870b52eb341a21498409690c8d3c5089925d0ba",
   "./nutrition.html": "65bbe099b116403f240c614c12a81f57faa0b46a38a7f46380af87fa3f13a154",
   "./workouts.html": "f215344e60599464350438171d41583f2fca5c25ff5ab50bdfd66ae3602933fe",
-  "./settings.html": "90e67d891989c8a8a5dd1e3b3a3c5ed7d5bdff999f51c31a152ec51a39181854",
+  "./settings.html": "c77cbd5eeb3dac43e853cf4e6eabece102d15f539831f7d6570fef8ce105c73f",
   "./coach.html": "a4a43c5bb7c726f6600d08c658acbe252dbe6aac7ba0d1e958f781fa5209842d",
   "./landing.html": "d7b28745a00227d3f6be6e6ff8d3bbdfaa5dc257f0c70ea10b3a7311eca93ef5",
   "./pricing.html": "f0573678d77d4e2ac7a3557e4e7712c67d7f0b81b6bdbafdedef04c0a8673d5a",
@@ -125,7 +125,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "eb2b1a927feb722404072a7f00008e8e305c168b8140298e0bb1bc2c3c80d48a";
+const RELEASE_ID = "deb13bbdce91d027d1bf72a48d2a538fc19001bf2351599a624fd94519714e65";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

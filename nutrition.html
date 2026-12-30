@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="app-motion.css">
 <link rel="expect" blocking="render" href="#df-ready">
 <script src="app-motion.js"></script>
+<script src="starter-plans.js"></script>
 <script src="app-charts.js"></script>
 <script src="foods-local.js?v=4.57"></script>
 <script src="foods-bulk.js?v=4.57" defer></script>
@@ -340,6 +341,12 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="nutrition-diary-log">
       <section class="nutrition-meals" aria-labelledby="nutrition-meals-title">
         <div class="nutrition-meals-heading"><h2 id="nutrition-meals-title">Meals</h2><span id="nutrition-meals-total"></span></div>
+        <details class="card coach-meals" id="starter-meals" hidden>
+          <summary>My starter meal plan</summary>
+          <p class="df-flow-note">Example foods with a calorie budget for each meal. Adjust portions and log only what you actually eat.</p>
+          <div id="starter-meal-list"></div>
+          <button class="df-flow-action" id="remove-starter-meals" type="button">Remove example</button>
+        </details>
         <details class="card coach-meals" id="coach-meals" hidden>
           <summary>Your coach’s meal plan</summary>
           <div id="coach-meal-list"></div>
@@ -449,6 +456,7 @@ html.nosplash #devfit-splash{display:none!important}
         <div class="calc-row">
           <label class="clbl">Training days per week <span class="chint">how many days you actually train</span></label>
           <div class="chips chips-num" id="c-days">
+            <div class="chip" data-v="0">0</div>
             <div class="chip" data-v="1">1</div>
             <div class="chip" data-v="2">2</div>
             <div class="chip" data-v="3">3</div>
@@ -509,6 +517,8 @@ html.nosplash #devfit-splash{display:none!important}
           <div class="cr-note" id="cr-note">
             <b id="cr-formula">—</b> · This is an <b>estimate, not a measurement</b>. Real maintenance varies roughly <b>±10%</b> person to person (genetics, NEAT, metabolism), so it can differ from other calculators that ask fewer questions about your day. Treat it as a starting point: hold these numbers for 2–3 weeks, track your weight trend, then adjust by ±100–200 kcal.
           </div>
+          <label class="df-flow-note" for="cr-starter"><input type="checkbox" id="cr-starter"> Show a sample meal plan in my diary</label>
+          <p id="cr-starter-status" class="df-flow-note" role="status"></p>
           <button class="cr-apply" id="cr-apply" type="button">Apply to my daily targets ↓</button>
         </div>
 
@@ -785,6 +795,7 @@ document.getElementById('date-pick').value=currentDate;
     save();
     renderSummary();
     renderTrend();
+    renderStarterMeals();
   });
 });
 
@@ -793,6 +804,18 @@ document.getElementById('date-pick').value=currentDate;
   if(trainerDraft)return;
   if(!data.calc) data.calc={age:'',ht:'',wt:'',bf:'',sex:'',job:'',days:'',int:'',goal:'',adjust:''};
   const C=data.calc;
+  const starterParams=new URLSearchParams(location.search);
+  const starterRequested=starterParams.get('starter')==='1';
+  const starterToggle=document.getElementById('cr-starter');
+  starterToggle.checked=starterRequested||Boolean(data.starterMealPlan);
+  if(starterRequested){
+    try{
+      const progress=JSON.parse(localStorage.getItem('progressLog2')||'{}');
+      if(!C.goal)C.goal={loss:'lose',gain:'gain',maintain:'maintain'}[progress.goalType]||'';
+      const days=starterParams.get('days');
+      if(C.days===''&&['2','3','4'].includes(days))C.days=days;
+    }catch(_){}
+  }
   if(C.bf===undefined) C.bf='';
   if(C.adjust===undefined) C.adjust='';
 
@@ -845,6 +868,16 @@ document.getElementById('date-pick').value=currentDate;
   syncAdjustUI();
 
   let _calc=null;
+  function invalidateCalculatedTargets(){
+    _calc=null;
+    document.getElementById('calc-result').classList.remove('show');
+  }
+  for(const id of ['c-age','c-ht','c-wt','c-bf','c-adjust']){
+    document.getElementById(id).addEventListener('input',invalidateCalculatedTargets);
+  }
+  for(const id of ['c-sex','c-job','c-days','c-int','c-goal']){
+    document.getElementById(id).addEventListener('click',e=>{if(e.target.closest('.chip'))invalidateCalculatedTargets();});
+  }
   document.getElementById('calc-go').addEventListener('click',()=>{
     const age=Number(C.age), ht=Number(C.ht), wt=Number(C.wt);
     const bf=(C.bf!==''&&!isNaN(Number(C.bf))&&Number(C.bf)>0&&Number(C.bf)<70)?Number(C.bf):null;
@@ -906,9 +939,21 @@ document.getElementById('date-pick').value=currentDate;
 
   document.getElementById('cr-apply').addEventListener('click',()=>{
     if(!_calc) return;
+    const status=document.getElementById('cr-starter-status');
+    if(starterToggle.checked&&(!Number.isInteger(Number(C.age))||Number(C.age)<18||!DevFitStarter.mealOutline(_calc.cal).length)){
+      status.textContent='The starter meal example is for adults with a valid calorie target. Uncheck the example to save targets only.';
+      return;
+    }
+    status.textContent='';
     data.targets={cal:_calc.cal,p:_calc.p,c:_calc.c,f:_calc.f};
+    data.starterMealPlan=starterToggle.checked;
     ['cal','p','c','f'].forEach(k=>{ document.getElementById('t-'+k).value=data.targets[k]; });
     save(); renderSummary(); renderTrend();
+    renderStarterMeals(starterToggle.checked);
+    if(starterRequested&&starterToggle.checked){
+      history.replaceState(null,'',location.pathname);
+      document.querySelector('.ds-tab[data-pane="today"]')?.click();
+    }
     const btn=document.getElementById('cr-apply');
     btn.textContent='Applied ✓'; setTimeout(()=>{btn.textContent='Apply to my daily targets ↓';},1600);
   });
@@ -951,6 +996,28 @@ function progStart(){
 }
 function weekOfDate(dateStr){ const s=progStart(); if(!s) return null; const d=new Date(dateStr+'T00:00:00'); if(isNaN(d)) return null; return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(s.getFullYear(),s.getMonth(),s.getDate()))/(7*86400000)); }
 
+function renderStarterMeals(open=false){
+  const box=document.getElementById('starter-meals');
+  const items=(!trainerDraft&&data.starterMealPlan)?DevFitStarter.mealOutline(data.targets?.cal):[];
+  box.hidden=!items.length;
+  if(!items.length)return;
+  const list=document.getElementById('starter-meal-list');
+  list.replaceChildren(...items.map(item=>{
+    const row=document.createElement('div');
+    row.className='df-flow-note';
+    const name=document.createElement('strong');
+    name.textContent=item.meal+' · '+item.kcal.toLocaleString()+' kcal';
+    const example=document.createElement('div');
+    example.textContent=item.example;
+    row.append(name,example);return row;
+  }));
+  if(open)box.open=true;
+}
+document.getElementById('remove-starter-meals').addEventListener('click',()=>{
+  data.starterMealPlan=false;
+  document.getElementById('cr-starter').checked=false;
+  save();renderStarterMeals();
+});
 function renderDay(){
   ensureDay(currentDate);
   const wb=document.getElementById('diet-week-badge');
@@ -958,6 +1025,7 @@ function renderDay(){
     (wk===null?'':wk<0?' · Before program start':' · Week '+(wk+1)); }
   document.getElementById('diet-today').hidden=trainerDraft||currentDate===todayStr();
   renderSummary();
+  renderStarterMeals();
   renderMeals();
   renderAssignedMeals();
   if(trainerDraft)return;

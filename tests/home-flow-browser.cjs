@@ -205,10 +205,55 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
     await guided.page.getByRole('button',{name:'Start tracking',exact:true}).click();
     assert.equal(await guided.page.locator('#onb-overlay').isVisible(),false);
     assert.equal((await readData(guided.page)).goalType,'gain');
+    assert.equal(await guided.page.evaluate(()=>localStorage.getItem('devfitTrainingV1')),null);
+    assert.equal(await guided.page.evaluate(()=>localStorage.getItem('devfitNutritionV2')),null);
     assert.equal(await guided.page.locator('[data-home-metric=weight] [data-home-value]').textContent(),'72.5 kg');
     assert.equal(await guided.page.evaluate(()=>window.saves),1);
     assert.deepEqual(guided.errors,[]);
     await guided.context.close();
+
+    const starter=await fixture();
+    await starter.page.locator('#onb-name').fill('Maya');
+    await starter.page.getByRole('button',{name:'Continue',exact:true}).click();
+    await starter.page.getByRole('button',{name:/Build muscle/}).click();
+    await starter.page.getByRole('button',{name:'Continue',exact:true}).click();
+    await starter.page.locator('#onb-startw').fill('72.5');
+    await starter.page.locator('#onb-goalw').fill('75');
+    await starter.page.locator('#onb-training').selectOption('3');
+    await starter.page.locator('#onb-nutrition').selectOption('starter');
+    if(process.env.DEVFIT_QA_SCREENSHOTS)await starter.page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-guided-setup.png')});
+    await starter.page.getByRole('button',{name:'Start tracking',exact:true}).click();
+    await starter.page.waitForURL(/nutrition\.html\?starter=1/);
+    await screen(starter.page,'#c-age');
+    assert.equal(await starter.page.locator('#c-wt').inputValue(),'72.5');
+    assert.equal(await starter.page.locator('#c-goal .chip.active').getAttribute('data-v'),'gain');
+    assert.equal(await starter.page.locator('#c-days .chip.active').getAttribute('data-v'),'3');
+    assert.equal(await starter.page.evaluate(()=>JSON.parse(localStorage.getItem('devfitTrainingV1')).plan.workouts.length),3);
+    await starter.page.locator('#c-age').fill('28');
+    await starter.page.locator('#c-ht').fill('172');
+    await starter.page.locator('#c-sex [data-v="m"]').click();
+    await starter.page.locator('#c-job [data-v="1.40"]').click();
+    await starter.page.locator('#c-int [data-v="0.35"]').click();
+    await starter.page.locator('#calc-go').click();
+    await starter.page.locator('#cr-apply').click();
+    await screen(starter.page,'#starter-meals');
+    if(process.env.DEVFIT_QA_SCREENSHOTS){
+      await starter.page.locator('#starter-meals').scrollIntoViewIfNeeded();
+      await starter.page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-starter-meals.png')});
+    }
+    assert.equal(await starter.page.locator('#starter-meal-list > div').count(),4);
+    assert.equal(await starter.page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('devfitNutritionV2')).days)
+      .flatMap(d=>d.meals||[]).flatMap(m=>m.items||[]).length),0);
+    await starter.page.locator('.devfit-bottomnav a[href="workouts.html"]').click();
+    await starter.page.locator('[data-mode="plan"]').click();
+    const reps=starter.page.locator('input[data-f="repRange"]').first();
+    assert.equal(await reps.inputValue(),'8–12');
+    await reps.fill('10-14');
+    const exercise=await starter.page.evaluate(()=>JSON.parse(localStorage.getItem('devfitTrainingV1')).plan.workouts[0].exercises[0]);
+    assert.equal(exercise.tReps,10);
+    assert.equal(exercise.tRepsMax,14);
+    assert.deepEqual(starter.errors,[]);
+    await starter.context.close();
 
     const offline=await fixture({restore:{ok:false}});
     await screen(offline.page,'#restore-retry');

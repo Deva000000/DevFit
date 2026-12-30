@@ -539,6 +539,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script defer src="theme.js"></script>
 <script src="devfit-auth.js"></script>
 <script src="devfit-profile.js"></script>
+<script src="starter-plans.js"></script>
 </head>
 <body class="df-app">
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
@@ -1067,18 +1068,37 @@ html.nosplash #devfit-splash{display:none!important}
         <label class="onb-label" for="onb-goalw">Target weight (kg, optional)</label>
         <input class="onb-input" id="onb-goalw" type="number" inputmode="decimal" step="any">
       </div>
-      <div class="onb-field">
+      <details class="onb-field">
+        <summary class="onb-label">Optional step and sleep targets</summary>
+        <div class="onb-field">
         <label class="onb-label" for="onb-steps">Daily step goal (optional)</label>
         <input class="onb-input" id="onb-steps" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="10000">
-      </div>
-      <div class="onb-field">
+        </div>
+        <div class="onb-field">
         <label class="onb-label" for="onb-sleep">Daily sleep goal in hours (optional)</label>
         <input class="onb-input" id="onb-sleep" type="number" inputmode="decimal" min="0.5" max="24" step="any" placeholder="8">
+        </div>
+      </details>
+      <div class="onb-field">
+        <label class="onb-label" for="onb-training">Training plan</label>
+        <select class="onb-select" id="onb-training">
+          <option value="">I’ll set up my own</option>
+          <option value="2">Starter · 2 days a week</option>
+          <option value="3">Starter · 3 days a week</option>
+          <option value="4">Starter · 4 days a week</option>
+        </select>
+      </div>
+      <div class="onb-field">
+        <label class="onb-label" for="onb-nutrition">Nutrition plan</label>
+        <select class="onb-select" id="onb-nutrition">
+          <option value="">I’ll set up my own</option>
+          <option value="starter">Starter meal plan</option>
+        </select>
       </div>
       <div class="onb-err" id="onb-w-err" role="alert"></div>
       <div class="onb-nav">
         <button type="button" class="onb-btn ghost" onclick="onbBack()">Back</button>
-        <button type="button" class="onb-btn primary" onclick="onbFinish()">Start tracking</button>
+        <button type="button" class="onb-btn primary" id="onb-finish" onclick="onbFinish()">Start tracking</button>
       </div>
     </div>
   </div>
@@ -2578,7 +2598,7 @@ function onbMarkDone(){
   try{ const u=JSON.parse(localStorage.getItem('devfit_user')||'{}'); const e=u.email||'';
     localStorage.setItem('devfit_onboarded_'+e,'1'); localStorage.setItem('devfit_welcomed_'+e,'1'); }catch(e){}
 }
-function onbFinish(){
+async function onbFinish(){
   // Recovery may have completed while this setup sheet was open.
   if(localHasProgress()){applyRestoredProgress();return;}
   if(loadFailed||!onbGoal)return;
@@ -2596,21 +2616,63 @@ function onbFinish(){
   }
   const steps=document.getElementById('onb-steps'),sleep=document.getElementById('onb-sleep');
   for(const [input,message] of [[steps,'Enter a step goal up to 100,000, or leave it blank.'],[sleep,'Enter sleep hours from 0.5 to 24, or leave it blank.']]){
-    if(!input.validity.valid){err.textContent=message;input.focus();return;}
+    if(!input.validity.valid){input.closest('details').open=true;err.textContent=message;input.focus();return;}
+  }
+  const days=document.getElementById('onb-training').value;
+  const nutrition=document.getElementById('onb-nutrition').value==='starter';
+  const owner=onbAccount(), button=document.getElementById('onb-finish');
+  if(button.disabled)return;
+  const profile={goalType:onbGoal,startWeight:raw.value,
+    goal:onbGoal==='maintain'?raw.value:hasTarget?target.value:'',targetSteps:steps.value,targetSleep:sleep.value};
+  const selection=()=>JSON.stringify([onbGoal,raw.value,target.value,steps.value,sleep.value,
+    document.getElementById('onb-training').value,document.getElementById('onb-nutrition').value]);
+  const selected=selection();
+  let nextTraining=null, priorTraining=null;
+  if(days){
+    button.disabled=true;
+    err.textContent='Checking your saved workouts…';
+    let result;
+    try{result=await window.DevFitDB?.restoreAccount?.();}catch(_){}
+    finally{button.disabled=false;}
+    if(owner!==onbAccount()||onbStep!==2||!document.getElementById('onb-overlay').classList.contains('show'))return;
+    if(selection()!==selected){err.textContent='Your choices changed. Tap Start tracking again to confirm.';return;}
+    if(localHasProgress()){applyRestoredProgress();return;}
+    if(!result?.ok){err.textContent='Could not check your saved workouts. Retry online, or choose to set up your own plan.';return;}
+    try{
+      priorTraining=localStorage.getItem('devfitTrainingV1');
+      const existing=priorTraining===null?null:JSON.parse(priorTraining);
+      nextTraining=DevFitStarter.addWorkoutPlan(existing,Number(days),()=>crypto.randomUUID());
+    }catch(_){err.textContent='Could not read your workouts safely. Your saved plan was not changed.';return;}
+    if(!nextTraining){err.textContent='You already have training data. Choose “I’ll set up my own” to keep it.';return;}
   }
   const now=new Date(),today=(now.getDay()+6)%7;
   const previous=appData;
-  appData=DevFitProgress.startProgram(JSON.parse(JSON.stringify(appData)),{goalType:onbGoal,startWeight:raw.value,
-    goal:onbGoal==='maintain'?raw.value:hasTarget?target.value:'',duration:'8',start:ymd(mondayOf(now)),
-    targetSteps:steps.value,targetSleep:sleep.value});
+  if(nextTraining){
+    try{
+      if(localStorage.getItem('devfitTrainingV1')!==priorTraining)throw Error('training_changed');
+      localStorage.setItem('devfitTrainingV1',JSON.stringify(nextTraining));
+    }catch(_){err.textContent='Could not save the starter workouts. Retry, or choose to set up your own plan.';return;}
+  }
+  appData=DevFitProgress.startProgram(JSON.parse(JSON.stringify(appData)),{...profile,duration:'8',start:ymd(mondayOf(now))});
   // StartProgram seeds Monday for historical programs. Here the weigh-in was today.
-  if(today!==0){appData.bw[0][0]='';appData.bw[0][today]=raw.value;}
-  if(!save()){appData=previous;err.textContent='Could not save on this device. Try again.';return;}
+  if(today!==0){appData.bw[0][0]='';appData.bw[0][today]=profile.startWeight;}
+  if(!save()){
+    appData=previous;
+    if(nextTraining)try{
+      if(localStorage.getItem('devfitTrainingV1')===JSON.stringify(nextTraining)){
+        if(priorTraining===null)localStorage.removeItem('devfitTrainingV1');
+        else localStorage.setItem('devfitTrainingV1',priorTraining);
+      }
+    }catch(_){}
+    err.textContent='Could not save on this device. Try again.';return;
+  }
+  if(nextTraining)window.DevFitDB?.cloudSave?.('workouts',nextTraining);
   totalWeeks=appData.bw.length;currentWeek=0;
   populateProgramInputs();
   onbMarkDone();
   dismissOnboarding();
   renderTabs();render();
+  if(nutrition)location.href='nutrition.html?starter=1'+(days?'&days='+encodeURIComponent(days):'')+'#nutrition-targets';
 }
 function localHasProgress(){
   try{

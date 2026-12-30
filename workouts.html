@@ -847,7 +847,9 @@ function renderPlan(){
           <button type="button" class="reorder-handle" data-reorder-kind="exercise" data-reorder-id="${ex.id}" data-workout-id="${w.id}" aria-label="Reorder ${escapeHTML(ex.name||'unnamed exercise')}" title="Drag to reorder exercise · keyboard: ↑ or ↓">⠿</button>
           <input class="ex-name" type="text" placeholder="e.g. Bench Press" value="${escapeHTML(ex.name)}" data-w="${w.id}" data-ex="${ex.id}" data-f="name">
           <input class="ex-num"  type="number" inputmode="numeric" placeholder="—" value="${ex.tSets??''}" data-w="${w.id}" data-ex="${ex.id}" data-f="tSets">
-          <input class="ex-num"  type="number" inputmode="numeric" placeholder="—" value="${ex.tReps??''}" data-w="${w.id}" data-ex="${ex.id}" data-f="tReps">
+          ${trainerDraft
+            ? `<input class="ex-num" type="number" inputmode="numeric" placeholder="—" value="${escapeHTML(String(ex.tReps??''))}" data-w="${w.id}" data-ex="${ex.id}" data-f="tReps">`
+            : `<input class="ex-num" type="text" inputmode="text" maxlength="14" placeholder="8–12" aria-label="Target reps or range" value="${DevFitLimits.repsText(ex)}" data-w="${w.id}" data-ex="${ex.id}" data-f="repRange">`}
           <button class="del-mini" data-del-ex="${w.id}|${ex.id}" aria-label="Delete exercise">×</button>`;
       }
       exDiv.appendChild(row);
@@ -863,6 +865,7 @@ function renderPlan(){
       inp.min=bounds[0]; inp.max=bounds[1]; inp.step=bounds[2];
       inp.addEventListener('blur',()=>{if(!inp.checkValidity()) inp.reportValidity();});
     }
+    if(inp.dataset.f==='repRange')inp.addEventListener('blur',()=>{if(!inp.checkValidity())inp.reportValidity();});
     inp.addEventListener('input',e=>{
       const wId=e.target.dataset.w,exId=e.target.dataset.ex,f=e.target.dataset.f;
       const w=data.plan.workouts.find(x=>x.id===wId);
@@ -870,7 +873,12 @@ function renderPlan(){
       if(exId){
         const ex=w.exercises.find(x=>x.id===exId);
         if(!ex) return;
-        if(f==='tSets'||f==='tReps'||f==='tMin'||f==='tKm') {
+        if(f==='repRange'){
+          const range=DevFitLimits.parseReps(e.target.value);
+          e.target.setCustomValidity(range?'':'Enter a whole number or a range like 8-12.');
+          if(!range)return;
+          ex.tReps=range.min;ex.tRepsMax=range.max;
+        } else if(f==='tSets'||f==='tReps'||f==='tMin'||f==='tKm') {
           const valid=DevFitLimits.valid(f,e.target.value) && !(e.target.validity && e.target.validity.badInput);
           e.target.setCustomValidity(valid?'':'Enter '+DevFitLimits.ranges[f][0]+'–'+DevFitLimits.ranges[f][1]+(DevFitLimits.ranges[f][2]===1?' (whole numbers).':'.'));
           if(!valid) return; // Never persist an invalid intermediate number.
@@ -1944,7 +1952,8 @@ function renderLog(jumpToLast){
 
     // ----- STRENGTH: sets × reps × weight -----
     let metaParts=[];
-    if(ex.tSets&&ex.tReps) metaParts.push(`<span class="log-ex-target">Target ${ex.tSets}×${ex.tReps}${Number(ex.tLoad)>0?' @ '+Number(ex.tLoad)+' kg':''}</span>`);
+    const repTarget=DevFitLimits.repsText(ex);
+    if(ex.tSets&&repTarget) metaParts.push(`<span class="log-ex-target">Target ${ex.tSets}×${repTarget}${Number(ex.tLoad)>0?' @ '+Number(ex.tLoad)+' kg':''}</span>`);
     if(last){
       const lb=bestSet(last.log.sets);
       // A set logged without a weight is "9 reps", not "9×0kg" — printing the zero

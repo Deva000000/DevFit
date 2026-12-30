@@ -91,7 +91,7 @@ function exportPlanPDF(){
       doc.setFont('helvetica','bold'); doc.setTextColor(...RED);
       doc.text(String(ex.tSets||'—'),cSets,y+5.1);
       doc.setTextColor(...SLATE);
-      doc.text(String(ex.tReps||'—'),cReps,y+5.1);
+      doc.text(String(globalThis.DevFitLimits?.repsText(ex)||ex.tReps||'—'),cReps,y+5.1);
       y+=7.6;
     });
     doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M,y,W-M,y);

@@ -80,9 +80,9 @@ const SHELL_FILES = [
 // Generated after source edits. An incomplete/mixed deploy cannot install.
 // RELEASE_HASHES_START
 const SHELL_HASHES = {
-  "./login.html": "99b31dcf361950babb5dbc3428a7811107d10e4f33df7f8302009d8cf733ca74",
-  "./install.html": "8690a55a0a2029558c189cf7feaeed429bda2b6fc22bd1430923c93065573baf",
-  "./index.html": "6a1ddd2b3a6baa35d0f584a5be6d8e02946c4d6a8d7a959cb37e5804279ac811",
+  "./login.html": "d646ddd8207d620d62681d5a0357166106f8019cf394a37ec486a3b1a98095ab",
+  "./install.html": "78fd3e6db4de3a0cabcf53b7ee54cf187f34bf7872358bc5e2e200a22d139cc8",
+  "./index.html": "733dfeaf43a15a264048de62db35f7cd85653907192652a434f325736f14efe6",
   "./nutrition.html": "acac4fd7d367dae03c126d3c76199e238453c81a8154445cc8b32b39dfa2d2b7",
   "./workouts.html": "80e617de2e66422b62ecfce29adce0204c137df726b69e8156a4f8faeb83c15a",
   "./settings.html": "6953014c0c1fb7f880f63ed2f8df7bb2a056a8de8b955550285fcd7f70d78416",
@@ -143,7 +143,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "d2a35a80833b7b75d99630fe862ef2f265dce71d266d432df3a7e8530eab779d";
+const RELEASE_ID = "4a93e3ba98aea75d4f5bb7cc8714aa427ed3bb25943633e1e16caa731ab2d539";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

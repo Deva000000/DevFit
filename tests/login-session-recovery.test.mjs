@@ -13,7 +13,7 @@ const device='synthetic-installation-1234';
 const payload={email:'one@example.invalid',sid:'a'.repeat(64),did:lib.sha256Hex(device)};
 function response(){return{headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;},send(v){this.body=v;}};}
 function cookieHeader(p=payload){const r=response();const context=cookies.setBrowserSession(r,p,device);return r.headers['Set-Cookie'].split(';')[0]+'; __Host-devfit_active='+context;}
-function client(fetch,initial=true,seed=[]){
+function client(fetch,initial=true,seed=[],nativeLike=false){
   const storage=new Map(initial?[
     ['devfit_user',JSON.stringify({email:payload.email,approved:true,tier:'pro'})],
     ['devfit_token','old-token'],['devfit_ns_migrated','1'],['devfit_device_id',device]
@@ -23,6 +23,26 @@ function client(fetch,initial=true,seed=[]){
     fetch,crypto:{randomUUID:()=>device},self:{crypto:{}},setTimeout:()=>0,clearTimeout(){},
     atob,location:{href:'',replace(v){this.href=v;},reload(){}},document:{cookie:'',documentElement:{style:{removeProperty(k){delete this[k];}}},createElement:()=>({style:{}})},
     addEventListener:(k,f)=>events[k]=f,alert(){},console};c.window=c;
+  if(nativeLike){
+    // Model Storage named-property writes: assignment to an instance stores a
+    // string, not a replacement for the method on Storage.prototype.
+    const values=new WeakMap();
+    class Storage {
+      constructor(entries){
+        const instance=new Proxy(this,{set(target,k,v,receiver){
+          if(typeof k==='string'){entries.set(k,String(v));return true;}
+          return Reflect.set(target,k,v,receiver);
+        }});
+        values.set(instance,entries);return instance;
+      }
+      getItem(k){return values.get(this).get(k)??null;}
+      setItem(k,v){values.get(this).set(k,String(v));}
+      removeItem(k){values.get(this).delete(k);}
+    }
+    c.Storage=Storage;
+    c.localStorage=new Storage(storage);
+    c.sessionStorage=new Storage(new Map());
+  }
   vm.createContext(c);vm.runInContext(authSource,c);return{c,storage,events};
 }
 const ok=data=>({ok:true,status:200,json:async()=>data});
@@ -146,20 +166,39 @@ test('data sync refuses a credential for a different email, including a late acc
   assert.equal(h.c.DevFitAuth.getSyncToken(),'');
   assert.equal(h.c.DevFitAuth.getDataOwner(),payload.email);
 });
-test('two sign-ins on one device keep names, plans and trackers separate and retain original data',()=>{
+test('native-like Storage allows account entry and keeps two accounts separate on one device',async()=>{
   const account2={...payload,email:'two@example.invalid'};
   const shared=[['devfit_device_id',device],['devfit_ns_migrated','1']];
   const fields=['devfit_greetingName','devfit_photo','devfitTrainingV1','devfitNutritionV2','progressLog2'];
-  const open=(identity,state)=>client(async()=>ok({}),false,[
+  const open=(identity,state)=>client(async()=>ok({approved:true,email:identity.email,tier:'free'}),false,[
     ...state,['devfit_user',JSON.stringify({email:identity.email})],['devfit_token',lib.signToken(identity)]
-  ]);
+  ],true);
+  async function verifyGate(h){
+    let ready=false;
+    h.c.DevFitAuth.gate(()=>{ready=true;});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(h.c.location.href,'');
+    assert.equal(ready,true);
+    for(const method of ['getItem','setItem','removeItem']){
+      assert.equal(h.storage.has(method),false,'No method source should be stored as data');
+    }
+  }
   const first=open(payload,shared);
+  await verifyGate(first);
   fields.forEach(key=>first.c.localStorage.setItem(key,'first:'+key));
+  first.c.sessionStorage.setItem('devfit_greetingName','tab only');
+  assert.equal(first.c.sessionStorage.getItem('devfit_greetingName'),'tab only');
+  assert.equal(first.c.sessionStorage.getItem('devfit_greetingName::'+payload.email),null);
   const second=open(account2,first.storage);
+  await verifyGate(second);
   assert.equal(second.c.localStorage.getItem('devfit_device_id'),device);
   fields.forEach(key=>assert.equal(second.c.localStorage.getItem(key),null));
   second.c.localStorage.setItem('devfit_greetingName','Second account');
+  second.c.localStorage.setItem('progressLog2','second:progress');
+  second.c.localStorage.removeItem('progressLog2');
+  assert.equal(second.c.localStorage.getItem('progressLog2'),null);
   const back=open(payload,second.storage);
+  await verifyGate(back);
   fields.forEach(key=>assert.equal(back.c.localStorage.getItem(key),'first:'+key));
 });
 test('Back from the browser cache never reveals the previous account after a switch',()=>{

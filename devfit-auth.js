@@ -135,9 +135,16 @@
     var LS;
     try { LS = global.localStorage; } catch (e) { return; }
     if (!LS) return;
-    var origGet = LS.getItem.bind(LS);
-    var origSet = LS.setItem.bind(LS);
-    var origRemove = LS.removeItem.bind(LS);
+    // WebKit's Storage named-property setter can treat LS.getItem = fn as a
+    // data write, leaving the native method in place. Install on the prototype
+    // and scope only the localStorage instance for this page.
+    var methodOwner = global.Storage ? global.Storage.prototype : LS;
+    var nativeGet = methodOwner.getItem;
+    var nativeSet = methodOwner.setItem;
+    var nativeRemove = methodOwner.removeItem;
+    var origGet = nativeGet.bind(LS);
+    var origSet = nativeSet.bind(LS);
+    var origRemove = nativeRemove.bind(LS);
 
     // A rendered page owns one account. Late callbacks from that page may save
     // its pending edits, but must never write into a newly selected account.
@@ -207,15 +214,22 @@
     //    per-user DATA_KEY, or that access lands in the un-namespaced bucket. All
     //    pages load devfit-auth.js ahead of app logic and devfit-db.js — keep it so.
     try {
-      var scopedGet = function (k) { return origGet(ns(k)); };
+      var scopedGet = function (k) {
+        return this === LS ? origGet(ns(k)) : nativeGet.apply(this, arguments);
+      };
       var scopedSet = function (k, v) {
+        if (this !== LS) return nativeSet.apply(this, arguments);
         try { return origSet(ns(k), v); }
         catch (e) { if (isQuotaError(e)) notifyQuotaFull(); throw e; }
       };
-      var scopedRemove = function (k) { return origRemove(ns(k)); };
-      LS.getItem = scopedGet;
-      LS.setItem = scopedSet;
-      LS.removeItem = scopedRemove;
+      var scopedRemove = function (k) {
+        return this === LS ? origRemove(ns(k)) : nativeRemove.apply(this, arguments);
+      };
+      Object.defineProperties(methodOwner, {
+        getItem: { value: scopedGet },
+        setItem: { value: scopedSet },
+        removeItem: { value: scopedRemove }
+      });
       storageScoped = LS.getItem === scopedGet && LS.setItem === scopedSet && LS.removeItem === scopedRemove;
     } catch (e) { /* Account gate and sync fail closed if isolation is unavailable. */ }
   })();

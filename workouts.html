@@ -407,21 +407,20 @@ html.nosplash #devfit-splash{display:none!important}
       <div id="plan-lib-list"></div>
       <div class="lib-hint" id="plan-library-hint">Save a routine as a reusable template.</div>
     </div>
-    <div class="card coach-native-personal">
-      <div class="section-label">Start fresh</div>
-      <div id="meso-state" class="meso-state"></div>
-      <button class="lib-btn save" id="new-meso-btn" type="button" style="width:100%">Start a new training block</button>
-      <p class="df-flow-note">New goal or diet as well? <a href="index.html#program-goals">Start a new cycle in Goals &amp; plan</a>. Your lifts keep their history and your progress is read from the new week 1.</p>
-      <div class="lib-hint">Archives every logged session, clears the “Last” comparisons and progression charts, and restarts the week counter — so the new block starts from a clean slate. Your plan and saved routines stay. The archive can be restored if you tap it by mistake.</div>
-      <div id="meso-restore-wrap" style="display:none;margin-top:10px">
-        <button class="lib-btn clear" id="restore-meso-btn" type="button" style="width:100%">⤺ Undo — restore archived sessions</button>
-      </div>
-    </div>
     <div class="card">
       <div class="section-label">Summary / coach notes</div>
       <textarea id="plan-notes" class="inp" rows="3" placeholder="Add any guidance — warm-up, rest times, progression rules, cardio, diet reminders…" style="resize:vertical;min-height:70px;font-family:'DM Sans',system-ui,sans-serif"></textarea>
       <button class="share-btn coach-native-personal" id="share-plan-btn" style="margin-top:12px">⤓ Share Program PDF</button>
       <div class="coach-native-personal" style="font-size:11px;color:#aaa;margin-top:8px;line-height:1.4">Generates a branded DevFit PDF of the full routine to send to your client or friends.</div>
+    </div>
+    <div class="card coach-native-personal">
+      <div class="section-label">Start fresh</div>
+      <div id="meso-state" class="meso-state"></div>
+      <button class="lib-btn save" id="new-meso-btn" type="button" style="width:100%">Start a new training block</button>
+      <p class="df-flow-note">Archives your logged sessions so progress starts again. You can undo it. Changing your goal too? <a href="index.html#program-goals">Use Goals &amp; plan</a>.</p>
+      <div id="meso-restore-wrap" style="display:none;margin-top:10px">
+        <button class="lib-btn clear" id="restore-meso-btn" type="button" style="width:100%">⤺ Undo — restore archived sessions</button>
+      </div>
     </div>
   </div>
 
@@ -1760,6 +1759,11 @@ function renderTrainingCycle(date,choices){
   summary.textContent=completed.size+' of '+workouts.length+' workouts done · Next: '+(next.name||'Unnamed workout');
 }
 
+// Last time's figures for this set, else what was just done in the set above.
+function suggestSet(log,lastSet,i){
+  const above=i>0?log.sets[i-1]:null, pick=k=>Number(lastSet&&lastSet[k])||Number(above&&above[k])||0;
+  return {reps:pick('reps'),weight:pick('weight')};
+}
 function renderLog(jumpToLast){
   // Log session + share (light/dark) are FREE; transparent theme is locked elsewhere
   const picker=document.getElementById('training-picker');
@@ -1952,9 +1956,9 @@ function renderLog(jumpToLast){
     card.innerHTML=`
       <div class="log-ex-name">${escapeHTML(ex.name||'(unnamed)')}</div>
       <div class="log-ex-meta">${metaParts.join(' ')}</div>
-      <div class="sets-grid"><div class="h">Set</div><div class="h">Reps</div><div class="h">kg</div><div class="h">Last</div><div></div></div>
+      <div class="sets-grid"><div class="h">Set</div><div class="h">Reps</div><div class="h">kg</div><div class="h">Last</div><div class="h">Done</div></div>
       <div class="sets-list" data-ex="${ex.id}"></div>
-      <button class="add-btn light" data-add-set="${ex.id}" style="padding:6px;font-size:11px;margin-top:6px">+ Add set</button>
+      <div class="set-actions"><button class="add-btn light" data-add-set="${ex.id}">+ Add set</button><button class="set-remove" type="button" data-del-set="${ex.id}">Remove set</button></div>
       <div data-pill="${ex.id}"></div>`;
     area.appendChild(card);
 
@@ -1964,14 +1968,16 @@ function renderLog(jumpToLast){
       const _lr=Number(lastSet&&lastSet.reps)||0, _lw=Number(lastSet&&lastSet.weight)||0;
       const lastTxt = (_lr||_lw) ? (_lw>0 ? `${_lr||'-'}×${_lw}` : `${_lr} reps`) : '—';
       const row=document.createElement('div');
-      row.className='sets-grid';
+      row.className='sets-grid'+(set.done?' is-done':'');
       row.style.marginTop='4px';
+      // Grey hints show what will be saved if the set is simply ticked.
+      const hint=suggestSet(log,lastSet,i);
       row.innerHTML=`
         <div class="set-num">${i+1}</div>
-        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} repetitions" placeholder="—" value="${set.reps??''}" data-ex="${ex.id}" data-i="${i}" data-f="reps" data-structure="${Number(log.setStructureAt)||0}">
-        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} weight in kg" placeholder="—" value="${set.weight??''}" data-ex="${ex.id}" data-i="${i}" data-f="weight" data-structure="${Number(log.setStructureAt)||0}">
+        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} repetitions" placeholder="${hint.reps||'—'}" value="${set.reps??''}" data-ex="${ex.id}" data-i="${i}" data-f="reps" data-structure="${Number(log.setStructureAt)||0}">
+        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} weight in kg" placeholder="${hint.weight||'—'}" value="${set.weight??''}" data-ex="${ex.id}" data-i="${i}" data-f="weight" data-structure="${Number(log.setStructureAt)||0}">
         <div class="last-cell">${lastTxt}</div>
-        <button class="del-mini" data-del-set="${ex.id}|${i}" aria-label="Delete set">×</button>`;
+        <button class="set-done" type="button" data-done-set="${ex.id}|${i}" aria-pressed="${!!set.done}" aria-label="Set ${i+1} done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>`;
       setsDiv.appendChild(row);
     });
     refreshPill(ex.id,log,last);
@@ -2036,6 +2042,30 @@ function renderLog(jumpToLast){
       updateShareBtn();
     });
   });
+  area.querySelectorAll('[data-done-set]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const [exId,iStr]=b.dataset.doneSet.split('|'), i=Number(iStr);
+      const log=currentSession.sess.logs.find(l=>l.exId===exId);
+      if(!log||!log.sets[i]) return;
+      const set=log.sets[i], row=b.closest('.sets-grid');
+      const [reps,weight]=row.querySelectorAll('input[data-f]');
+      if(set.done){ set.done=false; }
+      else{
+        const last=lastSessionFor(currentSession.sess.workoutId,exId,currentSession.sess.date);
+        const hint=suggestSet(log,last&&last.log.sets[i],i);
+        if((set.reps===''||set.reps==null)&&hint.reps) set.reps=hint.reps;
+        if((set.weight===''||set.weight==null)&&hint.weight) set.weight=hint.weight;
+        if(!(Number(set.reps)>0)){ toast('Enter your reps first'); reps.focus(); return; }
+        set.done=true;
+      }
+      reps.value=set.reps??''; weight.value=set.weight??'';
+      b.setAttribute('aria-pressed',String(set.done)); row.classList.toggle('is-done',set.done);
+      if(currentSession.isNew){data.sessions.push(currentSession.sess);currentSession.isNew=false;}
+      save();
+      refreshPill(exId,log,lastSessionFor(currentSession.sess.workoutId,exId,currentSession.sess.date));
+      updateShareBtn();
+    });
+  });
   area.querySelectorAll('[data-add-set]').forEach(b=>{
     b.addEventListener('click',()=>{
       const log=currentSession.sess.logs.find(l=>l.exId===b.dataset.addSet);
@@ -2048,10 +2078,11 @@ function renderLog(jumpToLast){
   });
   area.querySelectorAll('[data-del-set]').forEach(b=>{
     b.addEventListener('click',()=>{
-      const [exId,iStr]=b.dataset.delSet.split('|');
-      const log=currentSession.sess.logs.find(l=>l.exId===exId);
-      if(!log) return;
-      log.sets.splice(Number(iStr),1);
+      const log=currentSession.sess.logs.find(l=>l.exId===b.dataset.delSet);
+      if(!log||!log.sets.length) return;
+      const set=log.sets.at(-1);
+      if((Number(set.reps)>0||Number(set.weight)>0)&&!confirm('Remove set '+log.sets.length+' and what you logged in it?')) return;
+      log.sets.pop();
       log.setStructureAt=Date.now();
       save(); renderLog();
     });
@@ -2123,6 +2154,9 @@ function refreshPill(exId,log,last){
   if(!el) return;
   const cur=bestSet(log.sets);
   if(!cur){el.innerHTML='';return;}
+  // Part-way through, a lower total is not a drop — count the sets instead.
+  const done=log.sets.filter(x=>x.done).length;
+  if(done&&done<log.sets.length){el.innerHTML='<span class="progress-pill flat">'+done+' of '+log.sets.length+' sets done</span>';return;}
   if(!last){el.innerHTML='<span class="progress-pill new">First time logged</span>';return;}
   const lb=bestSet(last.log.sets);
   if(!lb){el.innerHTML='<span class="progress-pill new">First time logged</span>';return;}

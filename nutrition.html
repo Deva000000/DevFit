@@ -317,7 +317,7 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="nutrition-diary-summary">
       <div class="date-bar">
         <button id="prev-day" aria-label="Previous day">‹</button>
-        <input type="date" id="date-pick" aria-label="Nutrition date">
+        <span class="date-field"><span id="date-label" aria-hidden="true"></span><input type="date" id="date-pick" aria-label="Nutrition date"></span>
         <button id="next-day" aria-label="Next day">›</button>
       </div>
       <div class="nutrition-date-context"><div id="diet-week-badge" class="nutrition-week"></div><button class="df-flow-action" id="diet-today" type="button" hidden>Back to today</button></div>
@@ -990,6 +990,7 @@ document.getElementById('diet-set-targets').addEventListener('click',()=>{
   const tab=document.querySelector('.ds-tab[data-pane="targets"]');
   tab.click();tab.focus();
 });
+document.getElementById('date-pick').addEventListener('click',e=>{ try{ e.target.showPicker?.(); }catch(_){} });
 document.getElementById('date-pick').addEventListener('change',e=>{
   if(trainerDraft)return;
   currentDate=e.target.value||todayStr();
@@ -1037,6 +1038,7 @@ document.getElementById('remove-starter-meals').addEventListener('click',()=>{
   save();renderStarterMeals();
 });
 function renderDay(){
+  document.getElementById('date-label').textContent=new Date(currentDate+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   ensureDay(currentDate);
   const wb=document.getElementById('diet-week-badge');
   if(wb){ const wk=weekOfDate(currentDate); wb.textContent=(currentDate===todayStr()?'Today':'Food diary')+
@@ -1167,7 +1169,7 @@ function renderMeals(){
       '</div>';
     }).join('');
     const bookmark='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
-    const saveBtn=(!trainerDraft&&count) ? '<button class="meal-save" type="button" data-meal="'+meal.id+'" aria-label="Save meal as template" title="Save meal as template">'+bookmark+'</button>' : '';
+    const saveBtn=(!trainerDraft&&count) ? '<button class="meal-save" type="button" data-meal="'+meal.id+'" >Save for later</button>' : '';
     return '<div class="meal">'+
       '<div class="meal-head">'+
         '<span class="meal-icon">'+mealIcon(meal.name)+'</span>'+
@@ -1175,12 +1177,16 @@ function renderMeals(){
         '<span class="meal-status">'+(count?count+(count===1?' item':' items'):'Not logged')+'</span></div>'+
         '<div class="meal-head-right">'+
           '<span class="meal-kcal">'+mealKcal(meal)+' kcal</span>'+
+          '<details class="meal-more"><summary aria-label="More options for '+label+'">&#8943;</summary><div>'+
+          '<button class="meal-rename" type="button" data-meal="'+meal.id+'">Rename</button>'+
           saveBtn+
-          (count||!/^(Breakfast|Lunch|Dinner|Snacks)$/.test(meal.name)?'<button class="meal-del" type="button" data-meal="'+meal.id+'" aria-label="Delete '+label+'">&times;</button>':'')+
+          (count||!/^(Breakfast|Lunch|Dinner|Snacks)$/.test(meal.name)?'<button class="meal-del" type="button" data-meal="'+meal.id+'" aria-label="Delete '+label+'">Delete meal</button>':'')+
+          '</div></details>'+
           '<button class="meal-add" type="button" data-meal="'+meal.id+'" aria-label="Add food to '+label+'">+ Add</button>'+
         '</div>'+
       '</div>'+
       items+
+      (!count&&!trainerDraft&&yesterdayMeal(meal.name)?'<button class="meal-copy" type="button" data-meal="'+meal.id+'">Copy yesterday \u00b7 '+mealKcal(yesterdayMeal(meal.name))+' kcal</button>':'')+
     '</div>';
   }).join('');
 
@@ -1188,9 +1194,29 @@ function renderMeals(){
   wrap.querySelectorAll('.meal-add').forEach(b=>b.addEventListener('click',()=>{ if(window.DevFitOpenFood) window.DevFitOpenFood(b.dataset.meal); }));
   wrap.querySelectorAll('.mi-info').forEach(b=>b.addEventListener('click',()=>{ if(window.DevFitEditItem) window.DevFitEditItem(b.dataset.meal,b.dataset.item); }));
   wrap.querySelectorAll('.mi-del').forEach(b=>b.addEventListener('click',()=>removeItem(b.dataset.meal,b.dataset.item)));
-  wrap.querySelectorAll('.meal-name').forEach(b=>b.addEventListener('click',()=>renameMeal(b.dataset.meal)));
+  wrap.querySelectorAll('.meal-copy').forEach(b=>b.addEventListener('click',()=>copyYesterday(b.dataset.meal)));
+  wrap.querySelectorAll('.meal-more').forEach(m=>m.addEventListener('toggle',()=>{ if(m.open) wrap.querySelectorAll('.meal-more').forEach(o=>{ if(o!==m) o.open=false; }); }));
+  wrap.querySelectorAll('.meal-name,.meal-rename').forEach(b=>b.addEventListener('click',()=>renameMeal(b.dataset.meal)));
   wrap.querySelectorAll('.meal-del').forEach(b=>b.addEventListener('click',()=>deleteMeal(b.dataset.meal)));
   wrap.querySelectorAll('.meal-save').forEach(b=>b.addEventListener('click',()=>saveMealTemplate(b.dataset.meal)));
+}
+
+document.addEventListener('click',e=>{
+  document.querySelectorAll('.meal-more[open]').forEach(m=>{ if(!m.contains(e.target)) m.open=false; });
+});
+
+// ── COPY YESTERDAY ──
+function yesterdayMeal(name){
+  const d=new Date(currentDate+'T12:00:00'); d.setDate(d.getDate()-1);
+  const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const same=String(name).trim().toLowerCase();
+  return (data.days[key]?.meals||[]).find(m=>String(m.name).trim().toLowerCase()===same&&m.items?.length)||null;
+}
+function copyYesterday(mealId){
+  const meal=ensureDay(currentDate).meals.find(m=>m.id===mealId); if(!meal||meal.items?.length) return;
+  const from=yesterdayMeal(meal.name); if(!from) return;
+  meal.items=from.items.map(it=>Object.assign(JSON.parse(JSON.stringify(it)),{id:uid()}));
+  save(); renderDay();
 }
 
 // ── SAVED / CUSTOM MEALS (reusable bundles) ──

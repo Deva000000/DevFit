@@ -394,3 +394,29 @@ html body.df-app .advice-actions [data-advice="later"]{background:var(--app-rais
 html body.df-app p.advice-note{margin-top:14px;font-size:13px;color:var(--app-muted)}
 html body.df-app .advice-actions+p.advice-note{margin-top:0}
 html body.df-app .review-sheet a{color:var(--app-accent)}
+
+/* ---------- Faster logging ---------- */
+.df-app .meal-more{position:relative}
+html body.df-app .meal-more>summary{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;list-style:none;font-size:20px;color:var(--app-muted);cursor:pointer}
+.meal-more>summary::-webkit-details-marker{display:none}
+html body.df-app .meal-more>summary::before,html body.df-app .meal-more>summary::after{content:none}
+.meal-more>div{position:absolute;right:0;top:100%;z-index:20;display:grid;min-width:170px;padding:6px;border-radius:14px;background:var(--app-raised);box-shadow:0 10px 30px #0005}
+html body.df-app .meal-more>div button{display:flex;justify-content:flex-start;align-items:center;width:100%;min-height:44px;padding:0 12px!important;border:0;background:none;font-size:15px;color:var(--app-ink)!important}
+html body.df-app .meal-more>div .meal-del{color:var(--app-critical)!important}
+html body.df-app .meal{overflow:visible}
+html body.df-app .meal-copy{display:block;width:100%;min-height:44px;margin:2px 0 8px;border:0;border-radius:10px;background:var(--app-field);color:var(--app-accent);font-size:15px}
+.date-field{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:44px}
+#date-label{font-size:16px;color:var(--app-ink)}
+html body.df-app .date-field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.date-field:focus-within{outline:2px solid var(--app-accent);border-radius:10px}
+html body.df-app .sets-grid{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) 44px}
+html body.df-app .set-done{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:12px;background:var(--app-field);cursor:pointer}
+.set-done svg{width:22px;height:22px;fill:none;stroke:var(--app-muted);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+html body.df-app .set-done[aria-pressed="true"]{background:var(--app-positive)}
+.set-done[aria-pressed="true"] svg{stroke:var(--app-canvas);opacity:1}
+.set-actions{display:flex;gap:8px;margin-top:8px}
+html body.df-app .set-actions button{flex:1;min-height:44px;margin:0;border:0;border-radius:10px;background:var(--app-field);font-size:14px}
+html body.df-app .set-actions .set-remove{color:var(--app-muted)}
+html body.df-app .member-card[data-tier="free"]{aspect-ratio:auto;gap:14px}
+html body.df-app .member-card[data-tier="free"] .member-dates{display:none}
+html body.df-app .guide-title{margin:18px 4px 10px;font-size:15px;color:var(--app-muted)}

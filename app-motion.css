@@ -17,8 +17,9 @@ html[data-theme="light"]{background-color:#f5f5f7}
     animation-name:df-from-left!important}
   html[data-enter="grow"] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
     animation-name:df-grow!important}
+  /* After a swipe the page is already in view, so it must not fade in again. */
   html[data-enter="settle"] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
-    animation:df-settle .2s ease-out backwards!important}
+    animation:none!important}
   :is(#coach-content [data-client-detail]:not([aria-busy]),#coach-content > .coach-panel,.diet-pane:not([hidden]),#view-log,#view-plan,#view-progress,.prog-section.active){
     animation:df-pane-enter .22s cubic-bezier(.2,.8,.2,1) backwards
   }
@@ -32,7 +33,6 @@ html[data-theme="light"]{background-color:#f5f5f7}
 @keyframes df-under{to{opacity:.35}}
 @keyframes df-from-right{from{translate:32px 0;opacity:0}}
 @keyframes df-from-left{from{translate:-32px 0;opacity:0}}
-@keyframes df-settle{from{opacity:.25}}
 @keyframes df-grow{from{scale:.93;opacity:0}}
 
 /* Swipe preview: the next tab follows the finger over the dimmed current one. */
@@ -42,3 +42,6 @@ html[data-theme="light"]{background-color:#f5f5f7}
 .df-swipe-page[hidden]{display:none}
 .df-swipe-page strong{display:block;margin:0 2px 20px;font-size:32px;line-height:1.15;font-weight:700;color:var(--app-ink)}
 .df-swipe-page i{display:block;height:128px;margin-bottom:12px;border-radius:var(--app-radius);background:var(--app-surface)}
+.df-swipe-page.has-picture{padding:0}
+.df-swipe-page iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}
+html[data-swiping] body .devfit-bottomnav{z-index:9001}

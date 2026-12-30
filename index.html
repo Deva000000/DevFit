@@ -592,7 +592,6 @@ html.nosplash #devfit-splash{display:none!important}
         <a class="home-avatar" href="settings.html" aria-label="Your profile" data-avatar></a>
         <div class="home-heading">
           <h1 id="home-title" tabindex="-1">Welcome to DevFit</h1>
-          <p id="home-date"></p>
         </div>
       </header>
       <section class="card home-next" id="home-next" aria-labelledby="home-next-title" hidden>
@@ -1843,7 +1842,6 @@ function renderHomeGoal(day){
 function renderTodayOverview(){
   const m=todaySnapshot();
   renderHomeGoal(m.day);
-  document.getElementById('home-date').textContent=new Date(m.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   document.getElementById('home-screen').dataset.day=m.day;
   const canLog=m.day>=ymd(programStartDate())&&m.day<=ymd(weekDayDate(totalWeeks-1,6));
   document.getElementById('home-log-note').hidden=canLog||loadFailed;

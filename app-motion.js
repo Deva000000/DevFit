@@ -45,6 +45,7 @@
     leaving = false;
     drag = null;
     document.querySelectorAll('.df-swipe-page,.df-swipe-dim').forEach(element => element.remove());
+    delete root.dataset.swiping;
     delete root.dataset.enter;
     delete root.dataset.leave;
     content().forEach(element => { element.style.translate = element.style.opacity = ''; });
@@ -85,6 +86,7 @@
   // Screens that change without loading a new document (Home and Daily Log).
   function swap(from, to, update) {
     const kind = direction(from, to);
+    if (kind) capture();
     if (settled) { settled = false; reset(); update(); return enter('settle'); }
     if (!kind || reduce.matches) { reset(); return update(); }
     leave(kind, () => { reset(); update(); enter(kind); });
@@ -125,6 +127,48 @@
     });
   });
 
+  // A still picture of each tab as it was last seen, so a swipe shows the real
+  // next page. Kept for this browser session only and never across accounts.
+  const SNAP = 'devfit_snap:';
+  const account = () => { try { return String(JSON.parse(localStorage.getItem('devfit_user') || '{}').email || ''); } catch (_) { return ''; } };
+  function capture() {
+    const active = document.querySelector('.devfit-bottomnav > a.active');
+    if (!active || !document.body?.classList.contains('df-app')) return;
+    try {
+      const copy = root.cloneNode(true), fields = 'input,select,textarea,canvas';
+      const real = root.querySelectorAll(fields);
+      copy.querySelectorAll(fields).forEach((field, i) => {
+        const source = real[i];
+        if (field.tagName === 'CANVAS') {
+          const image = document.createElement('img');
+          try { image.src = source.toDataURL(); } catch (_) {}
+          image.style.cssText = 'width:' + source.clientWidth + 'px;height:' + source.clientHeight + 'px';
+          field.replaceWith(image);
+        } else if (field.tagName === 'SELECT') {
+          [...field.options].forEach((option, at) => option.toggleAttribute('selected', at === source.selectedIndex));
+        } else if (field.tagName === 'TEXTAREA') field.textContent = source.value;
+        else if (field.type !== 'file' && field.type !== 'password') field.setAttribute('value', source.value);
+      });
+      copy.querySelectorAll('script,noscript,iframe,dialog,.devfit-bottomnav,.df-swipe-page,.df-swipe-dim,.df-grow-sheet').forEach(element => element.remove());
+      copy.querySelectorAll('.show').forEach(element => element.classList.remove('show'));
+      copy.querySelectorAll('[style]').forEach(element => { element.style.translate = element.style.opacity = ''; });
+      ['data-enter', 'data-leave', 'data-swiping'].forEach(name => copy.removeAttribute(name));
+      const head = copy.querySelector('head'), base = document.createElement('base'), still = document.createElement('style');
+      base.href = location.href;
+      still.textContent = '*{animation:none!important;transition:none!important}';
+      head.prepend(base); head.append(still);
+      sessionStorage.setItem(SNAP + active.getAttribute('href'),
+        JSON.stringify({ who: account(), theme: root.dataset.theme || '', html: '<!doctype html>' + copy.outerHTML }));
+    } catch (_) {}
+  }
+  function picture(link) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SNAP + link.getAttribute('href')) || 'null');
+      return saved && saved.who === account() && saved.theme === (root.dataset.theme || '') ? saved.html : '';
+    } catch (_) { return ''; }
+  }
+  addEventListener('pagehide', capture);
+
   // Swipe between dock tabs: the page follows the finger and dims as it goes.
   // Any point of the page works, including buttons, fields and charts. Only
   // things that are dragged sideways themselves keep the gesture.
@@ -156,9 +200,26 @@
     page.className = 'df-swipe-page';
     dim.setAttribute('aria-hidden', 'true');
     page.setAttribute('aria-hidden', 'true');
-    page.innerHTML = '<strong></strong><i></i><i></i><i></i>';
     document.body.append(dim, page);
+    root.dataset.swiping = '';
     drag = { dim, page, items: content(), link: null, step: 0 };
+  }
+  function fill(page, link) {
+    page.textContent = '';
+    if (!link) return;
+    const html = picture(link);
+    page.classList.toggle('has-picture', !!html);
+    if (html) {
+      const frame = document.createElement('iframe');
+      // No scripts: the picture can never run code or change saved data.
+      frame.setAttribute('sandbox', 'allow-same-origin');
+      frame.tabIndex = -1;
+      frame.srcdoc = html;
+      page.append(frame);
+    } else {
+      page.innerHTML = '<strong></strong><i></i><i></i><i></i>';
+      page.querySelector('strong').textContent = link.textContent.trim();
+    }
   }
   function dragTo(dx) {
     const step = dx < 0 ? 1 : -1;
@@ -166,12 +227,15 @@
       drag.link?.removeAttribute('data-dock-pending');
       drag.step = step;
       drag.link = neighbour(step);
-      drag.page.querySelector('strong').textContent = drag.link?.textContent.trim() || '';
+      fill(drag.page, drag.link);
       drag.page.hidden = !drag.link;
     }
     const progress = Math.min(Math.abs(dx) / innerWidth, 1);
     const shift = (drag.link ? dx * .3 : dx * .12) + 'px';
-    drag.items.forEach(element => { element.style.translate = shift; });
+    drag.items.forEach(element => {
+      element.style.translate = shift;
+      element.style.opacity = drag.link ? 1 - progress * .6 : '';
+    });
     drag.dim.style.opacity = drag.link ? progress * .55 : 0;
     drag.page.style.translate = (step * innerWidth + dx) + 'px';
     drag.link?.toggleAttribute('data-dock-pending', progress > COMMIT);
@@ -184,7 +248,7 @@
     drag.items.forEach(element => {
       const to = target ? -drag.step * innerWidth * .3 + 'px' : '0px';
       const from = element.style.translate;
-      if (!target) element.style.translate = '';
+      if (!target) element.style.translate = element.style.opacity = '';
       const motion = element.animate([{ translate: from }, { translate: to }], options);
       if (!target) motion.onfinish = () => motion.cancel();
       else drag.motions = (drag.motions || []).concat(motion);
@@ -196,7 +260,7 @@
     link?.removeAttribute('data-dock-pending');
     glide(false, 220);
     drag = null;
-    setTimeout(() => { dim.remove(); page.remove(); }, 230);
+    setTimeout(() => { dim.remove(); page.remove(); if (!drag) delete root.dataset.swiping; }, 230);
   }
   function complete(link) {
     if (!drag || reduce.matches) return link.click();

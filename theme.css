@@ -1842,9 +1842,15 @@ html .df-training #add-workout-btn{
 
 /* Home carries the greeting and bell; every other screen opens on its own title. */
 .df-app:not(.coach-page) .header{display:none!important}
+/* The DevFit banner belongs to Home only; Daily Log shares its document. */
+.df-app:not(.coach-page):has(#progress-layout[data-destination="home"]) .header{display:flex!important}
+/* Shared by Home and Profile: without a size the photo has nothing to paint on. */
+[data-avatar-face]{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center}
+/* iOS home-screen apps shorten the viewport on pages that don't fill the screen,
+   which lifts the dock. 100vh is the full screen there, so every page fills it. */
+@media (display-mode:standalone){html:has(.df-app),html:has(.df-app) .df-app{min-height:100vh}}
 .df-app.coach-page .coach-head :is(.header-logo,.coach-wordmark,.app-sub){display:none}
-.df-app.coach-page .coach-head{background:transparent!important;padding-inline:2px}
+.df-app.coach-page .coach-head{background:transparent!important;padding:0 2px;align-items:flex-start}
 .df-app :is(.app-page-title,.progress-workspace>h1,.profile-heading h1,.coach-head h1,#program-goals-title){
-  margin:8px 2px 14px;color:var(--app-ink);font:700 clamp(28px,6vw,36px)/1.15 var(--app-font);letter-spacing:-.035em}
-.df-app .coach-head h1,.df-app .profile-heading h1{margin:4px 0}
+  margin:4px 2px 12px;color:var(--app-ink);font:700 clamp(28px,6vw,36px)/1.15 var(--app-font);letter-spacing:-.035em}
 html[data-theme="light"] .df-app .card{box-shadow:0 1px 2px #17171908,0 8px 24px #17171909!important}

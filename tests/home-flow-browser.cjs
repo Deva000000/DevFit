@@ -87,6 +87,12 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       if(process.env.DEVFIT_QA_SCREENSHOTS)await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-home-'+theme+'.png')});
       await page.locator('[data-home-metric=steps]').click();
       await screen(page,'#daily-editor[open]');
+      await page.locator('#daily-steps').fill('4000');
+      await page.locator('#daily-editor button[type=submit]').click();
+      assert.equal(await page.locator('[data-home-metric=steps]').getAttribute('data-below'),'','Missed step goal is marked');
+      assert.equal(await page.locator('.header').isVisible(),true,'Home keeps the DevFit banner');
+      await page.locator('[data-home-metric=steps]').click();
+      await screen(page,'#daily-editor[open]');
       assert.equal(await page.locator('#daily-steps').evaluate(e=>e===document.activeElement),true);
       await page.locator('#daily-steps').fill('16000');
       await page.locator('#daily-editor button[type=submit]').click();
@@ -100,6 +106,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       assert.equal(edited.programStart,initial.programStart);
       await dock.getByRole('link',{name:'Daily Log'}).click();
       await screen(page,'#daily-log-title');
+      assert.equal(await page.locator('.header').isVisible(),false);
       assert.equal(await dock.locator('[aria-current=page]').textContent(),'Daily Log');
       if(process.env.DEVFIT_QA_SCREENSHOTS&&theme==='dark')
         await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-log-dark.png')});

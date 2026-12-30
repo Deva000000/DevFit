@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v4.103.0';
+const VERSION = 'devfit-v4.103.1';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -70,10 +70,10 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "ee7807b5a23e4d6833e9c3e97a978ce99294067c0f2cc6c2148d3f654f0fcd68",
   "./install.html": "99a875a7cb7acca9cd90b37efb90bc086b55bfc5546df325dc3662addbc6c9fb",
-  "./index.html": "c4d7a8e3f9a600f626016e66ce3f7f2c7f9cfcfda51e1cba436ef40cbc06ad49",
+  "./index.html": "1b21efdf300be9e236ccf99efa942117117a41ff85de33614842300bec68f867",
   "./nutrition.html": "3904cfac7f53328a0946a95271d66370658ea5f93d1c69512fff3bec103bef64",
   "./workouts.html": "a53725632e0a8b5fd555d704db1a80e4ab295be5f87bf4c7eca03c93d9b89635",
-  "./settings.html": "a37b71b57801f425df94f2689138f7a43b1e52f2b2bd23254986d573997d4dd6",
+  "./settings.html": "2837a6dfad167f1f37b5438d0e41f83be2de46a7569fd2c63bf8b489565b7f06",
   "./coach.html": "6b55def9ca1d80747d3b46437cf4023ad90f3eae165933bdab14ac0a6cb579e8",
   "./landing.html": "6c3b82006efb63f548148f1a6de84dadf0d21ab9465da3b9c43dbd8f5e41dc81",
   "./pricing.html": "490dff659ed4ee1c4be811a59a320b28281663f7aa910a1850e618309754cae0",
@@ -106,7 +106,7 @@ const SHELL_HASHES = {
   "./report-engine.js": "bf996dac117eba05986907dab6de918e77a8b6e8d541db196a374223ff1f96b5",
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
-  "./theme.css": "10679aacaa40e1c2eb6315227957d8d597ae38a5f0ba44e01519f9d3f1ca6422",
+  "./theme.css": "ece2aa9f6ba7ef03770604b99cc682ce44c43b2a824a4677d177d7f72b7e0fea",
   "./app-ui.js": "693a508e088d05f266c47abebf571778574d9090c296e6f78d47cb1fc20fff8f",
   "./app-motion.css": "573af57f54d616a3ca84606053359754d780d4ed1bee0ad3775579dc6d6a15b4",
   "./app-motion.js": "2658a391fe55cf9c31de7143b12cabf1b70306ab07948dbdd022b7a123f18d66",
@@ -115,11 +115,11 @@ const SHELL_HASHES = {
   "./coach.css": "a1dbcd500cb56833f5f45974c65f8c98fd791a7671994f60a41594c103eda56f",
   "./coach-api.js": "e7a086141db5c072eee840089f8adf78c109b6e261a1ca3394dadd35a47b2f9c",
   "./coach-plan-bridge.js": "96021cccaaa6984154ba4b3c334acb30ad025e6d439e656c9d0a9c9ec4432879",
-  "./notifications.js": "d7fdab958eb78a1f9596a44ed09e57affca7393deccb477512286b6f73e4cf84",
+  "./notifications.js": "66cbe90d1337d6c5f1bdd299cfa177ff89041908cee7eecf5d784012f29b0e05",
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "f53c916a6d6d8f4c9eed8969f917ca77eda10cde2ed2a549b9a4997c1cab3fd0"
 };
-const RELEASE_ID = "a929261ebb28c03bc5ad48f8ee602976fa08232bac6db280b66fc29bbad40528";
+const RELEASE_ID = "f921af7f0035baaabab7ddc2fc54175528f9b981042a3586fe9b871be873339c";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

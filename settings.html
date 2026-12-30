@@ -28,7 +28,7 @@
 <!-- PWA -->
 <link rel="manifest" href="/manifest.json">
 <script src="/login-install.js" defer></script>
-<meta name="theme-color" content="#0d0d0f">
+<meta name="theme-color" content="#060607">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-touch.png">
@@ -158,24 +158,26 @@
   .profile-heading{margin:0 0 16px;color:var(--app-ink)}
   .profile-heading h1{margin:0 0 5px;font-size:clamp(25px,4vw,30px);line-height:1.2;letter-spacing:-.02em}
   .profile-heading p{color:var(--app-muted);font-size:14px;line-height:1.5;margin:0}
-  /* Identity card: metal finishes stay the same in both themes. */
-  .member-card{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;padding:18px 20px;color:#1d1f24;
-    background:linear-gradient(135deg,#f4f6f8 0%,#b9c0c9 38%,#eef1f4 55%,#9aa2ad 100%);
-    border:1px solid #ffffffb3;box-shadow:0 18px 40px #00000040,inset 0 1px 0 #fff;
+  /* Identity card, proportioned like a wallet card. Metal finishes stay the same in both themes. */
+  .member-card{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;width:100%;max-width:400px;margin-inline:auto;aspect-ratio:1.586;
+    border-radius:18px;padding:16px 18px;color:#1d1f24;
+    background:linear-gradient(135deg,#eceef1 0%,#d3d7dd 48%,#e8eaee 70%,#c3c8cf 100%);
+    border:1px solid #ffffff99;box-shadow:0 10px 26px #00000033,inset 0 1px 0 #ffffffcc;
     transition:transform .25s ease;touch-action:pan-y;animation:member-in .55s cubic-bezier(.2,.8,.2,1) both}
-  .member-card[data-tier="pro"]{color:#2b1d00;background:linear-gradient(135deg,#fff1b8 0%,#d9a83c 36%,#fbe49a 56%,#a97a16 100%);border-color:#ffeeb0b3}
+  .member-card[data-tier="pro"]{color:#2e2206;background:linear-gradient(135deg,#eddcae 0%,#d2b26a 48%,#e9d49c 70%,#bd9a50 100%);border-color:#f6e7bd99}
   .member-card::after{content:'';position:absolute;inset:-60% -30%;z-index:-1;pointer-events:none;
-    background:linear-gradient(105deg,transparent 42%,#ffffffa6 50%,transparent 58%);transform:translateX(-70%);animation:member-sheen 5.5s ease-in-out .5s infinite}
-  .member-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.16em}
-  .member-tier{border:1px solid currentColor;border-radius:99px;padding:4px 10px;letter-spacing:.1em;font-size:11px}
-  .member-who{display:flex;align-items:center;gap:14px;margin:22px 0 18px;min-width:0}
-  .member-photo{position:relative;flex:none;width:68px;height:68px;padding:0;border:2px solid #ffffffd9;border-radius:50%;background:#00000024;color:inherit;cursor:pointer}
-  .member-edit{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1d1f24;color:#fff;font-size:12px}
-  [data-avatar-face]{font-weight:800;font-size:20px}
-  .member-name{min-width:0;font-size:22px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+    background:linear-gradient(105deg,transparent 44%,#ffffff73 50%,transparent 56%);transform:translateX(-70%);animation:member-sheen 1.6s ease-in-out .5s 1 both}
+  .member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .member-logo{display:block;height:40px;width:auto}
+  .member-tier{font-size:10px;font-weight:700;letter-spacing:.14em;opacity:.8}
+  .member-who{display:flex;align-items:center;gap:10px;margin:auto 0 10px;padding-top:10px;min-width:0}
+  .member-photo{position:relative;flex:none;width:44px;height:44px;padding:0;border:1.5px solid #ffffffd9;border-radius:50%;background:#00000024;color:inherit;cursor:pointer}
+  .member-edit{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1d1f24;color:#fff;font-size:9px}
+  .member-photo [data-avatar-face]{font-weight:700;font-size:15px}
+  .member-name{min-width:0;font-size:17px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
   .member-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
-  .member-dates dt{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.72}
-  .member-dates dd{margin:3px 0 0;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+  .member-dates dt{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+  .member-dates dd{margin:2px 0 0;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
   .member-status{margin:6px 2px 0;font-size:12px;color:var(--app-muted)}
   .member-status:empty{display:none}
   .member-links{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 4px}
@@ -392,7 +394,7 @@ html.nosplash #devfit-splash{display:none!important}
   </header>
   <section class="member-card" id="member-card" data-tier="free" aria-label="Membership card" data-profile-standalone>
     <div class="member-top">
-      <span class="member-brand">DEVFIT</span>
+      <img class="member-logo" src="devfit-logo-card.png" alt="DevFit — Dominance Through Discipline" width="295" height="280">
       <span class="member-tier" id="member-tier">FREE MEMBER</span>
     </div>
     <div class="member-who">
@@ -715,7 +717,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <div class="footer" data-profile-standalone>
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.103.1
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.104.0
   </div>
 
 

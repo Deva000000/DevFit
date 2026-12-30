@@ -23,9 +23,9 @@ test('the shared dark surfaces are neutral and core text and field borders retai
     const rgb = channels(token(name));
     assert.ok(Math.max(...rgb)-Math.min(...rgb)<=9, name + ' is not near-neutral');
   }
-  assert.equal(token('canvas'), '#0d0d0f');
-  assert.equal(token('surface'), '#18181b');
-  assert.equal(token('action'), '#c90000');
+  assert.equal(token('canvas'), '#060607');
+  assert.equal(token('surface'), '#151518');
+  assert.equal(token('action'), '#c8102e');
   for (const foreground of ['muted', 'ink', 'accent']) {
     for (const background of ['canvas', 'surface', 'raised', 'field']) {
       assert.ok(contrast(token(foreground), token(background)) >= 4.5, foreground + ' on ' + background);

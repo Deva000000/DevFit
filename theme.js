@@ -12,7 +12,7 @@
     else document.documentElement.removeAttribute('data-theme');
     // Keep the browser UI (status bar / address bar) in step
     var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute('content', theme === 'light' ? '#f2f2f4' : '#0d0d0f');
+    if(meta) meta.setAttribute('content', theme === 'light' ? '#eeebe6' : '#060607');
   }
   function set(theme){
     theme = (theme === 'light') ? 'light' : 'dark';

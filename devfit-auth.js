@@ -131,7 +131,8 @@
     'devfit_local_ts_progress', 'devfit_local_ts_nutrition', 'devfit_local_ts_workouts',
     'devfit_cloud_ts_prefs', 'devfit_local_ts_prefs', 'devfit_sync_dirty',
     'devfit_freeWeekKey', 'devfit_displayName', 'devfit_greetingName', 'devfit_photo',
-    'devfit_cardioSessGoal', 'devfit_cardioGoalKm', 'devfit_trendRange', 'devfit_progSection'
+    'devfit_cardioSessGoal', 'devfit_cardioGoalKm', 'devfit_trendRange', 'devfit_progSection',
+    'devfit_theme', 'devfit_shareFont', 'devfit_sync_ack_v2'
   ];
   var DATA_KEY_SET = {};
   DATA_KEYS.forEach(function (k) { DATA_KEY_SET[k] = true; });
@@ -180,6 +181,17 @@
           origSet('devfit_ns_migrated','1');
         }
       }
+    } catch (e) {}
+
+    // Appearance used to be one setting per device. Hand it to the account that
+    // is signed in now, once, so nobody else inherits it.
+    try {
+      if (pageDataOwner) ['devfit_theme', 'devfit_shareFont'].forEach(function (k) {
+        var value = origGet(k), key = k + '::' + pageDataOwner;
+        if (value == null) return;
+        if (origGet(key) == null) origSet(key, value);
+        if (origGet(key) != null) origRemove(k);
+      });
     } catch (e) {}
 
     // Legacy recovery/recents keys had no reliable account owner. Keep the raw
@@ -250,7 +262,7 @@
 
   // Raw (un-namespaced) access for moving guest logs into a new account.
   function guestKeys() {
-    return DATA_KEYS.filter(function (k) { return !/^devfit_(cloud_ts_|sync_dirty)/.test(k); });
+    return DATA_KEYS.filter(function (k) { return !/^devfit_(cloud_ts_|sync_)/.test(k); });
   }
   function hasGuestData() {
     if (!rawStore) return false;

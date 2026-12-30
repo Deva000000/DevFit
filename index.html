@@ -532,7 +532,7 @@ html.nosplash #devfit-splash{display:none!important}
 </style>
 <script>try{if(sessionStorage.getItem('devfit_splash_shown'))document.documentElement.className+=' nosplash';}catch(e){}</script>
 <!-- Shared theme: early-apply (no flash) + override stylesheet + controller -->
-<script>try{if(localStorage.getItem('devfit_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var o=(JSON.parse(localStorage.getItem('devfit_user')||'{}').email||'').trim().toLowerCase()||'__anon__';if((localStorage.getItem('devfit_theme::'+o)||localStorage.getItem('devfit_theme'))==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="theme.css">
 <script src="daily-view.js"></script>
 <script src="devfit-errorlog.js"></script>
@@ -2742,7 +2742,7 @@ function startFirstRun(isRetry){
       clearTimeout(slow);
       // Only an account the server confirms is empty may receive guest logs.
       if(result && result.ok && !result.hasData && window.DevFitAuth?.hasGuestData?.() &&
-         confirm('Add the logs you saved as a guest on this device to your account?') &&
+         confirm('This device has logs saved without an account. Are they yours? Tap OK to move them into this account, or Cancel to keep them separate.') &&
          DevFitAuth.adoptGuestData()){
         location.reload();
         return result;

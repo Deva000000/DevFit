@@ -49,3 +49,17 @@ test('a guest page cannot adopt',()=>{
   const store=new Map([['progressLog2::guest','mine']]);page(store).auth.startGuest();
   assert.equal(page(store).auth.adoptGuestData(),false);
 });
+
+test('no account can read another account\'s records, appearance or sync state',()=>{
+  const store=new Map([['devfit_theme','light'],['devfit_shareFont','oswald']]);
+  signIn(page(store).auth,'a@example.invalid');
+  const a=page(store);
+  assert.equal(a.c.localStorage.getItem('devfit_theme'),'light','old device setting goes to the current account');
+  const keys=[...a.auth.DATA_KEYS];
+  for(const key of keys)a.c.localStorage.setItem(key,'A-private');
+  signIn(a.auth,'b@example.invalid');
+  const b=page(store);
+  for(const key of keys)assert.equal(b.c.localStorage.getItem(key),null,key);
+  signIn(b.auth,'a@example.invalid');
+  for(const key of keys)assert.equal(page(store).c.localStorage.getItem(key),'A-private',key);
+});

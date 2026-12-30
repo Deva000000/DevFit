@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v4.105.0
+/* DevFit Service Worker — v4.106.0
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v4.105.0';
+const VERSION = 'devfit-v4.106.0';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -72,13 +72,13 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "3feb047f3717c4235347f49475a0c4be67826822044478affb29859cd7e16dfc",
   "./install.html": "99a875a7cb7acca9cd90b37efb90bc086b55bfc5546df325dc3662addbc6c9fb",
-  "./index.html": "b0277cce936fa1dbd6f166bdf3a3022a2b0072e59c5bae5dd644db90820dff74",
-  "./nutrition.html": "6de38a82ec58901917fb5f6ec5f712dc63ba4e474470bb4ca1a69d94842df2c8",
-  "./workouts.html": "0bdf7277535829bdbb54921b22881a9f9ca8ecd17e6e7f8922c833de74bbdfa3",
-  "./settings.html": "6e746b7b8b339e3dff3a54c41718525ce79ea96ca9dc81b65efa82e9c86045c0",
-  "./coach.html": "6347302dd5dac66b7827004b3f7d885713c7c1c4e24a2c211b35483fd1c7919a",
+  "./index.html": "59b464e6c3ae895a51cdb9d558e037526208454ed5dfc25137d45e7f11e02ad7",
+  "./nutrition.html": "3388a4deb43b1603dc2443f6492fd785138cc886e1198fb0a8d5917d30265d74",
+  "./workouts.html": "6177676ed93a8e7e61a8a6564f84fe0de6da57c655a960a0f0948a085bd52353",
+  "./settings.html": "932a0b6e5a9e85d12cda8e26a81007ace9f443bb2d5127381b7d3f13137f332a",
+  "./coach.html": "3ce1628277a6167b474d77bcc837e05ea0726ef850df2433284070f3aacec2b2",
   "./landing.html": "6c3b82006efb63f548148f1a6de84dadf0d21ab9465da3b9c43dbd8f5e41dc81",
-  "./pricing.html": "a9d496aca05b2c71db16c20cc03f1f62e4481b65c4ee5a48d79b19c8f515cd8b",
+  "./pricing.html": "12eaa26157db0e3eee8832c39a49dbf9b49de3152e639ccf10145446080dc930",
   "./privacy.html": "4cd64619c0c2e43216bf9b320279a63502bf66aced7a3f230259d99e3889a415",
   "./terms.html": "6637b722eaadbcc6fad33c2a9859eb2fac268806ab7a818f147d51d5eedbbce2",
   "./manifest.json": "c46185764e6a6848236e44dcda9c550f90f2a557075d591e28a83af3379d657d",
@@ -92,7 +92,7 @@ const SHELL_HASHES = {
   "./favicon.svg": "f43214851b39639310e47edfde2cf27649248571cdc35d01f2d05c4b7ec26f17",
   "./favicon.ico": "9db4466a0ca79e01e2a45d89768958307290e913268d037df37a6337da2b9ee5",
   "./devfit-db.js": "90576ee6fe5831499ba3a62516992968ab0ccf2ac3d8178f0d5413c6c45fbca7",
-  "./devfit-auth.js": "c5946673cfa6ca7dc61ba73d57e06c0ca12c11e95ca9133a4675786eb360b811",
+  "./devfit-auth.js": "4d7c93509427f0f3fe2570a3bc6a4bcd4b6fd6a34cf48f1dbb40f438740a515d",
   "./billing-ui.js": "7fc7861b24b03cbfafe6569a873739e4cf9aeec4d638839b0e940e9438f86e75",
   "./qr-billing-ui.js": "c20680e00ff7c15bd10075abbfc18736ba2557078c2efd6d09f5170adbafc639",
   "./input-limits.js": "5f443b0e0a6ff11a93dceb30ebc5652026b3c1d133a1be030a8855d50cd970b9",
@@ -123,7 +123,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "d39787681a45b39cc1fe780a92c8e5fe2f014e3518c270baf28ad68a15624577";
+const RELEASE_ID = "61ffe55cbf9374c88ef1b870dac6f69ece0a980de1d602dca89742e51c59d3cc";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

@@ -14,7 +14,7 @@
 <title>DevFit — Sign in</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@1,800&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#cc0000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DevFit"><link rel="apple-touch-icon" href="app-icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#060607"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DevFit"><link rel="apple-touch-icon" href="app-icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
 <script src="/login-install.js" defer></script>
 
 <link rel="stylesheet" href="theme.css"><script src="devfit-errorlog.js"></script><script src="devfit-auth.js"></script>
@@ -55,12 +55,54 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Robot
 <script>try{document.documentElement.removeAttribute('data-theme');}catch(e){}</script>
 <link rel="stylesheet" href="apple.css">
 <link rel="stylesheet" href="launch.css">
+<style>
+/* Sign-in: the DEVFIT logo as a lit figure, with a glass panel over it. */
+html:has(body.df-public){background:#060607}
+html body.df-public:not(#_){background:none!important}
+html body.df-public{--pub-ink:#fff;--pub-muted:#d2d2d8;--pub-card:#ffffff1f;--pub-line:#ffffff2e;--pub-accent:#ffb3ad;padding:0;overflow-x:hidden}
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60% 34% at 88% 78%,#7d1522b0,transparent),
+  radial-gradient(70% 40% at 6% 100%,#3a2a5c90,transparent),
+  linear-gradient(#0b0b0e,#060607 45%,#120a0d)}
+body.df-public .auth{max-width:440px;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 4px)}
+.auth-main{justify-content:center}
+.hero{position:relative;flex:1 1 300px;min-height:270px;max-height:370px;margin-bottom:-44px;display:flex;align-items:flex-end;justify-content:center}
+.hero::before{content:'';position:absolute;left:50%;bottom:6%;height:82%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:linear-gradient(160deg,#d93a49,#8d1a28 55%,#3c0d14);box-shadow:0 0 90px #c4303f59}
+.figure{position:relative;height:88%;aspect-ratio:938/878;background:linear-gradient(200deg,#fff 12%,#c9c9d0 42%,#6d6d76 78%,#3b3b42);-webkit-mask:url(login-figure.png) center/contain no-repeat;mask:url(login-figure.png) center/contain no-repeat}
+.status-box{background:#00000066}.status-denied{color:#ffc2bd}
+.glass{position:relative;padding:22px 20px 12px;border-radius:28px;border:1px solid #ffffff38;background:linear-gradient(150deg,#ffffff2b,#ffffff12 60%);box-shadow:0 24px 60px #0009,inset 0 1px 0 #ffffff40;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:#1d1a1ef2}}
+.wordmark{display:block;width:176px;height:auto;margin:0 auto 14px}
+html body.df-public .welcome{font-size:24px}
+html body.df-public .subtitle{font-size:16px;margin:4px 0 18px}
+html body.df-public .google-loading:not(#_){background:#fff!important;color:#3c4043!important}
+html body.df-public #guest-start{border:1px solid #ffffff33}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin-top:8px}
+.links p{margin:0}
+html body.df-public .signin-help{margin-top:0}
+html body.df-public .signin-help div{background:#0000004d!important}
+@media(max-height:720px){.hero{min-height:206px;flex-basis:206px}html body.df-public .subtitle{margin-bottom:12px}.wordmark{width:150px;margin-bottom:10px}}
+/* The in-app browser steps need the room more than the picture does. */
+.auth:has(#browser-help:not([hidden])) .hero{min-height:150px;flex-basis:150px}
+html[data-launch] .hero{animation:signIn .9s cubic-bezier(.2,.7,.2,1) .15s backwards}
+html[data-launch] .glass{animation:signIn .9s cubic-bezier(.2,.7,.2,1) .28s backwards}
+@keyframes signIn{from{opacity:0;translate:0 56px}}
+@media(prefers-reduced-motion:reduce){html[data-launch] :is(.hero,.glass){animation:none}}
+@media(min-width:860px){
+  body.df-public .auth{max-width:980px}
+  .auth-main{display:grid;grid-template-columns:1fr 400px;gap:56px;align-items:center;align-content:center}
+  .hero{height:min(66vh,560px);max-height:none;margin:0}
+}
+</style>
 </head>
 <body class="df-public">
 <script src="launch.js"></script>
+<div class="scene" aria-hidden="true"></div>
 <main class="auth">
   <div class="auth-main">
-    <img class="auth-icon" src="icon-192.png" alt="DevFit">
+    <div class="hero" aria-hidden="true"><div class="figure"></div></div>
+    <div class="glass">
+    <img class="wordmark" src="login-wordmark.png" alt="DEVFIT, Dominance Through Discipline" width="596" height="157">
     <h1 class="welcome">Welcome to DevFit</h1>
     <p class="subtitle">Track your weight, food and training.</p>
     <div id="google-button" class="google-host"><div class="google-loading">Loading Google sign-in…</div></div>
@@ -78,14 +120,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Robot
     </section>
     <div class="spinner" id="spinner"></div>
     <div class="status-box status-checking" id="status-checking" role="status">Signing you in…</div><div class="status-box status-pending" id="status-pending" role="status">This account is not active.<br>Please contact DevFit.</div><div class="status-box status-denied" id="status-denied" role="alert">Couldn’t sign you in. Please try again.</div>
-    <p class="pro-row"><a class="auth-link" href="pricing.html">See what’s in DevFit Pro</a></p>
-    <p class="install-link-row"><a class="auth-link" href="/install.html" data-install-link>Install DevFit</a></p>
+    <div class="links"><p class="pro-row"><a class="auth-link" href="pricing.html">See what’s in DevFit Pro</a></p>
+    <p class="install-link-row"><a class="auth-link" href="/install.html" data-install-link>Install DevFit</a></p></div>
     <details class="signin-help" id="signin-help"><summary>Trouble signing in?</summary><div>
       <p>Choose <strong>Use another account</strong> on Google, then enter your Google account email. If you see <strong>Find your email</strong>, that is Google's recovery page: go back to sign-in unless you need account recovery.</p>
       <p>If the keyboard or Google page stops responding, return here and restart sign-in. Do not delete DevFit or clear website data.</p>
       <p><a class="auth-link" href="/login.html" id="restart-signin">Restart sign-in</a></p>
       <p>If it still fails, contact DevFit with your iOS/Android version and a screenshot of the error. Never send your password or a Google sign-in URL.</p>
     </div></details>
+    </div>
   </div>
   <footer class="footer"><a href="privacy.html">Privacy</a>·<a href="terms.html">Terms</a>·<a href="privacy.html#contact-devfit">Contact DevFit</a></footer>
 </main>

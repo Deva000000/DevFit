@@ -88,9 +88,10 @@ test('workout merge keeps sessions recorded independently on two devices', () =>
 test('account restore distinguishes saved data from an unavailable account check', async () => {
   const code = fs.readFileSync(new URL('../devfit-db.js', import.meta.url), 'utf8');
   const createContext = (fetchImpl) => {
-    const storage = new Map([['devfit_token', 'signed-session']]);
+    const storage = new Map([['devfit_token', 'signed-session'],['devfit_user',JSON.stringify({email:'fixture@example.test'})]]);
     const localStorage = { getItem: (k) => storage.has(k) ? storage.get(k) : null, setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) };
     const context = { localStorage, fetch: fetchImpl, console, setTimeout: () => 0, clearTimeout: () => {}, document: { addEventListener: () => {} }, Map, Date, JSON, Object, Array, Number, String, Math };
+    context.DevFitAuth={getDataOwner:()=> 'fixture@example.test',getSyncToken:()=>localStorage.getItem('devfit_token')};
     context.window = context;
     vm.runInNewContext(code, context);
     return { context, storage };
@@ -326,6 +327,7 @@ test('one thousand rapid inputs collapse into one durable cloud write', async ()
     addEventListener() {}
   };
   const context = { console, localStorage, fetch, document, setTimeout, clearTimeout, Date, JSON, Object, Array, Map, Math, Number, String, Promise };
+  context.DevFitAuth={getDataOwner:()=> 'load@example.com',getSyncToken:()=>localStorage.getItem('devfit_token')};
   context.window = context;
   context.addEventListener = () => {};
   vm.runInNewContext(code, context);

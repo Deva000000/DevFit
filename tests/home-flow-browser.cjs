@@ -27,6 +27,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
         'window.DevFitAuth={gate:cb=>cb?.(),getUserTier:()=>'+JSON.stringify(options.pro?'pro':'free')+
         ',getToken:()=>'+JSON.stringify(options.coachRoles?'mock-token':'')+
         ',getUser:()=>({email:"fixture@example.test"})'+
+        ',logout:async()=>{localStorage.removeItem("devfit_user");return true}'+
         ',requirePro:async()=>{window.proChecks=(window.proChecks||0)+1;return '+(!!options.pro&&!options.denyPro)+'}};'});
       if(file==='devfit-db.js')return route.fulfill({contentType:types.js,body:
         'window.DevFitDB={forceSyncAll(){},cloudSync(){},cloudSave(){window.saves=(window.saves||0)+1},restoreAccount:async()=>('+
@@ -144,6 +145,24 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       assert.deepEqual(errors,[]);
       await context.close();
     }
+    const signout=await fixture({returning:true});
+    await signout.page.goto(origin+'/settings.html');
+    const leave=signout.page.getByRole('button',{name:/Log out/});
+    assert.equal(await leave.isVisible(),true);
+    assert.equal(await leave.locator('xpath=ancestor::section[1]').getAttribute('id'),'profile-sign-out');
+    assert.equal(await leave.evaluate(el=>Boolean(el.closest('.settings-group-body'))),false);
+    await signout.page.getByRole('button',{name:'Account & personalization'}).click();
+    assert.equal(await signout.page.locator('#profile-email').textContent(),'Signed-in email hidden');
+    await signout.page.getByRole('button',{name:'Show sign-in email'}).click();
+    assert.equal(await signout.page.locator('#profile-email').textContent(),'fixture@example.test');
+    await signout.page.getByRole('button',{name:'Hide sign-in email'}).click();
+    assert.equal(await signout.page.locator('#profile-email').textContent(),'Signed-in email hidden');
+    signout.page.once('dialog',dialog=>dialog.accept());
+    await leave.click();
+    await signout.page.waitForURL(origin+'/login.html?auth=signed_out');
+    assert.deepEqual(signout.errors,[]);
+    await signout.context.close();
+
     const fresh=await fixture();
     await screen(fresh.page,'#onb-name-title');
     await fresh.page.locator('#onb-name').fill('Maya');

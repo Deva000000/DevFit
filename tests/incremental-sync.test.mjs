@@ -20,6 +20,7 @@ function client(fetch, initial=doc(), shared=new Map()){
   // Browser integration checks separately exercise native asynchronous WebCrypto.
   const crypto={randomUUID:()=>webcrypto.randomUUID(),subtle:{digest:async(_algorithm,bytes)=>Uint8Array.from(createHash('sha256').update(bytes).digest()).buffer}};
   const context={fetch,localStorage:storage,crypto,TextEncoder,Uint8Array,console:{warn(){}},Date:class extends Date{static now(){return now;}},
+    DevFitAuth:{getDataOwner:()=> 'test@example.invalid',getSyncToken:()=>storage.getItem('devfit_token')},
     document:{getElementById:()=>null,createElement:()=>({style:{},setAttribute(){}}),body:{appendChild(){}},addEventListener(){}},
     setTimeout:(cb,ms)=>{timers.set(++id,{at:now+ms,cb});return id;},clearTimeout:id=>timers.delete(id),addEventListener(){}};
   context.window=context;vm.runInNewContext(code,context);

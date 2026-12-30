@@ -13,14 +13,15 @@ const device='synthetic-installation-1234';
 const payload={email:'one@example.invalid',sid:'a'.repeat(64),did:lib.sha256Hex(device)};
 function response(){return{headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;},send(v){this.body=v;}};}
 function cookieHeader(p=payload){const r=response();const context=cookies.setBrowserSession(r,p,device);return r.headers['Set-Cookie'].split(';')[0]+'; __Host-devfit_active='+context;}
-function client(fetch,initial=true){
+function client(fetch,initial=true,seed=[]){
   const storage=new Map(initial?[
     ['devfit_user',JSON.stringify({email:payload.email,approved:true,tier:'pro'})],
     ['devfit_token','old-token'],['devfit_ns_migrated','1'],['devfit_device_id',device]
   ]:[]);
+  seed.forEach(([k,v])=>storage.set(k,v));
   const events={};const c={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
     fetch,crypto:{randomUUID:()=>device},self:{crypto:{}},setTimeout:()=>0,clearTimeout(){},
-    location:{href:'',replace(v){this.href=v;},reload(){}},document:{cookie:'',createElement:()=>({style:{}})},
+    atob,location:{href:'',replace(v){this.href=v;},reload(){}},document:{cookie:'',documentElement:{style:{removeProperty(k){delete this[k];}}},createElement:()=>({style:{}})},
     addEventListener:(k,f)=>events[k]=f,alert(){},console};c.window=c;
   vm.createContext(c);vm.runInContext(authSource,c);return{c,storage,events};
 }
@@ -112,4 +113,68 @@ test('rendered page retains its own local namespace after account switch',()=>{
   assert.equal(h.storage.get('progressLog2::two@example.invalid'),undefined);
   h.events.storage({key:'devfit_user',oldValue:JSON.stringify({email:payload.email}),newValue:JSON.stringify({email:'two@example.invalid'})});
   assert.equal(h.c.location.href,'index.html');
+});
+test('legacy records with no confirmed owner stay quarantined and intact on a second account',()=>{
+  const other={...payload,email:'two@example.invalid'};
+  const legacy='{"clientName":"Legacy record"}';
+  const h=client(async()=>ok({}),false,[
+    ['devfit_user',JSON.stringify({email:other.email,approved:true})],['devfit_token',lib.signToken(other)],
+    ['progressLog2',legacy],['devfitTrainingV1','{"sessions":[]}'],['devfit_greetingName','Legacy name']
+  ]);
+  assert.equal(h.c.localStorage.getItem('progressLog2'),null);
+  assert.equal(h.c.localStorage.getItem('devfitTrainingV1'),null);
+  assert.equal(h.c.localStorage.getItem('devfit_greetingName'),null);
+  assert.equal(h.storage.get('progressLog2'),legacy);
+  assert.equal(h.storage.get('devfit_data_owner'),undefined);
+});
+test('known legacy cache restores only to its matching signed-in owner',()=>{
+  const seed=[['progressLog2','{"owner":"one"}'],['devfit_data_owner',payload.email]];
+  const other={...payload,email:'two@example.invalid'};
+  const a=client(async()=>ok({}),false,[...seed,['devfit_user',JSON.stringify({email:other.email})],['devfit_token',lib.signToken(other)]]);
+  assert.equal(a.c.localStorage.getItem('progressLog2'),null);
+  assert.equal(a.storage.get('devfit_data_owner'),payload.email);
+  const b=client(async()=>ok({}),false,[...a.storage,['devfit_user',JSON.stringify({email:payload.email})],['devfit_token',lib.signToken(payload)]]);
+  assert.equal(b.c.localStorage.getItem('progressLog2'),'{"owner":"one"}');
+});
+test('data sync refuses a credential for a different email, including a late account switch',()=>{
+  const ownToken=lib.signToken(payload), other={...payload,email:'two@example.invalid'};
+  const h=client(async()=>ok({}),true,[['devfit_token',ownToken]]);
+  assert.equal(h.c.DevFitAuth.getSyncToken(),ownToken);
+  h.storage.set('devfit_token',lib.signToken(other));
+  assert.equal(h.c.DevFitAuth.getSyncToken(),'');
+  h.storage.set('devfit_user',JSON.stringify({email:other.email}));
+  assert.equal(h.c.DevFitAuth.getSyncToken(),'');
+  assert.equal(h.c.DevFitAuth.getDataOwner(),payload.email);
+});
+test('two sign-ins on one device keep names, plans and trackers separate and retain original data',()=>{
+  const account2={...payload,email:'two@example.invalid'};
+  const shared=[['devfit_device_id',device],['devfit_ns_migrated','1']];
+  const fields=['devfit_greetingName','devfit_photo','devfitTrainingV1','devfitNutritionV2','progressLog2'];
+  const open=(identity,state)=>client(async()=>ok({}),false,[
+    ...state,['devfit_user',JSON.stringify({email:identity.email})],['devfit_token',lib.signToken(identity)]
+  ]);
+  const first=open(payload,shared);
+  fields.forEach(key=>first.c.localStorage.setItem(key,'first:'+key));
+  const second=open(account2,first.storage);
+  assert.equal(second.c.localStorage.getItem('devfit_device_id'),device);
+  fields.forEach(key=>assert.equal(second.c.localStorage.getItem(key),null));
+  second.c.localStorage.setItem('devfit_greetingName','Second account');
+  const back=open(payload,second.storage);
+  fields.forEach(key=>assert.equal(back.c.localStorage.getItem(key),'first:'+key));
+});
+test('Back from the browser cache never reveals the previous account after a switch',()=>{
+  const h=client(()=>new Promise(()=>{}));
+  h.c.DevFitAuth.gate();
+  h.events.pagehide({persisted:true});
+  assert.equal(h.c.document.documentElement.style.visibility,'hidden');
+  h.storage.set('devfit_user',JSON.stringify({email:'two@example.invalid'}));
+  h.events.pageshow({persisted:true});
+  assert.equal(h.c.document.documentElement.style.visibility,'hidden');
+  assert.equal(h.c.location.href,'index.html');
+});
+test('a verification reply for the wrong account cannot update the displayed identity',async()=>{
+  const h=client(async()=>ok({approved:true,email:'two@example.invalid',name:'Wrong name',tier:'free',token:'two-token'}));
+  assert.equal(await h.c.DevFitAuth.reverify(),'kick');
+  assert.equal(h.c.DevFitAuth.getUser().email,payload.email);
+  assert.equal(h.c.DevFitAuth.getToken(),'old-token');
 });

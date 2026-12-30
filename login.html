@@ -130,6 +130,8 @@ function initGoogle(){
   else{config.callback=function(response){if(response&&response.credential)finishLogin('google_id',response.credential);else fail()}}
   try{
     google.accounts.id.initialize(config);
+    const params=new URLSearchParams(location.search);
+    if(params.get('auth')==='signed_out'||params.has('switch'))google.accounts.id.disableAutoSelect?.();
     el('google-button').innerHTML='';
     google.accounts.id.renderButton(el('google-button'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:Math.min(344,el('google-button').clientWidth||344)});
     googleReady=true;

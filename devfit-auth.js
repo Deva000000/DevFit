@@ -27,6 +27,10 @@
   var proRequest = null;
   var verifyRequest = null;
   var loginAttempt = 0;
+  // Capture once for both storage and sync, including scripts loaded later.
+  var pageDataOwner = currentEmail();
+  var storageScoped = false;
+  var protectedPage = false;
   // Capture the real browser fetch before page code or a later console command
   // can replace window.fetch and forge a successful authorization response.
   var requestFetch = typeof global.fetch === 'function' ? global.fetch.bind(global) : null;
@@ -42,6 +46,20 @@
     try { return JSON.parse(localStorage.getItem('devfit_user') || '{}'); } catch (e) { return {}; }
   }
   function getToken() { try { return localStorage.getItem('devfit_token') || ''; } catch (e) { return ''; } }
+  function tokenOwner(token) {
+    // Consistency check only. The API still verifies the signature and session.
+    try {
+      var parts=String(token||'').split('.');
+      if(parts.length!==3)return '';
+      var payload=JSON.parse(global.atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+      return String(payload.email||'').trim().toLowerCase();
+    }catch(_){return '';}
+  }
+  function getSyncToken() {
+    if(!storageScoped||!pageDataOwner||currentEmail()!==pageDataOwner)return '';
+    var token=getToken();
+    return tokenOwner(token)===pageDataOwner?token:'';
+  }
 
   // Stable per-device id so the trainer can see how many devices an email uses
   // (two phones, phone+tablet+laptop). Persists in localStorage; regenerated only
@@ -89,7 +107,10 @@
       localStorage.removeItem('devfit_token');
       localStorage.removeItem('devfit_lastVerified');
     } catch (e) {}
-    try { document.cookie = '__Host-devfit_active=; Path=/; Max-Age=0; Secure; SameSite=Lax'; } catch (_) {}
+    try {
+      document.cookie = '__Host-devfit_active=; Path=/; Max-Age=0; Secure; SameSite=Lax';
+      document.cookie = 'devfit_email=; Path=/; Max-Age=0; Secure; SameSite=Lax';
+    } catch (_) {}
   }
 
   // ── Per-account data separation (physical namespacing) ────────────────────
@@ -118,13 +139,9 @@
     var origSet = LS.setItem.bind(LS);
     var origRemove = LS.removeItem.bind(LS);
 
-    function emailNow() {
-      try { return (JSON.parse(origGet('devfit_user') || '{}').email || '').trim().toLowerCase(); }
-      catch (e) { return ''; }
-    }
     // A rendered page owns one account. Late callbacks from that page may save
     // its pending edits, but must never write into a newly selected account.
-    var pageOwner = emailNow() || '__anon__';
+    var pageOwner = pageDataOwner || '__anon__';
     // Per-user keys → "key::email"; everything else untouched. Logged-out access
     // (no email) uses a fixed "__anon__" bucket so it never lands on a real account.
     function ns(key) {
@@ -133,19 +150,22 @@
     }
 
     // ONE-TIME migration: data written before this shim lived under plain keys.
-    // Move it into the owning email's namespace so upgraded users don't see empty
-    // data, then clear the plain copies. Uses raw methods (no re-namespacing).
+    // Only move a legacy cache with a recorded owner matching this session.
+    // Never guess ownership from the email currently signing in. Keep ambiguous
+    // records untouched, out of the account view and out of cloud sync.
     try {
       if (!origGet('devfit_ns_migrated')) {
-        var owner = (origGet('devfit_data_owner') || '').trim().toLowerCase() || emailNow();
-        DATA_KEYS.forEach(function (k) {
-          var base = origGet(k);
-          if (base != null) {
-            if (owner && origGet(k + '::' + owner) == null) origSet(k + '::' + owner, base);
-            origRemove(k);
-          }
-        });
-        origSet('devfit_ns_migrated', '1');
+        var owner = (origGet('devfit_data_owner') || '').trim().toLowerCase();
+        if(owner && owner===pageDataOwner && tokenOwner(origGet('devfit_token'))===owner){
+          DATA_KEYS.forEach(function(k){
+            var base=origGet(k), key=k+'::'+owner;
+            if(base!=null&&origGet(key)==null){
+              origSet(key,base);
+              if(origGet(key)===base)origRemove(k);
+            }
+          });
+          origSet('devfit_ns_migrated','1');
+        }
       }
     } catch (e) {}
 
@@ -187,13 +207,17 @@
     //    per-user DATA_KEY, or that access lands in the un-namespaced bucket. All
     //    pages load devfit-auth.js ahead of app logic and devfit-db.js — keep it so.
     try {
-      LS.getItem = function (k) { return origGet(ns(k)); };
-      LS.setItem = function (k, v) {
+      var scopedGet = function (k) { return origGet(ns(k)); };
+      var scopedSet = function (k, v) {
         try { return origSet(ns(k), v); }
         catch (e) { if (isQuotaError(e)) notifyQuotaFull(); throw e; }
       };
-      LS.removeItem = function (k) { return origRemove(ns(k)); };
-    } catch (e) { /* override blocked → app still works on plain keys */ }
+      var scopedRemove = function (k) { return origRemove(ns(k)); };
+      LS.getItem = scopedGet;
+      LS.setItem = scopedSet;
+      LS.removeItem = scopedRemove;
+      storageScoped = LS.getItem === scopedGet && LS.setItem === scopedSet && LS.removeItem === scopedRemove;
+    } catch (e) { /* Account gate and sync fail closed if isolation is unavailable. */ }
   })();
 
   function currentEmail() { return (getUser().email || '').trim().toLowerCase(); }
@@ -205,15 +229,9 @@
     try { DATA_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
   }
 
-  // Retained for compatibility; namespacing now makes cross-account mixing
-  // structurally impossible, so this only records the active owner (no wiping).
-  function enforceDataOwner() {
-    try {
-      var current = currentEmail();
-      if (current) localStorage.setItem('devfit_data_owner', current);
-    } catch (e) {}
-  }
-  enforceDataOwner();
+  // Legacy ownership is evidence about the old plain cache, not the current
+  // session. Do not relabel it on sign-in.
+  function enforceDataOwner() { return pageDataOwner; }
 
   // Tier as the client sees it — trusts the last verified value, but still
   // auto-reverts to Free the moment the paid period ends (offline-safe).
@@ -374,6 +392,7 @@
       var data = await res.json();
       if (currentEmail() !== String(u.email).toLowerCase() || getToken() !== token) return 'skip';
       if (data && data.approved) {
+        if (String(data.email||'').trim().toLowerCase() !== String(u.email).trim().toLowerCase()) return 'kick';
         var oldTier = (u.tier || '').toLowerCase();
         var newTier = (data.tier || 'free').toLowerCase();
         u.tier = newTier;
@@ -444,12 +463,18 @@
   // Page entry point. Redirects to login when there's no session, otherwise
   // reverifies in the background and applies tier changes.
   function gate(onReady) {
+    protectedPage=true;
     var u = getUser();
     if (!u.email) { global.location.href = 'login.html'; return; }
+    if (!storageScoped || currentEmail()!==pageDataOwner) {
+      if(document.documentElement)document.documentElement.style.visibility='hidden';
+      global.location.replace(storageScoped?'index.html':'login.html?auth=device_storage_unavailable');
+      return;
+    }
     var initialTier = getUserTier();
     reverify().then(function (r) {
       if (currentEmail() !== String(u.email).toLowerCase()) { global.location.replace('index.html'); return; }
-      if (r === 'kick') { clearSession(); global.location.href = 'login.html'; return; }
+      if (r === 'kick') { clearSession(); global.location.replace('login.html?switch=1'); return; }
       // Reload whenever the effective tier changed vs what the page rendered with,
       // so gates re-apply from a clean state instead of double-binding listeners.
       if (r === 'reload' || getUserTier() !== initialTier) {
@@ -461,6 +486,7 @@
 
   var authApi = {
     getUser: getUser, getToken: getToken, setSession: setSession, clearSession: clearSession,
+    getDataOwner: function(){return pageDataOwner;}, getSyncToken: getSyncToken,
     getUserTier: getUserTier, isPro: isPro, requirePro: requirePro,
     startSession: startSession, restoreSession: restoreSession, cancelRestore: cancelRestore, reverify: reverify, gate: gate, logout: logout, exportPdf: exportPdf,
     wipeLocalData: wipeLocalData, enforceDataOwner: enforceDataOwner, DATA_KEYS: DATA_KEYS,
@@ -470,8 +496,27 @@
     if (event.key !== 'devfit_user') return;
     var previous, next;
     try { previous = JSON.parse(event.oldValue || '{}').email || ''; next = JSON.parse(event.newValue || '{}').email || ''; } catch (_) { return; }
-    if (previous !== next) global.location.replace(next ? 'index.html' : 'login.html?auth=signed_out');
+    if (previous !== next) {
+      if(protectedPage&&document.documentElement)document.documentElement.style.visibility='hidden';
+      global.location.replace(next ? 'index.html' : 'login.html?auth=signed_out');
+    }
   });
+  if(global.addEventListener){
+    // A cached page can miss a storage event while suspended. Don't let the
+    // Back button paint the former account before the owner check runs.
+    global.addEventListener('pagehide',function(event){
+      if(protectedPage&&event.persisted&&document.documentElement)document.documentElement.style.visibility='hidden';
+    });
+    global.addEventListener('pageshow',function(event){
+      if(!protectedPage||!event.persisted)return;
+      var active=currentEmail();
+      if(!active||active!==pageDataOwner){
+        global.location.replace(active?'index.html':'login.html?auth=signed_out');
+        return;
+      }
+      if(document.documentElement)document.documentElement.style.removeProperty('visibility');
+    });
+  }
   // Stop ordinary console overrides such as `DevFitAuth.requirePro=()=>true` or
   // replacing the whole object. This is defence in depth; the server remains the
   // authority and still rejects every Free, expired, revoked or unsigned call.

@@ -71,6 +71,7 @@
   .profile-info{flex:1;min-width:0}
   .profile-name{font-size:16px;font-weight:800;color:#fff;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .profile-email{font-size:12px;color:#aaa;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .profile-email[data-revealed]{overflow-wrap:anywhere;white-space:normal}
   .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .info-cell{background:#1a1a1a;border:1px solid #3a3a3a;border-radius:var(--radius);padding:10px 12px}
   .info-lbl{font-size:9px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
@@ -439,6 +440,7 @@ html.nosplash #devfit-splash{display:none!important}
         <div class="profile-email" id="profile-email">—</div>
       </div>
     </div>
+    <button class="df-flow-action" id="reveal-account-email" type="button" aria-expanded="false" aria-controls="profile-email" hidden>Show sign-in email</button>
     <div>
       <div class="section-label" style="margin-bottom:5px;">Name on PDF reports</div>
       <input id="clientNameInput" type="text" placeholder="Your name" style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;outline:none;box-sizing:border-box;" onblur="saveClientName()">
@@ -642,14 +644,6 @@ html.nosplash #devfit-splash{display:none!important}
       </div>
       <div class="chev">›</div>
     </button>
-    <button class="setting-btn danger" id="logout-btn" type="button">
-      <div class="icon">←</div>
-      <div class="body">
-        <div class="title">Logout</div>
-        <div class="desc">Sign out and return to the login screen</div>
-      </div>
-      <div class="chev">›</div>
-    </button>
   </div>
 
   <!-- ============================ CUSTOMER SUPPORT ============================ -->
@@ -715,6 +709,13 @@ html.nosplash #devfit-splash{display:none!important}
     </div>
   </div>
 
+  <section class="card" id="profile-sign-out" data-profile-standalone aria-label="Sign out">
+    <button class="setting-btn danger" id="logout-btn" type="button">
+      <span class="icon" aria-hidden="true">←</span>
+      <span class="body"><span class="title">Log out</span><span class="desc">Sign out or switch Google accounts</span></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+  </section>
   <div class="footer" data-profile-standalone>
     DevFit · Dominance Through Discipline<br>
     <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.104.1
@@ -920,7 +921,24 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
 (function renderAccount(){
   try{
     const user = JSON.parse(localStorage.getItem('devfit_user')||'{}');
-    document.getElementById('profile-email').textContent = user.email ? '••••••••' : '—';
+    const emailText=document.getElementById('profile-email'), emailToggle=document.getElementById('reveal-account-email');
+    const hideEmail=()=>{
+      emailText.textContent=user.email?'Signed-in email hidden':'—';
+      emailText.removeAttribute('data-revealed');
+      emailToggle.textContent='Show sign-in email';
+      emailToggle.setAttribute('aria-expanded','false');
+    };
+    hideEmail();
+    emailToggle.hidden=!user.email;
+    emailToggle.addEventListener('click',()=>{
+      if(emailToggle.getAttribute('aria-expanded')==='true'){hideEmail();return;}
+      if(DevFitAuth.getUser().email!==user.email)return;
+      emailText.textContent=user.email;
+      emailText.setAttribute('data-revealed','');
+      emailToggle.textContent='Hide sign-in email';
+      emailToggle.setAttribute('aria-expanded','true');
+    });
+    addEventListener('pagehide',hideEmail);
 
     // ---------- PLAN / BILLING ----------
     const rawTier  = (user.tier||'pro').toLowerCase();
@@ -1217,18 +1235,18 @@ function getCurrentWeight(){
 
 // ---------- LOGOUT ----------
 async function logout(){
-  if(!confirm('Logout from DevFit?')) return;
+  const button=document.getElementById('logout-btn');
+  if(button.disabled||!confirm('Log out of DevFit?')) return;
+  const owner=window.DevFitAuth?.getUser()?.email;
+  button.disabled=true;
   // Best-effort flush of any unsynced local data up to the cloud before leaving,
   // so a returning login later (any tier, any device) restores everything.
   try{ if(window.DevFitDB && DevFitDB.pushAllLocal) await Promise.race([DevFitDB.pushAllLocal(),new Promise(r=>setTimeout(r,6000))]); }catch(e){}
-  if(window.DevFitAuth && DevFitAuth.logout){
-    if(await DevFitAuth.logout()) window.location.href='login.html';
-    return;
-  }
-  if(window.DevFitAuth){ DevFitAuth.clearSession(); }
-  else { localStorage.removeItem('devfit_user'); localStorage.removeItem('devfit_lastVerified'); }
-  localStorage.removeItem('devfit_token');
-  setTimeout(function(){ window.location.href = 'login.html'; }, 250);
+  try {
+    if(owner&&DevFitAuth.getUser().email===owner&&await DevFitAuth.logout()){
+      window.location.replace('login.html?auth=signed_out');
+    }
+  } finally {button.disabled=false;}
 }
 
 // ---------- RESET ALL DATA ----------

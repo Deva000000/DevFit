@@ -48,14 +48,14 @@
   };
 
   // Missing/expired sessions stay local; a later authenticated load reconciles.
-  const PAGE_OWNER = getEmail();
-  function ownsPage() { return getEmail() === PAGE_OWNER; }
+  const PAGE_OWNER = global.DevFitAuth?.getDataOwner?.() || '';
+  function ownsPage() { return Boolean(PAGE_OWNER) && getEmail() === PAGE_OWNER; }
   function getToken() {
     if (!CLOUD_SYNC_ENABLED || !ownsPage()) return '';
-    try { return localStorage.getItem('devfit_token') || ''; } catch (e) { return ''; }
+    return global.DevFitAuth?.getSyncToken?.() || '';
   }
   function getEmail() {
-    try { return JSON.parse(localStorage.getItem('devfit_user') || '{}').email || null; }
+    try { return String(JSON.parse(localStorage.getItem('devfit_user') || '{}').email||'').trim().toLowerCase()||null; }
     catch (e) { return null; }
   }
   function readLocal(dataType) {

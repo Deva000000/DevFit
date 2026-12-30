@@ -69,12 +69,12 @@ const SHELL_FILES = [
 // Generated after source edits. An incomplete/mixed deploy cannot install.
 // RELEASE_HASHES_START
 const SHELL_HASHES = {
-  "./login.html": "ee7807b5a23e4d6833e9c3e97a978ce99294067c0f2cc6c2148d3f654f0fcd68",
+  "./login.html": "a9ba97541c2c54b1d29b2c0f6937373cd8a8ecdff2d5b412b282334026820846",
   "./install.html": "99a875a7cb7acca9cd90b37efb90bc086b55bfc5546df325dc3662addbc6c9fb",
   "./index.html": "421098c7880a4f73588b3b4fcb2f06f51616be04f334bb8482fa9ccf2e9b5936",
   "./nutrition.html": "1d2c14088a7e93f1169b03dacb899eeacbc9605527fed9d388ca9d01cf4ea8ef",
   "./workouts.html": "3e0313892493bd0182647cf13febeaf69a5316bce575c0c608b5155140bbc684",
-  "./settings.html": "a7b8760106b6c5c1d25aa8b2baf7fb6761b79f394bdd0de7c211871248107a8e",
+  "./settings.html": "1d91c6a5425e1dd9fe21a42259990eae3e80da357da903e0b639445369ada9a3",
   "./coach.html": "6347302dd5dac66b7827004b3f7d885713c7c1c4e24a2c211b35483fd1c7919a",
   "./landing.html": "6c3b82006efb63f548148f1a6de84dadf0d21ab9465da3b9c43dbd8f5e41dc81",
   "./pricing.html": "490dff659ed4ee1c4be811a59a320b28281663f7aa910a1850e618309754cae0",
@@ -90,8 +90,8 @@ const SHELL_HASHES = {
   "./logo-white.png": "f00ce5f5601efb53416e3595d9f7a982ab8d0b3eca07a2a10e130aee5088c4a8",
   "./favicon.svg": "f43214851b39639310e47edfde2cf27649248571cdc35d01f2d05c4b7ec26f17",
   "./favicon.ico": "9db4466a0ca79e01e2a45d89768958307290e913268d037df37a6337da2b9ee5",
-  "./devfit-db.js": "ab2389047f3075fe35b0f9eb4122926f2b2b9b596bdfd8983bd2f78e10146604",
-  "./devfit-auth.js": "7a72ca1f82466f20ce312ab6ef3ab285c751b771a2dbdad26a89e414a625b0f0",
+  "./devfit-db.js": "788ed377838c1858c88168de8f8110c10c451ced3e35949960020224a342fdcc",
+  "./devfit-auth.js": "961d598bad8c7b756630e1e995db87dff7d11adabe78827d6acfa51d7e0adc2e",
   "./billing-ui.js": "082d94eb926aa5a96814b7966e05708f019bad41d02a2929731967d0690a8a70",
   "./qr-billing-ui.js": "c20680e00ff7c15bd10075abbfc18736ba2557078c2efd6d09f5170adbafc639",
   "./input-limits.js": "05b91043997e9c813f4390115c6d1db37f30e97a398855faabb8b6cd58b7521b",
@@ -121,7 +121,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "4dc294ca81753a0943c83926a2072815e0b837e7fa4abff44e42e51e01c85ce6";
+const RELEASE_ID = "c2cacc030b18751a47d8bc56417c1180667b04c673e49a0d6c3cbf883919c32b";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

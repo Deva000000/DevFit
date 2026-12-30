@@ -8,9 +8,11 @@ function client(fetch, sharedStorage = new Map()) {
   const timers=new Map();let now=Date.parse('2026-10-02T00:00:00Z'),id=0;
   const FakeDate=class extends Date { static now(){return now;} };
   sharedStorage.set('devfit_token','synthetic-token');
+  sharedStorage.set('devfit_user',JSON.stringify({email:'fixture@example.test'}));
   const storage={getItem:k=>sharedStorage.get(k)??null,setItem:(k,v)=>sharedStorage.set(k,String(v)),removeItem:k=>sharedStorage.delete(k)};
   const elements=new Map();
   const context={fetch,localStorage:storage,console:{warn(){}},Date:FakeDate,JSON,Object,Array,Map,Math,Number,String,Promise,
+    DevFitAuth:{getDataOwner:()=> 'fixture@example.test',getSyncToken:()=>storage.getItem('devfit_token')},
     document:{getElementById:id=>elements.get(id)||null,createElement:()=>({style:{},setAttribute(){}}),body:{appendChild(el){elements.set(el.id,el);}},addEventListener(){}},
     setTimeout:(cb,ms)=>{timers.set(++id,{at:now+ms,cb});return id;},clearTimeout:id=>timers.delete(id),addEventListener(){}};
   context.window=context;vm.runInNewContext(code,context);

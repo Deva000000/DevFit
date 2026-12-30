@@ -364,3 +364,33 @@ html body.df-app .cr-note{background:var(--app-field)!important;border:0!importa
 html body.df-app .cr-note b{color:var(--app-ink)!important}
 html body.df-app .cr-apply{min-height:48px;border:0!important;background:var(--app-action)!important;color:#fff!important}
 html body.df-app .cr-apply.cr-plan{background:var(--app-field)!important;color:var(--app-ink)!important}
+
+/* ---------- Weekly review and calorie advice ---------- */
+html body.df-app button.home-review{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:60px;margin-bottom:12px;padding:12px 16px;border:0;text-align:left;color:var(--app-ink);cursor:pointer}
+html body.df-app button.home-review[hidden],.df-app .advice[hidden],.df-app [data-review-open][hidden]{display:none!important}
+.home-review strong,.home-review small{display:block}
+.home-review strong{font-size:16px}.home-review small{margin-top:2px;font-size:14px;color:var(--app-muted)}
+.home-review svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--app-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.direction-links{display:flex;flex-wrap:wrap;gap:0 20px}
+html body.df-app button.df-flow-action[data-review-open]{min-height:44px;padding-inline:0;border:0;background:none;color:var(--app-accent)}
+html body.df-app .review-sheet{max-height:86dvh;overflow-y:auto;overscroll-behavior:contain}
+.review-sheet h2:focus{outline:none}
+html body.df-app .review-sheet h3{margin:20px 0 8px;font-size:15px;color:var(--app-muted)}
+.review-sheet p{margin:0 0 6px;font-size:16px;line-height:1.45;color:var(--app-ink)}
+html body.df-app .review-sheet b{font-weight:600}
+.review-sheet ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.review-sheet li,.review-focus{padding:12px 14px;border-radius:12px;background:var(--app-field)}
+.review-sheet :is(li,.review-focus) strong{display:block;font-size:16px;color:var(--app-ink)}
+.review-sheet :is(li,.review-focus) small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--app-muted)}
+.review-focus p{margin:8px 0 0}
+.review-sheet .daily-editor-done{margin-top:20px}
+.df-app .advice{padding:18px 16px}
+.review-sheet .advice{margin-top:20px;border-radius:14px;background:var(--app-field)}
+html body.df-app .advice h2{margin:4px 0 6px;font-size:20px;line-height:1.25;color:var(--app-ink)}
+.df-app .advice p{margin:0;font-size:15px;line-height:1.45;color:var(--app-muted)}
+.advice-actions{display:flex;gap:8px;margin:14px 0 12px}
+html body.df-app .advice-actions button{flex:1;min-height:48px;border:0;border-radius:12px;font-size:16px}
+html body.df-app .advice-actions [data-advice="later"]{background:var(--app-raised);color:var(--app-ink)}
+html body.df-app p.advice-note{margin-top:14px;font-size:13px;color:var(--app-muted)}
+html body.df-app .advice-actions+p.advice-note{margin-top:0}
+html body.df-app .review-sheet a{color:var(--app-accent)}

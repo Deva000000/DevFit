@@ -535,6 +535,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script>try{var o=(JSON.parse(localStorage.getItem('devfit_user')||'{}').email||'').trim().toLowerCase()||'__anon__';if((localStorage.getItem('devfit_theme::'+o)||localStorage.getItem('devfit_theme'))==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="theme.css">
 <script src="daily-view.js"></script>
+<script src="weekly-review.js"></script>
 <script src="devfit-errorlog.js"></script>
 <script defer src="theme.js"></script>
 <script src="devfit-auth.js"></script>
@@ -601,6 +602,9 @@ html.nosplash #devfit-splash{display:none!important}
         <p id="home-next-note"></p>
         <a class="home-primary home-next-go" id="home-next-go" href="nutrition.html"></a>
       </section>
+      <button type="button" class="card home-review" id="home-review" onclick="openReview()" hidden>
+        <span><strong id="home-review-title"></strong><small id="home-review-note"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
       <div class="home-today">
         <section class="card home-goal" aria-labelledby="home-goal-title">
           <header><h2 id="home-goal-title">Weight goal</h2><span class="home-goal-tag" id="home-goal-tag"></span></header>
@@ -721,6 +725,7 @@ html.nosplash #devfit-splash{display:none!important}
     <h2>Weekly summaries and trends</h2>
     <p>See how your weight, food and workouts change over time. This is part of DevFit Pro. Everything you log is still free in Daily Log.</p>
     <a class="home-primary" href="pricing.html">See what’s in Pro</a>
+    <button type="button" class="df-flow-action" data-review-open onclick="openReview()" hidden>Open last week’s review</button>
   </section>
 
   <!-- One week control; Free accounts keep the date caption without navigation. -->
@@ -759,8 +764,10 @@ html.nosplash #devfit-splash{display:none!important}
     <div class="direction-path" id="direction-path" hidden><div class="direction-bar"><i id="direction-fill"></i></div>
       <div class="direction-ends"><span id="direction-start"></span><span id="direction-now"></span><span id="direction-target"></span></div></div>
     <p class="direction-next" id="direction-next"></p>
-    <a class="df-flow-action" href="#program-goals">Change goal or plan</a>
+    <div class="direction-links"><a class="df-flow-action" href="#program-goals">Change goal or plan</a><button type="button" class="df-flow-action" data-review-open onclick="openReview()" hidden>Last week’s review</button></div>
   </section>
+
+  <section class="card advice" id="progress-advice" aria-label="Calorie target" hidden></section>
 
   <!-- TRUE PROGRESS SCORE (Pro) -->
   <div class="pro-gate card score-card">
@@ -951,6 +958,12 @@ html.nosplash #devfit-splash{display:none!important}
 
 </div>
 
+<dialog class="daily-editor review-sheet" id="review-sheet" aria-labelledby="review-title">
+  <header><h2 id="review-title" tabindex="-1"></h2><p id="review-range"></p></header>
+  <div id="review-body"></div>
+  <div class="advice" id="review-advice" hidden></div>
+  <button type="button" class="daily-editor-done" onclick="document.getElementById('review-sheet').close()">Done</button>
+</dialog>
 <dialog class="daily-editor" id="daily-editor" aria-labelledby="daily-editor-title" aria-describedby="daily-editor-note">
   <form method="dialog">
     <header><h2 id="daily-editor-title">Edit day</h2><p id="daily-editor-note">Changes save as you type.</p></header>
@@ -2131,6 +2144,87 @@ function renderDirection(){
   }
 }
 
+// ---------- WEEKLY REVIEW ----------
+// Ready every Monday for the week that just ended. Everyone gets what went
+// well and one next step; Pro adds the score, direction and calorie advice.
+function reviewWeek(){ return DevFitProgress.calendarWeekIndex(ymd(programStartDate()),new Date())-1; }
+function buildReview(){
+  const w=reviewWeek();
+  if(loadFailed||w<0||w>=totalWeeks) return null;
+  const mid=i=>{ const v=loggedValues((appData.bw||[])[i]); return v.length>=3?median(v):null; };
+  return DevFitReview.build(calcTrueScore(w),w>0?calcTrueScore(w-1):null,[mid(w),w>0?mid(w-1):null]);
+}
+function currentAdvice(){
+  try{ return DevFitReview.calorieAdvice(appData,planNutrition(),ymd(programStartDate()),planToday()); }catch(_){ return null; }
+}
+function renderReviewEntry(){
+  const w=reviewWeek(), review=buildReview(), advice=isPro()?currentAdvice():null, card=document.getElementById('home-review');
+  document.querySelectorAll('[data-review-open]').forEach(b=>{ b.hidden=!review; });
+  const fresh=review&&!appData.weeklyCheckin?.[w]?.reviewSeen;
+  card.hidden=!fresh&&!(review&&advice?.state==='change');
+  document.getElementById('home-review-title').textContent=fresh?'Your week '+(w+1)+' review is ready':'A calorie change is suggested';
+  document.getElementById('home-review-note').textContent=fresh?'What went well and one thing for this week':advice?.state==='change'?advice.from.toLocaleString('en-US')+' to '+advice.to.toLocaleString('en-US')+' kcal a day':'';
+  renderAdvice(document.getElementById('progress-advice'),advice);
+}
+function renderAdvice(box,advice){
+  box.hidden=!advice;
+  if(!advice){ box.replaceChildren(); return; }
+  const kcal=n=>n.toLocaleString('en-US');
+  box.innerHTML='<span class="direction-eyebrow">Your calorie target</span>'+(advice.state==='change'
+    ?'<h2>'+kcal(advice.from)+' to '+kcal(advice.to)+' kcal a day</h2><p>'+esc(advice.title)+'. '+esc(advice.detail)+' Protein and fat stay the same.</p>'+
+      '<div class="advice-actions"><button type="button" class="home-primary" data-advice="apply">Use '+kcal(advice.to)+' kcal</button><button type="button" data-advice="later">Not now</button></div>'+
+      '<p class="advice-note">Weight can also pause because of water, salt or your menstrual cycle. This is guidance for healthy adults. Skip it if you are pregnant or have a health condition, and ask a doctor.</p>'
+    :'<h2>'+esc(advice.title)+'</h2><p>'+esc(advice.detail)+'</p>');
+}
+document.addEventListener('click',async event=>{
+  const button=event.target.closest?.('[data-advice]');
+  if(!button||button.disabled) return;
+  const box=button.closest('.advice'), apply=button.dataset.advice==='apply';
+  box.querySelectorAll('button').forEach(b=>{ b.disabled=true; });
+  const allowed=!apply||(window.DevFitAuth&&await DevFitAuth.requirePro());
+  const advice=allowed?currentAdvice():null;
+  if(!advice||advice.state!=='change'){ renderReviewEntry(); return; }
+  let message;
+  try{
+    const nutrition=planNutrition();
+    if(apply) DevFitDaily.noteTargets(nutrition,advice.next,planToday());
+    else nutrition.adviceSnooze=DevFitReview.plusDays(planToday(),7);
+    localStorage.setItem('devfitNutritionV2',JSON.stringify(nutrition));
+    if(typeof DevFitDB!=='undefined') DevFitDB.cloudSave('nutrition',nutrition);
+    message=apply?'Done. Your target is '+advice.to.toLocaleString('en-US')+' kcal from today. DevFit will check again in 2 weeks.':'OK. DevFit will look again in a week.';
+  }catch(_){ message='This could not be saved on your device. Free up some storage and try again.'; }
+  render();
+  box.hidden=false;
+  box.innerHTML='<p role="status">'+esc(message)+'</p>';
+});
+async function openReview(){
+  const sheet=document.getElementById('review-sheet'), w=reviewWeek(), review=buildReview();
+  if(!review||sheet.open) return;
+  const pro=isPro();
+  const paint=allowed=>{
+    const row=s=>'<li><strong>'+esc(s.label)+'</strong><small>'+esc(s.status)+'</small></li>';
+    let html='';
+    if(review.weight!==null) html+='<p class="review-weight">Your typical weight was <b>'+review.weight.toFixed(1)+' kg</b>'+(review.weightChange===null?'':review.weightChange===0?', the same as the week before':', '+Math.abs(review.weightChange).toFixed(1)+' kg '+(review.weightChange<0?'lower':'higher')+' than the week before')+'.</p>';
+    if(allowed&&review.score!==null) html+='<p class="review-weight"><b>'+review.score+'%</b> of the guidelines met'+(review.scoreChange===null?'':review.scoreChange===0?', same as the week before':', '+(review.scoreChange>0?'up ':'down ')+Math.abs(review.scoreChange)+' points')+'.</p>';
+    if(review.wins.length) html+='<h3>What went well</h3><ul>'+review.wins.map(row).join('')+'</ul>';
+    html+='<h3>One thing for this week</h3><div class="review-focus"><strong>'+esc(review.focus.label)+'</strong><small>'+esc(review.focus.status)+'</small><p>'+esc(review.focus.action)+'</p></div>';
+    if(allowed){
+      const day=planToday(), words=DevFitDaily.explainDirection(DevFitDaily.goalDirection(appData,ymd(programStartDate()),day),day);
+      html+='<h3>Where you’re heading</h3><p>'+esc(words.title)+'. '+esc(words.detail)+'</p>';
+    }else if(!pro) html+='<p class="advice-note">Pro adds your weekly score, your real pace and small calorie changes when your weight stalls. <a href="pricing.html">See what’s in Pro</a></p>';
+    document.getElementById('review-body').innerHTML=html;
+    renderAdvice(document.getElementById('review-advice'),allowed?currentAdvice():null);
+  };
+  document.getElementById('review-title').textContent='Week '+(w+1)+' review';
+  const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  document.getElementById('review-range').textContent=fmt(weekDayDate(w,0))+' to '+fmt(weekDayDate(w,6));
+  paint(false);
+  sheet.showModal();
+  document.getElementById('review-title').focus({preventScroll:true});
+  if(appData.weeklyCheckin?.[w]&&!appData.weeklyCheckin[w].reviewSeen){ appData.weeklyCheckin[w].reviewSeen=true; save(); renderReviewEntry(); }
+  if(pro&&window.DevFitAuth&&await DevFitAuth.requirePro()&&sheet.open) paint(true);
+}
+
 let progressSelection=0;
 async function showProgSection(sec){
   const selection=++progressSelection;
@@ -2197,6 +2291,7 @@ function render(){
   renderScoreSection();
 
   renderDirection();
+  renderReviewEntry();
   renderMeasurements();
   bindMeasurements();
   renderExtraCards();

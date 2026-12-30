@@ -95,18 +95,18 @@
   // Where the current pace leads. Uses only weigh-ins from this program and
   // says so when there is not enough to judge.
   const PACE=Object.freeze({loss:[.5,1],gain:[.25,.5]});
-  function goalDirection(progress,start,day){
+  function goalDirection(progress,start,day,since){
     const type=progress?.goalType==='gain'?'gain':progress?.goalType==='maintain'?'maintain':'loss';
     const target=entry(progress?.goal,limits.bw),first=ordinal(start),end=ordinal(day);
     const points=[];
     (Array.isArray(progress?.bw)?progress.bw:[]).forEach((row,w)=>(Array.isArray(row)?row:[]).forEach((v,d)=>{
       const kg=entry(v,limits.bw),at=first+w*7+d;
-      if(kg!==null&&at<=end&&at>end-28)points.push([at,kg]);
+      if(kg!==null&&at<=end&&at>end-28&&!(at<ordinal(since)))points.push([at,kg]);
     }));
     const recent=points.filter(p=>p[0]>end-7).map(p=>p[1]).sort((a,b)=>a-b),mid=recent.length>>1;
     const latest=points.length?points.at(-1)[1]:entry(progress?.startWeight,limits.bw);
     const trend=recent.length?(recent.length%2?recent[mid]:(recent[mid-1]+recent[mid])/2):latest;
-    const out={type,target,trend,state:'setup',ratePct:null,rateKg:null,weeks:null,guideWeeks:null,weighIns:points.length};
+    const out={type,target,trend,state:'setup',ratePct:null,rateKg:null,weeks:null,guideWeeks:null,weighIns:points.length,span:points.length?points.at(-1)[0]-points[0][0]:0};
     if(trend===null||target===null)return out;
     if(type==='maintain'){
       out.offPct=Math.abs(trend-target)/target*100;
@@ -156,10 +156,10 @@
     const when=d.weeks?'At this pace you reach '+goal+' between '+date(d.weeks[0])+' and '+date(d.weeks[1])+'.':'It is too early to give a date for '+goal+'.';
     const band='Guide: '+low+'–'+high+'% of your weight a week. You: '+Math.abs(d.ratePct).toFixed(1)+'%.';
     if(d.state==='onpace')return say(verb+' '+rate+', on pace',when,band+' Keep going.','good');
-    if(d.state==='slow')return say(verb+' '+rate+', a little slow',when,band+(d.type==='loss'?' If this holds for 2 more weeks, try 100–200 kcal less a day.':' If this holds for 2 more weeks, try 100–200 kcal more a day.'),'watch');
+    if(d.state==='slow')return say(verb+' '+rate+', a little slow',when,band+' Stay close to your calorie target.','watch');
     if(d.state==='fast')return say(verb+' '+rate+', faster than the guide',when,band+(d.type==='loss'?' Eating a little more helps protect muscle.':' Eating a little less helps limit fat gain.'),'watch');
     if(d.state==='away')return say('Moving away from '+goal,'Your weight is '+(d.rateKg>0?'up ':'down ')+rate+'.',d.type==='loss'?'Check your food log against your calorie target.':'Check that you are eating up to your calorie target.','watch');
-    return say('Holding around '+kg(d.trend),'No clear change in the last 4 weeks.',d.type==='loss'?'If your food log matches your target, try 100–200 kcal less a day.':'If your food log matches your target, try 100–200 kcal more a day.','watch');
+    return say('Holding around '+kg(d.trend),'No clear change in the last 4 weeks.','Log your food daily. After 2 weeks on the same target, DevFit suggests a calorie change if you need one.','watch');
   }
   root.DevFitDaily=Object.freeze({localDay,entry,limits,formatMetric,overview,latestSessionDate,weightGoal,noteTargets,goalDirection,explainDirection});
 })(typeof window==='undefined'?globalThis:window);

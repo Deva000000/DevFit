@@ -433,11 +433,11 @@ html.nosplash #devfit-splash{display:none!important}
             <div class="calc-num"><div class="lbl">Weight</div><input id="c-wt" type="number" inputmode="decimal" placeholder="—"><div class="unit">kg</div></div>
             <div class="calc-num"><div class="lbl">Body fat</div><input id="c-bf" type="number" inputmode="decimal" placeholder="—"><div class="unit">% · optional</div></div>
           </div>
-          <div class="chint" style="margin-top:6px;display:block">Know your body-fat %? Adding it switches to the more accurate Katch-McArdle equation (uses lean mass).</div>
+          <div class="chint" style="margin-top:6px;display:block">Know your body-fat %? Adding it makes your result more accurate. Leave it empty if you are not sure.</div>
         </div>
 
         <div class="calc-row">
-          <label class="clbl">Sex <span class="chint">drives the BMR equation</span></label>
+          <label class="clbl">Sex <span class="chint">affects how much energy you burn</span></label>
           <div class="chips" id="c-sex">
             <div class="chip" data-v="m">Male</div>
             <div class="chip" data-v="f">Female</div>
@@ -445,7 +445,7 @@ html.nosplash #devfit-splash{display:none!important}
         </div>
 
         <div class="calc-row">
-          <label class="clbl">Your day job / lifestyle <span class="chint">swipe · how much you move outside training</span></label>
+          <label class="clbl">Your day job / lifestyle <span class="chint">how much you move outside the gym</span></label>
           <div class="chips chips-scroll" id="c-job">
             <div class="chip" data-v="1.40">Mostly sitting<small>Desk, driving, office</small></div>
             <div class="chip" data-v="1.55">On your feet<small>Teacher, retail, nurse</small></div>
@@ -1159,8 +1159,8 @@ function renderMeals(){
         '<div class="meal-head-right">'+
           '<span class="meal-kcal">'+mealKcal(meal)+' kcal</span>'+
           saveBtn+
-          '<button class="meal-del" type="button" data-meal="'+meal.id+'" aria-label="Delete '+label+'">&times;</button>'+
-          '<button class="meal-add" type="button" data-meal="'+meal.id+'" aria-label="Add food to '+label+'">+ Add food</button>'+
+          (count||!/^(Breakfast|Lunch|Dinner|Snacks)$/.test(meal.name)?'<button class="meal-del" type="button" data-meal="'+meal.id+'" aria-label="Delete '+label+'">&times;</button>':'')+
+          '<button class="meal-add" type="button" data-meal="'+meal.id+'" aria-label="Add food to '+label+'">+ Add</button>'+
         '</div>'+
       '</div>'+
       items+

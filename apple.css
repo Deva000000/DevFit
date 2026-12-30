@@ -68,3 +68,130 @@ html body.df-app :is(#clientNameInput,.week-card){background:var(--app-field)!im
 body.df-public :is(.brand,.fbrand) .d{color:var(--pub-ink)!important}
 html body.df-app .week-card :is(.week-val,.week-lbl){color:var(--app-ink)!important}
 html body.df-app #program-goals-screen :is(b,strong){color:var(--app-ink)!important}
+
+/* ---------- Comfort: readable text, 44px touch targets, clear contrast ---------- */
+html body.df-app{--app-hit:44px}
+/* Text size from Profile. The dock keeps its own size so tabs never wrap. */
+html[data-text-size="large"] body.df-app :is(.page,.coach-shell)>:not(.df-masthead),html[data-text-size="large"] body.df-app :is(.food-modal,.serving-modal){zoom:1.12}
+html[data-text-size="xlarge"] body.df-app :is(.page,.coach-shell)>:not(.df-masthead),html[data-text-size="xlarge"] body.df-app :is(.food-modal,.serving-modal){zoom:1.25}
+
+html body.df-app .devfit-bottomnav a span{font-size:11px!important;letter-spacing:0!important}
+html body.df-app :is(#home-ring-label,#cal-ring-label,#home-togo-label,.home-metrics small,.home-macros dt,.home-macros dd,.home-goal-tag,
+  .daily-log time,time,.mp-val,.week-lbl,.rng-btn,#trend-note,.clbl,.clbl *,.calc-num :is(.lbl,.unit),.calc-num ~ .lbl,.chip small,.set-grid .h,.h,.last-cell,
+  .ex-head,.exercise,.plan-hint,#plan-library-hint,#program-managed-sub,.mi-sub,.meal-status,.meal-kcal,.profile-footer,.member-card dt,.member-badge,#member-start-label,
+  .card-sub,.desc,.section-label,.library-note,.df-flow-disclosure){font-size:12px!important}
+html body.df-app :is(.calc-num :is(.lbl,.unit),#trend-note,.last-cell,.chip small,.clbl,.clbl *,.set-grid .h,.ex-head){color:var(--app-muted)!important;opacity:1!important}
+html body.df-app .chip.active small{color:inherit!important}
+html body.df-app :is(.setting-btn,.group-title) :is(.chev,.group-chev,.icon){color:var(--app-muted)!important;opacity:1!important}
+html body.df-app :is(.meal-del,.mi-del,.meal-save,.del-mini,.smeal-del,.food-modal-close,.reorder-symbol,.meal-name svg){color:var(--app-muted)!important;opacity:1!important}
+
+/* Controls people actually tap */
+html body.df-app .home-avatar{width:44px;height:44px}
+html body.df-app :is(.meal-del,.mi-del,.meal-save,.del-mini,.smeal-del,.food-modal-close){min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+html body.df-app :is(.meal-name,.food-tab,.food-scan-btn,.rng-btn,.calc-go,#log-date-lock,.add-btn,#add-workout-btn,.goal-btn,.lib-btn,
+  #program-goals-screen :is(input,select,button),#view-plan :is(input:not([type="checkbox"]),select,button),.session-history>summary,details>summary){min-height:44px}
+html body.df-app .reorder-handle{min-width:32px;min-height:44px}
+html body.df-app .calc-num input{min-height:44px;font-size:20px!important}
+html body.df-app .profile-footer a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}
+html body.df-app .rng-btn.active{background:var(--app-action)!important;color:#fff!important}
+body.df-public :is(summary,.wa-link){min-height:44px;align-items:center}
+body.df-public :is(.footer,footer) a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}
+body.df-public :is(.pro-badge,.brand-tag,.price-note){font-size:12px!important}
+body.df-public .red{color:var(--pub-accent)!important}
+
+/* Food sheet: nothing touches the edges */
+html body.df-app :is(.food-modal,.serving-modal){box-sizing:border-box;background:var(--app-surface)!important;border:0!important;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+html body.df-app .food-modal-title{text-transform:none;letter-spacing:0;font-size:20px;color:var(--app-ink)}
+html body.df-app .food-search-row input{min-width:0;min-height:48px;background:var(--app-field);border-color:var(--app-line);color:var(--app-ink)}
+html body.df-app .food-search-row button{min-height:48px;padding-inline:16px;background:var(--app-action)}
+html body.df-app .food-tabs{background:var(--app-field);border:0}
+html body.df-app .food-tab{text-transform:none;letter-spacing:0;font-size:14px;color:var(--app-muted)}
+html body.df-app .food-tab.active{background:var(--app-surface);color:var(--app-ink)}
+
+/* Light-theme leftovers use the shared surfaces */
+html[data-theme="light"] body.df-app :is(.chip:not(.active),.session-empty,.food-tabs){background:var(--app-field)!important;border-color:var(--app-line)!important;color:var(--app-ink)!important}
+
+/* ---------- Guidance ---------- */
+.df-app .home-next{padding:16px;margin-bottom:12px}
+.df-app .home-next[hidden]{display:none!important}
+.df-app .home-next-top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-10px 0 0;font-size:14px;color:var(--app-muted)}
+.df-app #home-next-hide{min-height:44px;min-width:44px;margin-right:-8px;padding:0 8px;border:0;background:none;color:var(--app-muted);font-size:14px}
+.df-app .home-next-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:14px}
+.df-app .home-next-bar i{height:4px;border-radius:2px;background:var(--app-line)}
+.df-app .home-next-bar i[data-done]{background:var(--app-positive)}
+.df-app #home-next-title{margin:0;font-size:22px;line-height:1.2;font-weight:700;color:var(--app-ink)}
+.df-app #home-next-note{margin:6px 0 14px;font-size:16px;line-height:1.4;color:var(--app-muted)}
+.df-app a.home-next-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;box-sizing:border-box;font-size:17px}
+.df-app .onb-count{margin-left:auto;margin-right:10px;font-size:13px;color:var(--app-muted)}
+html body.df-app .session-empty{padding:4px 0 0!important;border:0!important;background:none!important;text-align:left}
+.df-app .session-empty h2{margin:8px 0 6px;font-size:22px;line-height:1.2;color:var(--app-ink)}
+.df-app .session-empty p{margin:0 0 14px;font-size:16px;line-height:1.4;color:var(--app-muted)}
+.df-app .starter-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin-bottom:8px;padding:10px 16px;border:0;border-radius:12px;background:var(--app-field);color:var(--app-ink);text-align:left;font-size:22px;cursor:pointer}
+.df-app .starter-choice strong{display:block;font-size:17px;font-weight:600}
+.df-app .starter-choice small{display:block;margin-top:2px;font-size:14px;color:var(--app-muted)}
+html .df-app.df-training .session-empty .starter-choice ~ .training-picker-action{background:none;color:var(--app-accent);margin-top:4px}
+.df-app :is(.pro-preview,#progress-intro) .home-primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;padding:0 20px;border-radius:12px;background:var(--app-action);color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.df-app .pro-preview{padding:20px 16px}
+.df-app .pro-preview h2{margin:0 0 6px;font-size:22px;color:var(--app-ink)}
+.df-app .pro-preview p{margin:0;font-size:16px;line-height:1.45;color:var(--app-muted)}
+.df-app .pro-preview .pro-preview-note{margin-top:12px;font-size:14px}
+#view-progress[data-preview]>:not(#progress-preview){display:none!important}
+.df-app .text-size-label{margin-top:18px}
+html body.df-app :is(.lib-hint,#nutrition-targets [style*='font-size:11px'],[style*='font-size:11px'],.lbl,.unit,.chint,.add-meal-btn,.add-btn,.member-edit,.member-tier,.footer,.footer a,details>summary,.df-app th small,.log-head small,table small){font-size:12px!important}
+html body.df-app :is(.lbl,.unit,.footer,.footer a,.icon){color:var(--app-muted)!important;opacity:1!important}
+html body.df-app .footer a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}
+html body.df-app :is(#t-cal,#t-p,#t-c,#t-f){min-height:44px}
+html body.df-app .home-avatar{min-width:44px;flex:0 0 44px}
+html body.df-app :is(.meal-add,.add-meal-btn,.add-btn){font-size:14px!important;min-height:44px}
+
+/* One main action at a time: while the next step shows, other buttons step back. */
+html .df-app .home-screen[data-guided] .home-today .home-primary{background:var(--app-raised)!important;color:var(--app-ink)!important;box-shadow:none!important}
+html[data-theme="light"] .df-app .home-screen[data-guided] .home-today .home-primary{background:var(--app-field)!important}
+html body.df-app .setting-btn{background:var(--app-field)!important;border-color:transparent!important;color:var(--app-ink)!important;box-shadow:none!important;min-height:56px}
+html body.df-app .setting-btn :is(.title,.desc){display:block;color:var(--app-ink)!important}
+html body.df-app .setting-btn .title{font-size:16px!important}
+html body.df-app .setting-btn .desc{font-size:13px!important;color:var(--app-muted)!important}
+html body.df-app .setting-btn .icon{background:var(--app-raised)!important;color:var(--app-ink)!important;box-shadow:none!important}
+html body.df-app #member-card + section{margin-top:12px}
+html body.df-app #member-card + section .icon{display:none}
+html body.df-app details>summary{padding-block:12px;line-height:20px}
+html[data-text-size="large"] body.df-app #member-card{zoom:.893}
+html[data-text-size="xlarge"] body.df-app #member-card{zoom:.8}
+html body.df-app #member-card dt{letter-spacing:0;text-transform:none;white-space:nowrap}
+html body.df-app .food-search-row{margin-block:4px 8px}
+html body.df-app #program-goals-screen .daily-editor-done{display:flex!important;align-items:center;justify-content:center;min-height:48px;padding:0!important;border:0!important;border-radius:12px;background:var(--app-action)!important;color:#fff!important;text-decoration:none!important;font-size:16px;font-weight:600}
+html body.df-app .lib-btn.clear{background:var(--app-field)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+body.df-public summary{padding-block:12px!important;margin:0!important;line-height:20px!important}
+body.df-public .info-note,body.df-public .info-note :not(a){color:var(--pub-ink)!important}
+body.df-public .brand-tag{color:var(--pub-muted)!important}
+html body.df-app .meal-name{margin-block:-8px -14px}
+html body.df-app .starter-choice :is(strong,small){color:var(--app-ink)!important}
+html body.df-app .starter-choice small{color:var(--app-muted)!important}
+html body.df-app .food-disclaimer{font-size:12px!important;color:var(--app-muted)!important}
+html body.df-app .food-tab.active{background:var(--app-raised)!important;color:var(--app-ink)!important;box-shadow:0 1px 3px #0003!important}
+html[data-theme="light"] body.df-app .food-tab.active{background:#fff!important}
+html body.df-app nav.prog-subnav{margin-top:8px}
+html body.df-app .goal-btn[class*="active-"]{background:var(--app-action)!important;border-color:var(--app-action)!important;color:#fff!important}
+html body.df-app .targets-note,html body.df-app #nutrition-targets div[style*="font-size:11px"]{font-size:12px!important}
+html body.df-app .rng-btn{text-transform:none;letter-spacing:0;font-size:13px!important}
+/* First-run setup reads as comfortably as the rest of the app. */
+html body.df-app .onb-card{background:var(--app-surface);border:0;padding:24px 20px}
+html body.df-app .onb-h{font-size:26px;color:var(--app-ink)}
+html body.df-app .onb-p{font-size:16px;line-height:1.4;color:var(--app-muted)}
+html body.df-app .onb-label{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--app-ink)}
+html body.df-app .onb-goal{min-height:68px;background:var(--app-field);border-color:transparent}
+html body.df-app .onb-goal.sel{border-color:var(--app-accent)}
+html body.df-app .onb-goal .gt{font-size:17px;color:var(--app-ink)}
+html body.df-app .onb-goal .gs{font-size:14px;color:var(--app-muted)}
+html body.df-app :is(.onb-input,.onb-select){min-height:50px;background:var(--app-field);border-color:var(--app-line);color:var(--app-ink)}
+html body.df-app .onb-input::placeholder{color:var(--app-muted)}
+html body.df-app .onb-dots{display:none}
+html body.df-app .onb-count{margin-right:0;font-size:14px}
+html body.df-app .onb-card details>summary{font-size:15px!important;letter-spacing:0;text-transform:none;color:var(--app-accent)}
+/* Large text and narrow phones: wrap to a second line instead of cutting names. */
+html body.df-app .meal-head{flex-wrap:wrap;row-gap:0}
+html body.df-app #meals-wrap .meal-name-group{flex:1 1 72px;min-width:72px}
+html[data-text-size] body.df-app #meals-wrap .meal-name-group{flex-basis:130px;min-width:130px}
+html[data-text-size] body.df-app #program-goals-screen .setup-body>div[style*="1fr 1fr"]{grid-template-columns:1fr!important}
+html body.df-app .meal-head-right{margin-left:auto}
+html body.df-app .goal-btn{min-width:0;padding-inline:4px}

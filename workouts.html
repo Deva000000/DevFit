@@ -305,6 +305,7 @@ html.nosplash #devfit-splash{display:none!important}
 <script defer src="theme.js"></script>
 <script src="input-limits.js"></script>
 <script src="devfit-auth.js"></script>
+<script src="starter-plans.js"></script>
 <script src="coach-plan-bridge.js"></script>
 <link rel="stylesheet" href="apple.css">
 </head>
@@ -344,8 +345,8 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- MODE SWITCH -->
   <div class="mode-switch">
-    <button class="mode-btn active" data-mode="log">Log Session</button>
-    <button class="mode-btn"        data-mode="plan">Edit Plan</button>
+    <button class="mode-btn active" data-mode="log">Workout</button>
+    <button class="mode-btn"        data-mode="plan">My plan</button>
     <button class="mode-btn"        data-mode="progress">Progress</button>
   </div>
 
@@ -388,14 +389,14 @@ html.nosplash #devfit-splash{display:none!important}
     <div class="card coach-native-personal">
       <div class="section-label">Program details</div>
       <input type="text" class="inp" id="plan-name" placeholder="Program name (e.g. 8-Week Hypertrophy)" style="margin-bottom:8px">
-      <input type="text" class="inp" id="plan-client" placeholder="Client / athlete name (optional)">
+      <input type="text" class="inp" id="plan-client" placeholder="Name (optional)">
     </div>
     <div class="card training-plan">
       <div class="section-label">Workout plan</div>
       <div class="reorder-hint"><span class="reorder-symbol" aria-hidden="true">⠿</span><span>Hold and drag the dotted handle to reorder workout days or exercises. Changes save automatically.</span></div>
       <div id="plan-list"></div>
       <button class="add-btn" id="add-workout-btn">+ Add workout</button>
-      <div style="font-size:11px;color:#aaa;margin-top:10px;line-height:1.4">Set up your routine. Update target sets/reps every few weeks as the client progresses.</div>
+      <div style="font-size:13px;color:#aaa;margin-top:10px;line-height:1.4">Changes save automatically. Raise your sets or reps when they start to feel easy.</div>
     </div>
     <div class="card" id="training-library">
       <div class="section-label">Workout library</div>
@@ -407,9 +408,9 @@ html.nosplash #devfit-splash{display:none!important}
       <div class="lib-hint" id="plan-library-hint">Save a routine as a reusable template.</div>
     </div>
     <div class="card coach-native-personal">
-      <div class="section-label">New mesocycle</div>
+      <div class="section-label">Start fresh</div>
       <div id="meso-state" class="meso-state"></div>
-      <button class="lib-btn save" id="new-meso-btn" type="button" style="width:100%">↻ Start a new mesocycle</button>
+      <button class="lib-btn save" id="new-meso-btn" type="button" style="width:100%">↻ Start a new training block</button>
       <div class="lib-hint">Archives every logged session, clears the “Last” comparisons and progression charts, and restarts the week counter — so the new block starts from a clean slate. Your plan and saved routines stay. The archive can be restored if you tap it by mistake.</div>
       <div id="meso-restore-wrap" style="display:none;margin-top:10px">
         <button class="lib-btn clear" id="restore-meso-btn" type="button" style="width:100%">⤺ Undo — restore archived sessions</button>
@@ -438,6 +439,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- PROGRESS VIEW -->
   <div id="view-progress" style="display:none">
+    <div id="progress-preview"></div>
     <div class="card">
       <div class="section-label">Exercise progression</div>
       <select class="inp" id="prog-ex"><option value="">Pick an exercise…</option></select>
@@ -489,45 +491,15 @@ function getUserTier(){
 }
 function isPro(){ return getUserTier() === 'pro'; }
 
-function paywallHTML(featureName){
-  // Count what the user has ALREADY logged — a locked chart is far more persuasive
-  // when it names the sessions sitting behind it than when it lists generic perks.
-  let n=0;
-  try{ n=((data && data.sessions)||[]).length; }catch(e){}
-  const hook = n>1
-    ? `You've logged <b>${n} sessions</b>. This chart turns them into a strength curve — every lift, week over week, so you can see what's climbing and what's stalled.`
-    : `Every session you log becomes a strength curve here — lift by lift, week over week, so you can see what's climbing and what's stalled.`;
-  return `<div class="pw-card">
-    <div class="pw-kicker">PRO FEATURE</div>
-    <div class="pw-title">${featureName}</div>
-    <div class="pw-hook">${hook}</div>
-    <div class="pw-list">
-      <div class="pw-grp">Training</div>
-      <div>✓ Per-exercise progression charts</div>
-      <div>✓ Full session history — go back weeks or months</div>
-      <div>✓ Estimated 1RM &amp; personal records</div>
-      <div>✓ Volume &amp; intensity trends</div>
-      <div>✓ Plateau detection &amp; deload recommendations</div>
-      <div>✓ Exercise notes, substitutions &amp; multiple programs</div>
-      <div>✓ Workout PDF export</div>
-      <div class="pw-grp">Progress</div>
-      <div>✓ Full historical timeline &amp; True Progress Score</div>
-      <div>✓ Weight-trend smoothing &amp; goal projection</div>
-      <div>✓ Weekly + monthly comparisons, custom date ranges</div>
-      <div>✓ Body-measurement trends &amp; adherence analysis</div>
-      <div class="pw-grp">Nutrition</div>
-      <div>✓ 30-day &amp; full-history trends, macro adherence</div>
-      <div>✓ Barcode scanning &amp; the advanced food database</div>
-      <div>✓ Saved meals, recipes, meal &amp; full-day copying</div>
-      <div>✓ Calorie cycling · training-day / rest-day targets</div>
-      <div>✓ Nutrition PDF reports</div>
-      <div class="pw-grp">Data</div>
-      <div>✓ Workout history stays with your account</div>
-      <div>✓ Complete PDF export &amp; advanced share cards</div>
-    </div>
-    <div class="pw-price">Everything unlocked for <b>≈ 66 sen a day</b> · RM19.90/mo · cancel anytime</div>
-    <a href="pricing.html" class="pw-cta">Unlock Pro — RM19.90/mo →</a>
-    <div class="pw-foot">DuitNow QR from any bank or e-wallet · activated within 24 hours</div>
+// Shown inside the tab, so tapping Progress explains itself instead of jumping
+// to a payment page. Pro data still loads only after the server approves it.
+function progressPreviewHTML(){
+  const n=(data?.sessions||[]).length;
+  return `<div class="card pro-preview">
+    <h2>See your strength grow</h2>
+    <p>${n>1?`You have logged ${n} workouts. `:''}DevFit Pro turns your workouts into simple charts, so you can see which lifts are improving.</p>
+    <a class="home-primary" href="pricing.html">See what’s in Pro</a>
+    <p class="pro-preview-note">Logging workouts stays free.</p>
   </div>`;
 }
 
@@ -647,7 +619,10 @@ document.querySelectorAll('.mode-btn').forEach(btn=>{
   btn.addEventListener('click',async()=>{
     const selection=++modeSelection;
     for(const tab of document.querySelectorAll('.mode-btn'))tab.removeAttribute('aria-busy');
-    if(btn.dataset.mode==='progress'){
+    const preview=btn.dataset.mode==='progress'&&!isPro();
+    document.getElementById('progress-preview').innerHTML=preview?progressPreviewHTML():'';
+    document.getElementById('view-progress').toggleAttribute('data-preview',preview);
+    if(btn.dataset.mode==='progress'&&!preview){
       btn.setAttribute('aria-busy','true');
       const allowed=await renderProgressView(()=>selection===modeSelection);
       if(selection!==modeSelection)return;
@@ -1553,9 +1528,9 @@ function dateNavLocked(){ return !isPro(); }
   inp.style.display='none';
   if(chip){
     chip.style.display='';
-    chip.textContent=fmtDate(todayStr())+' 🔒';
+    chip.textContent='Today';
     chip.title='Logging past days is a Pro feature';
-    chip.addEventListener('click',()=>{ window.location.href='pricing.html'; });
+    chip.addEventListener('click',()=>toast('Logging past days is part of DevFit Pro'));
   }
 })();
 
@@ -1701,7 +1676,7 @@ document.getElementById('new-meso-btn').addEventListener('click',()=>{
   if(!n){ toast('No logged sessions to archive'); return; }
   const dates=data.sessions.map(s=>s.date).sort();
   if(!confirm(
-    'Start a new mesocycle?\n\n'+
+    'Start a new training block?\n\n'+
     '• '+n+' logged session'+(n>1?'s':'')+' ('+dates[0]+' → '+dates[dates.length-1]+') are archived and cleared\n'+
     '• “Last” comparisons and progression charts start from zero\n'+
     '• Your workout plan and saved plans are untouched\n\n'+
@@ -1713,7 +1688,7 @@ document.getElementById('new-meso-btn').addEventListener('click',()=>{
   const arch=getCycleArchive();
   arch.unshift({
     id:uid(),
-    name:(data.plan.name||'Mesocycle').slice(0,50),
+    name:(data.plan.name||'Training block').slice(0,50),
     savedAt:Date.now(),
     from:dates[0], to:dates[dates.length-1], count:n,
     programStart:oldStart,
@@ -1728,7 +1703,7 @@ document.getElementById('new-meso-btn').addEventListener('click',()=>{
   renderLog();
   renderMesoCard();
   if(currentMode==='progress') renderProgressView();
-  toast('New mesocycle started — program dates preserved');
+  toast('New training block started. Your dates are unchanged');
 });
 document.getElementById('restore-meso-btn').addEventListener('click',()=>{
   const arch=getCycleArchive();
@@ -1780,7 +1755,7 @@ function renderTrainingCycle(date,choices){
     if(completed.size===ids.size)break;
   }
   const next=workouts.find(w=>!completed.has(w.id))||workouts[0];
-  summary.textContent=completed.size+' / '+workouts.length+' workouts this cycle · Next in plan: '+(next.name||'Unnamed workout');
+  summary.textContent=completed.size+' of '+workouts.length+' workouts done · Next: '+(next.name||'Unnamed workout');
 }
 
 function renderLog(jumpToLast){
@@ -1813,8 +1788,19 @@ function renderLog(jumpToLast){
   if(!choices.length){
     workoutSelect.replaceChildren();
     currentSession=null;
-    area.innerHTML='<div class="session-empty"><p>Create a workout or load one from your library to start logging sets.</p><button type="button" class="training-picker-action">Open workout plan</button></div>';
-    area.querySelector('button').addEventListener('click',()=>document.querySelector('.mode-btn[data-mode="plan"]').click());
+    const starters=[[2,'2 days a week','Full body · easiest start'],[3,'3 days a week','Full body · balanced week'],[4,'4 days a week','Upper and lower body']];
+    const ready=!trainerDraft&&!loadFailed&&!!DevFitStarter.addWorkoutPlan(data,2,()=>'check');
+    area.innerHTML='<div class="session-empty"><h2>'+(ready?'How often do you want to train?':'No workouts in your plan yet')+'</h2><p>'+
+      (ready?'Pick one and your first workout is ready. You can change any exercise later.':'Add a workout to your plan and it will appear here.')+'</p>'+
+      (ready?starters.map(([days,title,note])=>'<button type="button" class="starter-choice" data-days="'+days+'"><span><strong>'+title+'</strong><small>'+note+'</small></span><span aria-hidden="true">›</span></button>').join(''):'')+
+      '<button type="button" class="training-picker-action">Build my own plan</button></div>';
+    area.querySelector('.training-picker-action').addEventListener('click',()=>document.querySelector('.mode-btn[data-mode="plan"]').click());
+    area.querySelectorAll('.starter-choice').forEach(button=>button.addEventListener('click',()=>{
+      const next=DevFitStarter.addWorkoutPlan(data,Number(button.dataset.days),uid);
+      if(!next)return;
+      data=next;save();renderLog(true);
+      toast('Your plan is ready');
+    }));
     return;
   }
 
@@ -1894,7 +1880,7 @@ function renderLog(jumpToLast){
 
   area.innerHTML='';
   if(!w.exercises.length){
-    area.innerHTML='<div class="session-empty">This workout has no exercises yet.<br>Switch to <strong>Edit Plan</strong> to add some.</div>';
+    area.innerHTML='<div class="session-empty">This workout has no exercises yet.<br>Switch to <strong>My plan</strong> to add some.</div>';
     return;
   }
 

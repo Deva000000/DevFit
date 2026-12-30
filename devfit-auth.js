@@ -132,7 +132,8 @@
     'devfit_cloud_ts_prefs', 'devfit_local_ts_prefs', 'devfit_sync_dirty',
     'devfit_freeWeekKey', 'devfit_displayName', 'devfit_greetingName', 'devfit_photo',
     'devfit_cardioSessGoal', 'devfit_cardioGoalKm', 'devfit_trendRange', 'devfit_progSection',
-    'devfit_theme', 'devfit_shareFont', 'devfit_sync_ack_v2'
+    'devfit_theme', 'devfit_shareFont', 'devfit_sync_ack_v2',
+    'devfit_text_size', 'devfit_start_hidden'
   ];
   var DATA_KEY_SET = {};
   DATA_KEYS.forEach(function (k) { DATA_KEY_SET[k] = true; });

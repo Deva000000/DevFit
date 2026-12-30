@@ -7,7 +7,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const RANK = { '': 0, index: 0, nutrition: 2, workouts: 3, coach: 4, settings: 5 };
   const FROM = 'devfit_nav_from', GROW = 'devfit_nav_grow';
-  const LEAVE_MS = 170, ENTER_MS = 320;
+  const SETTLED = 'devfit_nav_settled';
+  const LEAVE_MS = 120, GROW_MS = 200, ENTER_MS = 260, SETTLE_MS = 230;
   const CONTENT = '.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),' +
     '.df-app .df-masthead > :not(.devfit-bottomnav)';
   const store = {
@@ -30,12 +31,20 @@
     }
     return RANK[page] ?? 0;
   }
+  // Text size is chosen in Profile and applied before the first paint.
+  try {
+    const owner = String(JSON.parse(localStorage.getItem('devfit_user') || '{}').email || '').trim().toLowerCase() || '__anon__';
+    const size = localStorage.getItem('devfit_text_size::' + owner);
+    if (size === 'large' || size === 'xlarge') root.dataset.textSize = size;
+  } catch (_) {}
   const direction = (from, to) => rank(to) > rank(from) ? 'forward' : rank(to) < rank(from) ? 'back' : '';
 
-  let timer, leaving = false;
+  let timer, leaving = false, settled = false, drag = null;
   function reset() {
     clearTimeout(timer);
     leaving = false;
+    drag = null;
+    document.querySelectorAll('.df-swipe-page,.df-swipe-dim').forEach(element => element.remove());
     delete root.dataset.enter;
     delete root.dataset.leave;
     content().forEach(element => { element.style.translate = element.style.opacity = ''; });
@@ -53,10 +62,11 @@
     leaving = true;
     delete root.dataset.enter;
     root.dataset.leave = kind;
-    timer = setTimeout(done, LEAVE_MS);
+    timer = setTimeout(done, kind === 'under' ? GROW_MS : LEAVE_MS);
   }
   function arrival() {
-    const from = store.take(FROM), grow = store.take(GROW);
+    const from = store.take(FROM), grow = store.take(GROW), swiped = store.take(SETTLED);
+    if (swiped && Date.now() - swiped < 4000) return 'settle';
     if (grow && Date.now() - grow < 4000) return 'grow';
     return from ? direction(from, location.href) : '';
   }
@@ -75,6 +85,7 @@
   // Screens that change without loading a new document (Home and Daily Log).
   function swap(from, to, update) {
     const kind = direction(from, to);
+    if (settled) { settled = false; reset(); update(); return enter('settle'); }
     if (!kind || reduce.matches) { reset(); return update(); }
     leave(kind, () => { reset(); update(); enter(kind); });
   }
@@ -89,7 +100,7 @@
     sheet.animate([
       { top: box.top + 'px', left: box.left + 'px', width: box.width + 'px', height: box.height + 'px', borderRadius: '14px', opacity: .7 },
       { top: '0px', left: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px', opacity: 1 }
-    ], { duration: LEAVE_MS + 50, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+    ], { duration: GROW_MS + 30, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
     store.set(GROW, Date.now());
   }
 
@@ -132,13 +143,76 @@
     return at < 0 ? null : tabs[at + step] || null;
   }
   let swipe = null;
-  function springBack() {
-    content().forEach(element => {
-      if (!element.style.translate) return;
-      const from = { translate: element.style.translate, opacity: element.style.opacity };
-      element.style.translate = element.style.opacity = '';
-      if (!reduce.matches) element.animate([from, { translate: '0px', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  // While swiping, the current page slides back and dims as a preview of the
+  // next tab follows the finger. The dock stays still and marks the target.
+  function beginDrag() {
+    const dim = document.createElement('div'), page = document.createElement('div');
+    dim.className = 'df-swipe-dim';
+    page.className = 'df-swipe-page';
+    dim.setAttribute('aria-hidden', 'true');
+    page.setAttribute('aria-hidden', 'true');
+    page.innerHTML = '<strong></strong><i></i><i></i><i></i>';
+    document.body.append(dim, page);
+    drag = { dim, page, items: content(), link: null, step: 0 };
+  }
+  function dragTo(dx) {
+    const step = dx < 0 ? 1 : -1;
+    if (step !== drag.step) {
+      drag.link?.removeAttribute('data-dock-pending');
+      drag.step = step;
+      drag.link = neighbour(step);
+      drag.page.querySelector('strong').textContent = drag.link?.textContent.trim() || '';
+      drag.page.hidden = !drag.link;
+    }
+    const progress = Math.min(Math.abs(dx) / innerWidth, 1);
+    const shift = (drag.link ? dx * .3 : dx * .12) + 'px';
+    drag.items.forEach(element => { element.style.translate = shift; });
+    drag.dim.style.opacity = drag.link ? progress * .55 : 0;
+    drag.page.style.translate = (step * innerWidth + dx) + 'px';
+    drag.link?.toggleAttribute('data-dock-pending', progress > .28);
+  }
+  function glide(target, ms) {
+    const options = { duration: ms, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'forwards' };
+    const home = target ? 0 : drag.step * innerWidth;
+    drag.page.animate({ translate: home + 'px' }, options);
+    drag.dim.animate({ opacity: target ? .55 : 0 }, options);
+    drag.items.forEach(element => {
+      const to = target ? -drag.step * innerWidth * .3 + 'px' : '0px';
+      const from = element.style.translate;
+      if (!target) element.style.translate = '';
+      const motion = element.animate([{ translate: from }, { translate: to }], options);
+      if (!target) motion.onfinish = () => motion.cancel();
+      else drag.motions = (drag.motions || []).concat(motion);
     });
+  }
+  function springBack() {
+    if (!drag) return;
+    const { dim, page, link } = drag;
+    link?.removeAttribute('data-dock-pending');
+    glide(false, 220);
+    drag = null;
+    setTimeout(() => { dim.remove(); page.remove(); }, 230);
+  }
+  function complete(link) {
+    if (!drag || reduce.matches) return link.click();
+    leaving = true;
+    link.setAttribute('data-dock-pending', '');
+    glide(true, SETTLE_MS);
+    const motions = drag.motions || [], url = new URL(link.href);
+    timer = setTimeout(() => {
+      if (url.pathname.replace(/\/$/, '/index.html') === location.pathname.replace(/\/$/, '/index.html')) {
+        leaving = false;
+        settled = true;
+        motions.forEach(motion => motion.cancel());
+        link.click();
+        timer = setTimeout(() => { settled = false; reset(); }, 600);
+      } else {
+        store.set(SETTLED, Date.now());
+        // Recover if the navigation never happens.
+        timer = setTimeout(() => { motions.forEach(motion => motion.cancel()); reset(); }, 5000);
+        location.assign(url.href);
+      }
+    }, SETTLE_MS);
   }
   addEventListener('touchstart', event => {
     const touch = event.touches[0];
@@ -157,16 +231,12 @@
       if (Math.abs(dx) < Math.abs(dy) * 1.5 || !swipeable(swipe.target)) { swipe = null; return; }
       swipe.locked = true;
       release();
+      if (!reduce.matches) beginDrag();
     }
     if (event.cancelable) event.preventDefault();
     swipe.dx = dx;
     if (reduce.matches) return;
-    const open = neighbour(dx < 0 ? 1 : -1);
-    const fade = open ? Math.min(Math.abs(dx) / innerWidth, 1) : 0;
-    content().forEach(element => {
-      element.style.translate = (open ? dx * .7 : dx * .12) + 'px';
-      element.style.opacity = 1 - fade * .85;
-    });
+    dragTo(dx);
   }, { passive: false });
   addEventListener('touchend', event => {
     const ended = swipe;
@@ -175,7 +245,7 @@
     const distance = Math.abs(ended.dx);
     const fast = distance > 40 && distance / Math.max(1, event.timeStamp - ended.at) > .45;
     const link = (distance > innerWidth * .28 || fast) && neighbour(ended.dx < 0 ? 1 : -1);
-    if (link) link.click(); else springBack();
+    if (link) complete(link); else springBack();
   }, { passive: true });
   addEventListener('touchcancel', () => { if (swipe?.locked) springBack(); swipe = null; }, { passive: true });
 
@@ -187,8 +257,8 @@
     const element = pressed;
     held.cancel();
     pressed = held = null;
-    element.animate([{ scale: '.95' }, { scale: '1.025', offset: .6 }, { scale: '1' }],
-      { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    element.animate([{ scale: '.97' }, { scale: '1' }],
+      { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
   document.addEventListener('pointerdown', event => {
     const element = event.target.closest?.(PRESSABLE);
@@ -196,7 +266,7 @@
         element.matches('.reorder-handle,[aria-disabled="true"],[data-no-press]')) return;
     release();
     pressed = element;
-    held = element.animate({ scale: '.95' }, { duration: 90, easing: 'ease-out', fill: 'forwards' });
+    held = element.animate({ scale: '.97' }, { duration: 90, easing: 'ease-out', fill: 'forwards' });
   }, { passive: true });
   ['pointerup', 'pointercancel', 'dragstart'].forEach(type => addEventListener(type, release, { passive: true }));
 

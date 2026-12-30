@@ -1,22 +1,24 @@
 /* The page being left slides and dims while the next one slides in, in dock
    order. Only page content moves; the dock is never transformed. The canvas
    colour is matched so nothing flashes between pages. */
-html{background-color:#060607}
-html[data-theme="light"]{background-color:#eeebe6}
+html{background-color:#000}
+html[data-theme="light"]{background-color:#f2f2f7}
 @media (prefers-reduced-motion:no-preference){
   html:is([data-enter],[data-leave]) body{overflow-x:clip}
   html[data-leave] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
-    animation:df-leave-left .17s cubic-bezier(.4,0,.7,.4) forwards!important;pointer-events:none}
+    animation:df-leave-left .12s cubic-bezier(.4,0,.7,.4) forwards!important;pointer-events:none}
   html[data-leave="back"] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
     animation-name:df-leave-right!important}
   html[data-leave="under"] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
     animation-name:df-under!important}
   html[data-enter] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
-    animation:df-from-right .32s cubic-bezier(.22,.8,.2,1) backwards!important}
+    animation:df-from-right .26s cubic-bezier(.22,.8,.2,1) backwards!important}
   html[data-enter="back"] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
     animation-name:df-from-left!important}
   html[data-enter="grow"] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
     animation-name:df-grow!important}
+  html[data-enter="settle"] :is(.df-app > .page > :not(.df-masthead),.df-app > .coach-shell > :not(.df-masthead),.df-app .df-masthead > :not(.devfit-bottomnav)){
+    animation:df-settle .2s ease-out backwards!important}
   :is(#coach-content [data-client-detail]:not([aria-busy]),#coach-content > .coach-panel,.diet-pane:not([hidden]),#view-log,#view-plan,#view-progress,.prog-section.active){
     animation:df-pane-enter .22s cubic-bezier(.2,.8,.2,1) backwards
   }
@@ -25,9 +27,18 @@ html[data-theme="light"]{background-color:#eeebe6}
 .df-app :is(.mode-btn,.prog-subnav button)[aria-busy="true"]{cursor:progress;opacity:.7}
 .df-app .devfit-bottomnav > a[data-dock-pending]{background:var(--app-active-tint);color:var(--app-dock-accent)}
 @keyframes df-pane-enter{from{opacity:.3;translate:0 10px}}
-@keyframes df-leave-left{to{translate:-30vw 0;opacity:0;filter:brightness(.35)}}
-@keyframes df-leave-right{to{translate:30vw 0;opacity:0;filter:brightness(.35)}}
-@keyframes df-under{to{opacity:.2;filter:brightness(.45)}}
-@keyframes df-from-right{from{translate:55vw 0;opacity:0}}
-@keyframes df-from-left{from{translate:-55vw 0;opacity:0}}
+@keyframes df-leave-left{to{translate:-24px 0;opacity:.0}}
+@keyframes df-leave-right{to{translate:24px 0;opacity:0}}
+@keyframes df-under{to{opacity:.35}}
+@keyframes df-from-right{from{translate:32px 0;opacity:0}}
+@keyframes df-from-left{from{translate:-32px 0;opacity:0}}
+@keyframes df-settle{from{opacity:.25}}
 @keyframes df-grow{from{scale:.93;opacity:0}}
+
+/* Swipe preview: the next tab follows the finger over the dimmed current one. */
+.df-swipe-dim{position:fixed;inset:0;z-index:8980;background:#000;opacity:0;pointer-events:none}
+.df-swipe-page{position:fixed;inset:0;z-index:8990;box-sizing:border-box;pointer-events:none;will-change:translate;
+  padding:calc(20px + var(--app-safe-top,0px)) var(--app-gutter,16px) 0;background:var(--app-canvas);box-shadow:0 0 32px #0005}
+.df-swipe-page[hidden]{display:none}
+.df-swipe-page strong{display:block;margin:0 2px 20px;font-size:32px;line-height:1.15;font-weight:700;color:var(--app-ink)}
+.df-swipe-page i{display:block;height:128px;margin-bottom:12px;border-radius:var(--app-radius);background:var(--app-surface)}

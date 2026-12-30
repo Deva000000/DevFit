@@ -151,7 +151,7 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
     assert.equal(await leave.isVisible(),true);
     assert.equal(await leave.locator('xpath=ancestor::section[1]').getAttribute('id'),'profile-sign-out');
     assert.equal(await leave.evaluate(el=>Boolean(el.closest('.settings-group-body'))),false);
-    await signout.page.getByRole('button',{name:'Account & personalization'}).click();
+    await signout.page.getByRole('button',{name:'Account',exact:true}).click();
     assert.equal(await signout.page.locator('#profile-email').textContent(),'Signed-in email hidden');
     await signout.page.getByRole('button',{name:'Show sign-in email'}).click();
     assert.equal(await signout.page.locator('#profile-email').textContent(),'fixture@example.test');

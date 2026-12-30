@@ -415,7 +415,7 @@ html.nosplash #devfit-splash{display:none!important}
     <a href="#payment-checkout">Manage membership</a>
     <button type="button" id="member-photo-remove" hidden>Remove photo</button>
   </div>
-  <div class="group-title" id="program-settings-title">Program Setup</div>
+  <div class="group-title" id="program-settings-title">Goals &amp; program</div>
   <div class="card">
     <p class="card-sub">Set your goal, program length, step target and sleep target. Changes keep your existing logs.</p>
     <a class="df-flow-action" href="index.html#program-goals">Edit goals and program</a>
@@ -429,7 +429,7 @@ html.nosplash #devfit-splash{display:none!important}
     <h2 id="profile-coaching-title">Coaching</h2>
     <a class="df-flow-action" data-coach-profile="client" href="coach.html?view=client" hidden>My Trainer</a>
   </section>
-  <div class="group-title">Account &amp; personalization</div>
+  <div class="group-title">Account</div>
 
   <!-- PROFILE -->
   <div class="card" id="card-account">
@@ -456,16 +456,6 @@ html.nosplash #devfit-splash{display:none!important}
       <svg viewBox="0 0 24 24"><path d="M20 17.6A4 4 0 0 0 18 10a6 6 0 0 0-11.6-1.6A4.5 4.5 0 0 0 6 17.6"/><path d="M9 13l2 2 4-4"/></svg>
       <div>Supported records are saved to your signed-in account whenever DevFit is online.</div>
     </div>
-  </div>
-
-  <!-- APPEARANCE -->
-  <div class="card" id="card-appearance">
-    <div class="section-label">Appearance</div>
-    <div class="df-theme-toggle" id="df-theme-toggle">
-      <button type="button" class="df-theme-opt" data-theme="dark" onclick="DevFitTheme.set('dark');paintThemeToggle()"><span class="ic">●</span> Dark</button>
-      <button type="button" class="df-theme-opt" data-theme="light" onclick="DevFitTheme.set('light');paintThemeToggle()"><span class="ic">○</span> Light</button>
-    </div>
-    <div class="card-sub">Applies across the whole app and is remembered on this device.</div>
   </div>
 
   <!-- SHARE CARD CUSTOMISATION -->
@@ -588,7 +578,22 @@ html.nosplash #devfit-splash{display:none!important}
   </div>
 
   <!-- ============================ APP ============================ -->
-  <div class="group-title">App preferences</div>
+  <div class="group-title">Display &amp; app</div>
+
+  <!-- APPEARANCE -->
+  <div class="card" id="card-appearance">
+    <div class="section-label">Appearance</div>
+    <div class="df-theme-toggle" id="df-theme-toggle">
+      <button type="button" class="df-theme-opt" data-theme="dark" onclick="DevFitTheme.set('dark');paintThemeToggle()"><span class="ic">●</span> Dark</button>
+      <button type="button" class="df-theme-opt" data-theme="light" onclick="DevFitTheme.set('light');paintThemeToggle()"><span class="ic">○</span> Light</button>
+    </div>
+    <div class="section-label text-size-label" id="text-size-label">Text size</div>
+    <div class="df-theme-toggle" id="text-size-toggle" role="group" aria-labelledby="text-size-label">
+      <button type="button" class="df-theme-opt" data-size="" style="font-size:14px">Standard</button>
+      <button type="button" class="df-theme-opt" data-size="large" style="font-size:17px">Large</button>
+      <button type="button" class="df-theme-opt" data-size="xlarge" style="font-size:20px">Largest</button>
+    </div>
+  </div>
 
   <!-- APP -->
   <div class="card" id="card-app">
@@ -677,16 +682,16 @@ html.nosplash #devfit-splash{display:none!important}
   </div>
 
   <!-- ============================ GUIDE ============================ -->
-  <div class="group-title">How DevFit works</div>
+  <div class="group-title">How to use DevFit</div>
   <div class="card" id="card-guide">
 
     <!-- BRAND NEW? Three steps, in order, before any feature list. A first-time user
          needs to know what to DO today, not what the app contains. -->
     <div class="section-label">New here? Do these three things</div>
     <div class="bill-steps" style="margin-top:2px">
-      <div class="bill-step"><div class="n">1</div><div class="tx"><b>Set your target.</b> Open <b>Profile → Program Setup</b> to adjust your start weight, goal weight and program length. Editing these goals keeps your existing logs.</div></div>
-      <div class="bill-step"><div class="n">2</div><div class="tx"><b>Build one workout.</b> Go to <b>Training → Edit Plan</b>, add a routine (say "Push"), and add a few exercises with target sets × reps. You only have to do this once.</div></div>
-      <div class="bill-step"><div class="n">3</div><div class="tx"><b>Log today.</b> Enter this morning's bodyweight from <b>Home</b> or <b>Daily Log</b>, tick off your sets under <b>Training → Log Session</b>, and add your meals in <b>Nutrition</b>. That's the daily habit — about two minutes.</div></div>
+      <div class="bill-step"><div class="n">1</div><div class="tx"><b>Set your target.</b> Open <b>Profile → Goals &amp; program</b> to adjust your start weight, goal weight and program length. Editing these goals keeps your existing logs.</div></div>
+      <div class="bill-step"><div class="n">2</div><div class="tx"><b>Build one workout.</b> Go to <b>Training → My plan</b>, add a routine (say "Push"), and add a few exercises with target sets × reps. You only have to do this once.</div></div>
+      <div class="bill-step"><div class="n">3</div><div class="tx"><b>Log today.</b> Enter this morning's bodyweight from <b>Home</b> or <b>Daily Log</b>, tick off your sets under <b>Training → Workout</b>, and add your meals in <b>Nutrition</b>. That's the daily habit — about two minutes.</div></div>
     </div>
     <div class="card-sub" style="margin-bottom:18px">Regular logs make it easier to compare weight, workouts and nutrition over time.</div>
 
@@ -694,7 +699,7 @@ html.nosplash #devfit-splash{display:none!important}
     <div class="guide-list" style="margin-top:2px">
       <div class="guide-item"><div class="gi-ic" style="background:rgba(47,158,87,0.16);color:#4ade80">◉</div><div class="gi-tx"><b>Home and Daily Log</b>Use Home for today’s actions. Open <b>Daily Log → Entries</b> to edit a day or <b>Daily Log → Progress</b> for weekly summaries and trends.</div></div>
 
-      <div class="guide-item"><div class="gi-ic" style="background:rgba(204,0,0,0.16);color:#ff6b6b">▦</div><div class="gi-tx"><b>Training — plan it, then log it</b>Two modes. <b>Edit Plan</b> is where you build routines and add moves — strength (sets × reps) or cardio (duration, distance, and sport-specific stats like rounds or goals). <b>Log Session</b> is where you fill in what you actually did. The <b>Last</b> column beside each set shows what you hit last time, so you always know what to beat, and a pill under each exercise tells you if your total volume went up, down or stayed flat. Save routines you reuse with <b>plan libraries</b>, and export the whole program as a PDF.</div></div>
+      <div class="guide-item"><div class="gi-ic" style="background:rgba(204,0,0,0.16);color:#ff6b6b">▦</div><div class="gi-tx"><b>Training — plan it, then log it</b>Two modes. <b>My plan</b> is where you build routines and add moves — strength (sets × reps) or cardio (duration, distance, and sport-specific stats like rounds or goals). <b>Workout</b> is where you fill in what you actually did. The <b>Last</b> column beside each set shows what you hit last time, so you always know what to beat, and a pill under each exercise tells you if your total volume went up, down or stayed flat. Save routines you reuse with <b>plan libraries</b>, and export the whole program as a PDF.</div></div>
 
       <div class="guide-item"><div class="gi-ic" style="background:rgba(59,130,246,0.16);color:#60a5fa">🍎</div><div class="gi-tx"><b>Nutrition — targets, then a food diary</b>Start with the <b>macro calculator</b>: it works out your maintenance calories (Mifflin-St Jeor, or Katch-McArdle if you know your body fat) and multiplies by your activity level, then splits the result into protein, carbs and fat for your goal. Then log meals against those targets in the daily diary — search by name, or <b>scan a barcode</b> with your camera. The ring at the top shows how much of the day you have left.</div></div>
 
@@ -719,7 +724,7 @@ html.nosplash #devfit-splash{display:none!important}
   </section>
   <div class="footer" data-profile-standalone>
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.107.0
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.108.0
   </div>
 
 
@@ -1068,7 +1073,9 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
   button.classList.remove('danger');
   button.querySelector('.title').textContent='Sign in';
   button.querySelector('.desc').textContent='Back up your logs with your Google account';
-  button.closest('section').setAttribute('aria-label','Sign in');
+  const signIn=button.closest('section');
+  signIn.setAttribute('aria-label','Sign in');
+  document.getElementById('member-card').after(signIn);
   const link=document.createElement('a');
   link.className='df-flow-action';link.href='login.html';link.textContent='Sign in to upgrade to Pro';
   document.getElementById('card-plan').appendChild(link);
@@ -1597,6 +1604,16 @@ function paintThemeToggle(){
   });
 }
 paintThemeToggle();
+(function textSize(){
+  const buttons=document.querySelectorAll('#text-size-toggle button');
+  const paint=()=>buttons.forEach(b=>{const on=b.dataset.size===(document.documentElement.dataset.textSize||'');b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
+  buttons.forEach(b=>b.addEventListener('click',()=>{
+    try{localStorage.setItem('devfit_text_size',b.dataset.size);}catch(_){}
+    if(b.dataset.size)document.documentElement.dataset.textSize=b.dataset.size;else delete document.documentElement.dataset.textSize;
+    paint();
+  }));
+  paint();
+})();
 
 // Make each settings group (Personal / Billing / Reports / App / Data) a
 // collapsible section so the page stays short — tap a header to expand it.

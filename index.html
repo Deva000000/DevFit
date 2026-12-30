@@ -593,6 +593,13 @@ html.nosplash #devfit-splash{display:none!important}
           <h1 id="home-title" tabindex="-1">Welcome to DevFit</h1>
         </div>
       </header>
+      <section class="card home-next" id="home-next" aria-labelledby="home-next-title" hidden>
+        <div class="home-next-top"><span id="home-next-count"></span><button type="button" id="home-next-hide">Hide</button></div>
+        <div class="home-next-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h2 id="home-next-title"></h2>
+        <p id="home-next-note"></p>
+        <a class="home-primary home-next-go" id="home-next-go" href="nutrition.html"></a>
+      </section>
       <div class="home-today">
         <section class="card home-goal" aria-labelledby="home-goal-title">
           <header><h2 id="home-goal-title">Weight goal</h2><span class="home-goal-tag" id="home-goal-tag"></span></header>
@@ -648,7 +655,7 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- Profile opens this editor without moving or duplicating the existing program data bindings. -->
   <section class="card" id="program-goals-screen" aria-labelledby="program-goals-title" hidden>
-    <header><a class="df-flow-action" href="settings.html#program-settings-title">Back to Profile</a><h2 id="program-goals-title" tabindex="-1">Program Setup</h2><p>Changes save as you edit. Existing logs are kept.</p></header>
+    <header><a class="df-flow-action" href="settings.html#program-settings-title">Back to Profile</a><h2 id="program-goals-title" tabindex="-1">Goals &amp; program</h2><p>Changes save as you edit. Existing logs are kept.</p></header>
     <div class="setup-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div>
@@ -713,7 +720,8 @@ html.nosplash #devfit-splash{display:none!important}
   </nav>
   <section id="progress-intro" class="card" hidden>
     <h2>Weekly summaries and trends</h2>
-    <p>Review your workouts, nutrition and weight over time with DevFit Pro. Your daily entries are still available in Daily Log.</p>
+    <p>See how your weight, food and workouts change over time. This is part of DevFit Pro. Everything you log is still free in Daily Log.</p>
+    <a class="home-primary" href="pricing.html">See what’s in Pro</a>
   </section>
 
   <!-- One week control; Free accounts keep the date caption without navigation. -->
@@ -1026,7 +1034,8 @@ html.nosplash #devfit-splash{display:none!important}
     <div class="onb-top">
       <img class="onb-logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
       <div class="onb-brand"><span class="d">DEV</span><span class="f">FIT</span></div>
-      <div class="onb-dots" id="onb-dots"></div>
+      <span class="onb-count" id="onb-count"></span>
+      <div class="onb-dots" id="onb-dots" aria-hidden="true"></div>
     </div>
 
     <div class="onb-step active" data-step="0">
@@ -1043,7 +1052,7 @@ html.nosplash #devfit-splash{display:none!important}
     </div>
     <div class="onb-step" data-step="1">
       <h2 class="onb-h" id="onb-welcome-h" tabindex="-1">What’s your goal?</h2>
-      <p class="onb-p">Pick a goal to start, or explore DevFit without setting up a program.</p>
+      <p class="onb-p">Choose one. You can change it later.</p>
       <div class="onb-goals" id="onb-goals">
         <button type="button" class="onb-goal" data-goal="loss" onclick="onbPickGoal('loss')">
           <span class="gi">&#128293;</span><span><span class="gt">Lose fat</span><span class="gs">Drop weight while holding onto muscle</span></span></button>
@@ -1060,7 +1069,7 @@ html.nosplash #devfit-splash{display:none!important}
 
     <div class="onb-step" data-step="2">
       <h2 class="onb-h" id="onb-weight-title" tabindex="-1">Add your starting weight</h2>
-      <p class="onb-p">You can change your goal, targets and program duration later in Settings.</p>
+      <p class="onb-p">Only your current weight is needed. You can change everything later in Profile.</p>
       <div class="onb-field">
         <label class="onb-label" for="onb-startw">Current weight (kg)</label>
         <input class="onb-input" id="onb-startw" type="number" inputmode="decimal" step="any" placeholder="70.0">
@@ -1070,7 +1079,7 @@ html.nosplash #devfit-splash{display:none!important}
         <input class="onb-input" id="onb-goalw" type="number" inputmode="decimal" step="any">
       </div>
       <details class="onb-field">
-        <summary class="onb-label">Optional step and sleep targets</summary>
+        <summary class="onb-label">Add step and sleep goals (optional)</summary>
         <div class="onb-field">
         <label class="onb-label" for="onb-steps">Daily step goal (optional)</label>
         <input class="onb-input" id="onb-steps" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="10000">
@@ -1081,19 +1090,19 @@ html.nosplash #devfit-splash{display:none!important}
         </div>
       </details>
       <div class="onb-field">
-        <label class="onb-label" for="onb-training">Training plan</label>
+        <label class="onb-label" for="onb-training">Want a ready-made workout plan?</label>
         <select class="onb-select" id="onb-training">
-          <option value="">I’ll set up my own</option>
-          <option value="2">Starter · 2 days a week</option>
-          <option value="3">Starter · 3 days a week</option>
-          <option value="4">Starter · 4 days a week</option>
+          <option value="">Not now</option>
+          <option value="2">Yes, 2 days a week</option>
+          <option value="3">Yes, 3 days a week</option>
+          <option value="4">Yes, 4 days a week</option>
         </select>
       </div>
       <div class="onb-field">
-        <label class="onb-label" for="onb-nutrition">Nutrition plan</label>
+        <label class="onb-label" for="onb-nutrition">Want help with what to eat?</label>
         <select class="onb-select" id="onb-nutrition">
-          <option value="">I’ll set up my own</option>
-          <option value="starter">Starter meal plan</option>
+          <option value="">Not now</option>
+          <option value="starter">Yes, give me a starter meal plan</option>
         </select>
       </div>
       <div class="onb-err" id="onb-w-err" role="alert"></div>
@@ -1829,7 +1838,7 @@ function renderHomeGoal(day){
   text('home-goal-target',g.target===null?'No target set':'Target '+DevFitDaily.formatMetric('bw',g.target)+' kg');
   text('home-goal-tag',g.reached?'Target reached':g.age>=7?'Weigh-in due':g.age===0?'Logged today':'');
   text('home-ring-value',g.percent===null?'—':g.percent+'%');
-  text('home-ring-label',g.percent!==null?'of goal achieved':g.latest===null?'No data yet':'No % yet');
+  text('home-ring-label',g.percent!==null?'of goal':g.latest===null?'No data yet':'No % yet');
   const fill=document.getElementById('home-ring-fill');
   fill.setAttribute('stroke-dasharray',(g.percent||0)+' 100');
   fill.setAttribute('visibility',g.percent>0?'visible':'hidden');
@@ -1872,7 +1881,41 @@ function renderTodayOverview(){
   document.getElementById('home-checklist-count').textContent=logged===metrics.length?'Check-in complete':logged+' of '+metrics.length+' logged';
   renderHomeFuel(m);
   renderHomeTraining(m.day);
+  renderNextStep();
 }
+
+// One clear instruction for a new user. Each step completes itself from saved
+// data, and the card leaves once everything has been tried or it is hidden.
+function renderNextStep(){
+  const read=key=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(_){return {};}};
+  const food=read('devfitNutritionV2'),training=read('devfitTrainingV1');
+  const weighIns=(appData.bw||[]).flat().filter(v=>v!==''&&v!=null).length;
+  const steps=[
+    [!!appData.startWeight,'Set your goal','Add your weight and choose what you want to achieve. It takes less than a minute.','Set my goal','#program-goals'],
+    [Object.values(food.days||{}).some(d=>(d?.meals||[]).some(meal=>meal?.items?.length)),'Add your first meal','Search for what you ate and DevFit counts the calories for you.','Add a meal','nutrition.html#meals-wrap'],
+    [!!training.plan?.workouts?.length,'Choose a workout plan','Pick a ready-made plan. You can change it at any time.','Choose a plan','workouts.html'],
+    [!!training.sessions?.length,'Do your first workout','Open your plan and write down the weight and reps you did.','Start workout','workouts.html']
+  ];
+  const card=document.getElementById('home-next'),at=steps.findIndex(step=>!step[0]);
+  let hidden=false;try{hidden=localStorage.getItem('devfit_start_hidden')==='1';}catch(_){}
+  card.hidden=at<0||hidden||loadFailed||weighIns>7;
+  document.getElementById('home-screen').toggleAttribute('data-guided',!card.hidden);
+  if(card.hidden)return;
+  const done=steps.filter(step=>step[0]).length,[,title,note,action,href]=steps[at];
+  document.getElementById('home-next-count').textContent=done?done+' of 4 done · Next step':'Start here';
+  card.querySelectorAll('.home-next-bar i').forEach((bar,i)=>bar.toggleAttribute('data-done',steps[i][0]));
+  document.getElementById('home-next-title').textContent=title;
+  document.getElementById('home-next-note').textContent=note;
+  const go=document.getElementById('home-next-go');
+  go.textContent=action;go.href=href;
+  go.onclick=at===0&&!localHasProgress()?event=>{event.preventDefault();showOnboardingOverlay();}:null;
+}
+document.getElementById('home-next-hide').addEventListener('click',()=>{
+  try{localStorage.setItem('devfit_start_hidden','1');}catch(_){}
+  document.getElementById('home-next').hidden=true;
+  document.getElementById('home-screen').removeAttribute('data-guided');
+  document.getElementById('home-title').focus({preventScroll:true});
+});
 
 function renderHomeFuel(m){
   let nutrition={};
@@ -1928,8 +1971,8 @@ function renderHomeTraining(today){
     action='Start workout';
   }else{
     name='No workout plan yet';
-    note='Create a plan once and your next workout shows here.';
-    action='Create plan';
+    note='Pick a ready-made plan or build your own.';
+    action='Choose plan';
   }
   const text=(id,value)=>{document.getElementById(id).textContent=value;};
   text('home-training-tag',tag);
@@ -1973,7 +2016,7 @@ function showProgressDestination(moveFocus=false){
     if(a.hash===hash)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   document.getElementById('progress-intro').hidden=destination!=='progress';
-  document.title='DevFit — '+({settings:'Program Setup',home:'Home',log:'Daily Log',progress:'Daily Log · Progress'}[destination]);
+  document.title='DevFit — '+({settings:"Goals & program",home:'Home',log:'Daily Log',progress:'Daily Log · Progress'}[destination]);
   // Invalidate any entitlement check that was in flight when leaving Progress.
   showProgSection('daily');
   if(destination==='progress'&&isPro()){
@@ -2550,6 +2593,7 @@ function onbRenderDots(){
   const c=document.getElementById('onb-dots'); if(!c) return;
   let h=''; for(let i=0;i<ONB_TOTAL;i++) h+='<div class="onb-dot'+(i<=onbStep?' on':'')+'"></div>';
   c.innerHTML=h;
+  document.getElementById('onb-count').textContent='Step '+(onbStep+1)+' of '+ONB_TOTAL;
 }
 function onbShow(n){
   onbStep=Math.max(0,Math.min(ONB_TOTAL-1,n));
@@ -2642,9 +2686,9 @@ async function onbFinish(){
     try{
       priorTraining=localStorage.getItem('devfitTrainingV1');
       const existing=priorTraining===null?null:JSON.parse(priorTraining);
-      nextTraining=DevFitStarter.addWorkoutPlan(existing,Number(days),()=>crypto.randomUUID());
+      nextTraining=DevFitStarter.addWorkoutPlan(existing,Number(days),()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36));
     }catch(_){err.textContent='Could not read your workouts safely. Your saved plan was not changed.';return;}
-    if(!nextTraining){err.textContent='You already have training data. Choose “I’ll set up my own” to keep it.';return;}
+    if(!nextTraining){err.textContent='You already have training data. Choose “Not now” to keep it.';return;}
   }
   const now=new Date(),today=(now.getDay()+6)%7;
   const previous=appData;

@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v4.107.0
+/* DevFit Service Worker — v4.108.0
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v4.107.0';
+const VERSION = 'devfit-v4.108.0';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -73,10 +73,10 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "b3e70df181bb63542dcc5a3d33f2133977193176b98e7becd2ae590af312d4a5",
   "./install.html": "6c33708671c6d84be22641893ef828f74a8bd6731cdb3dad6215f4cac74c050c",
-  "./index.html": "6eec0980030177127aefcc0f9b3775c9d7b9a94a8c7c45f4d59d427ec18e84e8",
-  "./nutrition.html": "4691f9c842716dabb055954e607d0295ca3872261608d7dc84543a141b6d1006",
-  "./workouts.html": "36803fc3789bc5216ab93b910a3698e4ea909d716c600ce336049fc73e40175d",
-  "./settings.html": "64467d9506d7d0d86799ddcc59798ad96cf4848b65a28ebc80f2e6cf396df1ee",
+  "./index.html": "065683beb0a9fcc9b657c1e82870b52eb341a21498409690c8d3c5089925d0ba",
+  "./nutrition.html": "65bbe099b116403f240c614c12a81f57faa0b46a38a7f46380af87fa3f13a154",
+  "./workouts.html": "f215344e60599464350438171d41583f2fca5c25ff5ab50bdfd66ae3602933fe",
+  "./settings.html": "90e67d891989c8a8a5dd1e3b3a3c5ed7d5bdff999f51c31a152ec51a39181854",
   "./coach.html": "a4a43c5bb7c726f6600d08c658acbe252dbe6aac7ba0d1e958f781fa5209842d",
   "./landing.html": "d7b28745a00227d3f6be6e6ff8d3bbdfaa5dc257f0c70ea10b3a7311eca93ef5",
   "./pricing.html": "f0573678d77d4e2ac7a3557e4e7712c67d7f0b81b6bdbafdedef04c0a8673d5a",
@@ -93,7 +93,7 @@ const SHELL_HASHES = {
   "./favicon.svg": "f43214851b39639310e47edfde2cf27649248571cdc35d01f2d05c4b7ec26f17",
   "./favicon.ico": "9db4466a0ca79e01e2a45d89768958307290e913268d037df37a6337da2b9ee5",
   "./devfit-db.js": "90576ee6fe5831499ba3a62516992968ab0ccf2ac3d8178f0d5413c6c45fbca7",
-  "./devfit-auth.js": "4d7c93509427f0f3fe2570a3bc6a4bcd4b6fd6a34cf48f1dbb40f438740a515d",
+  "./devfit-auth.js": "e6b4a4a181168c989aa68cdee91d24fe689074e1d4a2d0456756f657290e1281",
   "./billing-ui.js": "7fc7861b24b03cbfafe6569a873739e4cf9aeec4d638839b0e940e9438f86e75",
   "./qr-billing-ui.js": "c20680e00ff7c15bd10075abbfc18736ba2557078c2efd6d09f5170adbafc639",
   "./input-limits.js": "5f443b0e0a6ff11a93dceb30ebc5652026b3c1d133a1be030a8855d50cd970b9",
@@ -112,10 +112,10 @@ const SHELL_HASHES = {
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
   "./theme.css": "62ed2aa224a4d24255b8791428a3fdcdbb7740571192086540d60ada7e7cd1ec",
-  "./apple.css": "dc71bd7011c0a167f2d130552bdf6453ca280f108e0f66975f24f991282b8623",
+  "./apple.css": "03c89dbb49f136cceb03b2fb68143eecd88350ac3e2a50f5ac610c61274b9c5b",
   "./app-ui.js": "693a508e088d05f266c47abebf571778574d9090c296e6f78d47cb1fc20fff8f",
-  "./app-motion.css": "035dfb65db812047bb2b5e0383ed8b7a53b730eb56d8b79e6b26999e5a352c92",
-  "./app-motion.js": "812914c5f712117f26e5c09087fa6f9e6f319afe16d23a696a974086ce386a1d",
+  "./app-motion.css": "0a23db580c3e73faf2d749072bbd8fa442b17721050fb2dfe8425302ffe4748c",
+  "./app-motion.js": "aedd241d0cc130c17c133908883012115df77233ca961f0b4ba7df89a3359d43",
   "./devfit-profile.js": "dc2e94b9914b7f9ba33ae264d549a3a0a20e6c782bad23e03840fe01cff32480",
   "./app-charts.js": "17ca8ee65b6aeeebc8a06c025257c6edfe69d182b7b0e8ced47efe65ec6b2bf3",
   "./coach.css": "a1dbcd500cb56833f5f45974c65f8c98fd791a7671994f60a41594c103eda56f",
@@ -125,7 +125,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "78e6250222171a353ceeb19767d7c0316d783c84322e311c7d55292491e2ac35";
+const RELEASE_ID = "eb2b1a927feb722404072a7f00008e8e305c168b8140298e0bb1bc2c3c80d48a";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

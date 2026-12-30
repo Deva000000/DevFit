@@ -408,7 +408,7 @@
   .onb-overlay.show{display:flex}
   .onb-card{width:100%;max-width:420px;background:#111;border:1px solid #2a2a2a;border-top:3px solid #cc0000;border-radius:20px;padding:26px 22px 22px;box-shadow:0 18px 60px rgba(0,0,0,0.55)}
   .onb-top{display:flex;align-items:center;gap:11px;margin-bottom:20px}
-  .onb-logo{width:38px;height:38px;object-fit:contain;flex-shrink:0;border-radius:9px;background:#fff}
+  .onb-logo{width:38px;height:38px;object-fit:contain;flex-shrink:0;border-radius:9px;background:#060607}
   .onb-brand{font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;font-size:19px;letter-spacing:.005em}
   .onb-brand .d{color:#fff}.onb-brand .f{color:#cc0000}
   .onb-dots{display:flex;gap:6px;margin-left:auto}
@@ -506,31 +506,16 @@
 <script src="/login-install.js" defer></script>
 <meta name="theme-color" content="#060607">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="app-icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DevFit">
-<link rel="apple-touch-icon" href="icon-touch.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-touch.png">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="app-icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="DevFit">
-<style>
-html.nosplash #devfit-splash{display:none!important}
-/* Launch: the mark settles in, light passes over it, then the curved screen
-   carries it up and away as Home rises. Only transforms move, so it stays smooth. */
-#devfit-splash{position:fixed;inset:0;z-index:2147483000;overflow:hidden;touch-action:none}
-#devfit-splash .cover{position:absolute;top:0;left:-25%;width:150%;height:calc(100% + 20vh);border-radius:0 0 50% 50%/0 0 20vh 20vh;background:#000;box-shadow:0 1px 0 #ffffff80,0 6px 44px #ffffff2e;will-change:transform}
-#devfit-splash .mark{position:absolute;left:50%;top:50vh;top:50dvh;width:132px;height:124px;margin:-62px 0 0 -66px;overflow:hidden;background:#d2d2d7;-webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat;animation:dfMark .7s cubic-bezier(.2,.8,.2,1) backwards}
-#devfit-splash .mark::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 25%,#fff 50%,#fff0 75%);transform:translateX(-110%);animation:dfShine .8s cubic-bezier(.4,0,.3,1) .4s forwards}
-#devfit-splash.lift{pointer-events:none}
-#devfit-splash.lift .cover{animation:dfLift 1s cubic-bezier(.7,0,.16,1) forwards}
-@keyframes dfMark{from{opacity:0;transform:scale(.92)}}
-@keyframes dfShine{to{transform:translateX(110%)}}
-@keyframes dfLift{to{transform:translateY(calc(-100% - 50px))}}
-@media(prefers-reduced-motion:reduce){#devfit-splash .mark,#devfit-splash .mark::after,#devfit-splash.lift .cover{animation:none}#devfit-splash.lift{opacity:0;transition:opacity .25s}}
-</style>
-<script>try{if(sessionStorage.getItem('devfit_splash_shown'))document.documentElement.className+=' nosplash';}catch(e){}</script>
+
 <!-- Shared theme: early-apply (no flash) + override stylesheet + controller -->
 <script>try{var o=(JSON.parse(localStorage.getItem('devfit_user')||'{}').email||'').trim().toLowerCase()||'__anon__';if((localStorage.getItem('devfit_theme::'+o)||localStorage.getItem('devfit_theme'))==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <link rel="stylesheet" href="theme.css">
@@ -542,16 +527,10 @@ html.nosplash #devfit-splash{display:none!important}
 <script src="devfit-profile.js"></script>
 <script src="starter-plans.js"></script>
 <link rel="stylesheet" href="apple.css">
+<link rel="stylesheet" href="launch.css">
 </head>
 <body class="df-app">
-<div id="devfit-splash" aria-hidden="true"><div class="cover"><div class="mark"></div></div></div>
-<script>(function(){var r=document.documentElement,s=document.getElementById('devfit-splash');if(!s)return;if(r.classList.contains('nosplash')){s.remove();return;}
-try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}
-var gone=false;function lift(){if(gone)return;gone=true;s.classList.add('lift');r.setAttribute('data-launch','');setTimeout(function(){s.remove();r.removeAttribute('data-launch');},1050);}
-// Wait for Home to be drawn, so nothing loads or jumps while the screen lifts.
-function ready(){requestAnimationFrame(function(){requestAnimationFrame(lift);});}
-s.addEventListener('pointerdown',lift);
-setTimeout(function(){if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',ready);setTimeout(lift,2000);}else ready();},1150);})();</script>
+<script src="launch.js"></script>
 <div class="page">
 
   <!-- HEADER -->
@@ -994,7 +973,7 @@ setTimeout(function(){if(document.readyState==='loading'){document.addEventListe
 <div class="onb-overlay" id="restore-overlay" role="status" aria-live="polite" aria-label="Restoring your DevFit account">
   <div class="onb-card">
     <div class="onb-top">
-      <img class="onb-logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
+      <img class="onb-logo" src="app-icon-192.png" alt="" onerror="this.style.display='none'">
       <div class="onb-brand"><span class="d">DEV</span><span class="f">FIT</span></div>
     </div>
     <div class="restore-spinner" aria-hidden="true"></div>
@@ -1009,7 +988,7 @@ setTimeout(function(){if(document.readyState==='loading'){document.addEventListe
 <div class="onb-overlay" id="onb-overlay">
   <div class="onb-card" role="dialog" aria-modal="true" aria-label="DevFit setup">
     <div class="onb-top">
-      <img class="onb-logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
+      <img class="onb-logo" src="app-icon-192.png" alt="" onerror="this.style.display='none'">
       <div class="onb-brand"><span class="d">DEV</span><span class="f">FIT</span></div>
       <span class="onb-count" id="onb-count"></span>
       <div class="onb-dots" id="onb-dots" aria-hidden="true"></div>

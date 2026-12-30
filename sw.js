@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v1.0.5
+/* DevFit Service Worker — v1.0.6
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v1.0.5';
+const VERSION = 'devfit-v1.0.6';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -31,6 +31,13 @@ const SHELL_FILES = [
   './logo-header.png',
   './devfit-logo-card.png',
   './logo-mark.png',
+  './app-icon-180.png',
+  './app-icon-192.png',
+  './app-icon-512.png',
+  './app-icon-maskable-192.png',
+  './app-icon-maskable-512.png',
+  './launch.css',
+  './launch.js',
   './logo-white.png',
   './favicon.svg',
   './favicon.ico',
@@ -73,18 +80,18 @@ const SHELL_FILES = [
 // Generated after source edits. An incomplete/mixed deploy cannot install.
 // RELEASE_HASHES_START
 const SHELL_HASHES = {
-  "./login.html": "4151845aaf7330964c39680253d6df86110dd10aca3681e30c550ece69d7ea20",
-  "./install.html": "6c33708671c6d84be22641893ef828f74a8bd6731cdb3dad6215f4cac74c050c",
-  "./index.html": "744788c38c3feb4db7e8a1db515ed6c3f7d529636c0fd4f2962be2bf630b6ff1",
-  "./nutrition.html": "7f87c0c3ce0dbe63eaf569a0904d1cf2c806be073d335ebf6b63e98d15aad47b",
-  "./workouts.html": "ff7238807d6e31c35971c30ab6e1b345c4fefca8912d9d318543a9fb645a105f",
-  "./settings.html": "b0098c0428e71935b811e67bbd957cc4127f55e144db8d3024b9d8f2816c694a",
-  "./coach.html": "a4a43c5bb7c726f6600d08c658acbe252dbe6aac7ba0d1e958f781fa5209842d",
-  "./landing.html": "d258353c3567bcd69f6bc71725c4013ceb26ef0c99a70a451ae1a76e40bde43f",
-  "./pricing.html": "947cb020799f19f70713daa92cac04dbd8683f7860634d42e18278bb10afa498",
-  "./privacy.html": "b87916ba4b19882d01ff2b0ada915ff8a00e0b677f520d607c1f51f564b3a16a",
-  "./terms.html": "72f523b34c1af9fa772328286210523501e4c5f165042e9c6123caf7d2a52c25",
-  "./manifest.json": "c46185764e6a6848236e44dcda9c550f90f2a557075d591e28a83af3379d657d",
+  "./login.html": "99b31dcf361950babb5dbc3428a7811107d10e4f33df7f8302009d8cf733ca74",
+  "./install.html": "8690a55a0a2029558c189cf7feaeed429bda2b6fc22bd1430923c93065573baf",
+  "./index.html": "6a1ddd2b3a6baa35d0f584a5be6d8e02946c4d6a8d7a959cb37e5804279ac811",
+  "./nutrition.html": "acac4fd7d367dae03c126d3c76199e238453c81a8154445cc8b32b39dfa2d2b7",
+  "./workouts.html": "80e617de2e66422b62ecfce29adce0204c137df726b69e8156a4f8faeb83c15a",
+  "./settings.html": "6953014c0c1fb7f880f63ed2f8df7bb2a056a8de8b955550285fcd7f70d78416",
+  "./coach.html": "93e277562d8679d24050c4ece53cece3fd091ed97f41735511242bb9c33ab5ba",
+  "./landing.html": "d994cb759499f6853bfd165786ccaf509f5aa05742febf038ea87d5413011a9f",
+  "./pricing.html": "2d23c0a1935171ce4a1f820f7ef7dc97baefcc09d137c3aa67d42ed16f297817",
+  "./privacy.html": "a640cd518ea7d3fcf45cbf16131a26eaf5275c073b77ee218562f95589465f21",
+  "./terms.html": "68feea125bd14d048b28f53bc0a1e3a8cc836488a0025b8321612f8439135f2f",
+  "./manifest.json": "3cbb2338cb0c3dbb255a291fdcad5a943927126a99f7df7bae8a1e621bbf2256",
   "./icon-touch.png": "119f499d0ff0ddaa02925e63a85aff7847581e6607abcc616b759c1e95a5e074",
   "./icon-192.png": "f3dee142ca2cf9c573f1a6952f0139bc9d67610289c0e520c495f4928e5d9035",
   "./icon-512.png": "3a93dd49ddb9b2a6049ff8b41828c51adca7f2d6995bf22e56c477f4e8dfb152",
@@ -92,9 +99,16 @@ const SHELL_HASHES = {
   "./logo-header.png": "4d5d5419e6491988dd18926d1984745fa6aee5b12375ce59fcbf05f6071e3c81",
   "./devfit-logo-card.png": "0fc75e42eb8cbc31a19813416fb5a80e963636e249631cb6a78db88d853f959b",
   "./logo-mark.png": "7b38fba3621d338816c668d18ab87fe6836508088e15f2afa4b4bd30d2fa88b1",
+  "./app-icon-180.png": "0294427c847ec3b22de407aaf0ac40ec68d6874fe0f9634138bd00c5be68739a",
+  "./app-icon-192.png": "f0f2300388dce65215a0705634ffdc3042cfd18aadb36c00a51b61b2b2227b49",
+  "./app-icon-512.png": "116c68300adf4b7f41d83629c6ff0f4ca89a2a93002deb79697df0f7772c4d6a",
+  "./app-icon-maskable-192.png": "f8b5618758f53f534d26f40628c0d389c3b570edb1d2b77cdb5741f475dc5a33",
+  "./app-icon-maskable-512.png": "d63f681a920f2dff11f667fdd05cf5036cc320a9c295a0b5a4a9a0ab51c2976d",
+  "./launch.css": "adcbe47d0aac38df3fcae676c8f0f26317e5232cc0fc2ea736e4adceb8d0e0d6",
+  "./launch.js": "77fc080f393e5a057fe2616d0f902782a193471a5f241893fd70cd09eeb50385",
   "./logo-white.png": "f00ce5f5601efb53416e3595d9f7a982ab8d0b3eca07a2a10e130aee5088c4a8",
-  "./favicon.svg": "f43214851b39639310e47edfde2cf27649248571cdc35d01f2d05c4b7ec26f17",
-  "./favicon.ico": "9db4466a0ca79e01e2a45d89768958307290e913268d037df37a6337da2b9ee5",
+  "./favicon.svg": "552bfaa573d5f7c647e5e1e907580536545812fb8890a9545e4d754d28c3bdb6",
+  "./favicon.ico": "154a576eba0f221a96e4ca06d6c758883a11211027b28f6f01569e7a6beb9133",
   "./devfit-db.js": "90576ee6fe5831499ba3a62516992968ab0ccf2ac3d8178f0d5413c6c45fbca7",
   "./devfit-auth.js": "e6b4a4a181168c989aa68cdee91d24fe689074e1d4a2d0456756f657290e1281",
   "./billing-ui.js": "7fc7861b24b03cbfafe6569a873739e4cf9aeec4d638839b0e940e9438f86e75",
@@ -129,7 +143,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "819e62773484eee4481539fca382819efe00e91395a25a7054d2073c0ade3767";
+const RELEASE_ID = "d2a35a80833b7b75d99630fe862ef2f265dce71d266d432df3a7e8530eab779d";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

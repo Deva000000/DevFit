@@ -14,12 +14,9 @@
 <title>DevFit — Sign in</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@1,800&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#cc0000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DevFit"><link rel="apple-touch-icon" href="icon-touch.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#cc0000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DevFit"><link rel="apple-touch-icon" href="app-icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
 <script src="/login-install.js" defer></script>
-<style>
-html.nosplash #devfit-splash{display:none!important}#devfit-splash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#220707,#0a0a0c 72%);transition:opacity .55s ease}#devfit-splash.hide{opacity:0;pointer-events:none}#devfit-splash .si{display:flex;flex-direction:column;align-items:center;animation:dfPop .6s cubic-bezier(.2,.8,.2,1)}#devfit-splash img{width:112px;height:112px;border-radius:26px;background:#fff;box-shadow:0 14px 44px rgba(204,0,0,.45)}#devfit-splash .w{margin-top:20px;font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:800;font-size:32px;color:#fff}#devfit-splash .w b{color:#cc0000}#devfit-splash .t{margin-top:9px;font:700 10px 'DM Sans',sans-serif;letter-spacing:.3em;color:rgba(255,255,255,.5)}#devfit-splash .bar{margin-top:22px;width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#devfit-splash .bar i{display:block;height:100%;width:45%;background:#cc0000;border-radius:3px;animation:dfBar 1.1s ease-in-out infinite}@keyframes dfPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}@keyframes dfBar{0%{transform:translateX(-130%)}100%{transform:translateX(330%)}}@media(prefers-reduced-motion:reduce){#devfit-splash .si,#devfit-splash .bar i{animation:none}}
-</style>
-<script>try{if(sessionStorage.getItem('devfit_splash_shown'))document.documentElement.className+=' nosplash';}catch(e){}</script>
+
 <link rel="stylesheet" href="theme.css"><script src="devfit-errorlog.js"></script><script src="devfit-auth.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +25,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Robot
 [hidden]{display:none!important}
 .auth{width:100%;max-width:400px;display:flex;flex-direction:column;padding:32px 24px 16px;text-align:center}
 .auth-main{flex:1;display:flex;flex-direction:column;justify-content:center}
-.auth-icon{width:88px;height:88px;border-radius:20px;background:#fff;object-fit:cover;margin:0 auto 24px}
+.auth-icon{width:88px;height:88px;border-radius:20px;background:#060607;object-fit:cover;margin:0 auto 24px}
 .welcome{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
 .subtitle{font-size:17px;line-height:1.4;color:#aeaeb2;margin:8px 0 32px}
 .google-host{min-height:44px;width:100%;display:flex;justify-content:center;align-items:center}
@@ -57,13 +54,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Robot
 </style>
 <script>try{document.documentElement.removeAttribute('data-theme');}catch(e){}</script>
 <link rel="stylesheet" href="apple.css">
+<link rel="stylesheet" href="launch.css">
 </head>
 <body class="df-public">
-<div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">Dominance through discipline</div><div class="bar"><i></i></div></div></div>
-<script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.remove();return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.remove();},560);},700);})();</script>
+<script src="launch.js"></script>
 <main class="auth">
   <div class="auth-main">
-    <img class="auth-icon" src="icon-192.png" alt="DevFit">
+    <img class="auth-icon" src="app-icon-192.png" alt="DevFit">
     <h1 class="welcome">Welcome to DevFit</h1>
     <p class="subtitle">Track your weight, food and training.</p>
     <div id="google-button" class="google-host"><div class="google-loading">Loading Google sign-in…</div></div>

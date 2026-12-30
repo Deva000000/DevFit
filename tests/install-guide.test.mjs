@@ -72,19 +72,23 @@ test('one stable PWA identity and the official artwork on every install entry', 
   assert.equal(manifest.start_url,'./index.html');
   assert.equal(manifest.display,'standalone');
   assert.deepEqual(JSON.parse(read('site.webmanifest')),manifest);
-  assert.deepEqual(manifest.icons.map(i=>i.src),['icon-192.png','icon-512.png','icon-1024.png']);
+  assert.deepEqual(manifest.icons.map(i=>i.src),['app-icon-192.png','app-icon-512.png','app-icon-maskable-192.png','app-icon-maskable-512.png']);
   for(const entry of manifest.icons){
     const bytes=read(entry.src),size=Number(entry.sizes.split('x')[0]);
     assert.equal(bytes.readUInt32BE(16),size);
     assert.equal(bytes.readUInt32BE(20),size);
   }
-  const official=read('icon-192.png');
+  const official=read('app-icon-192.png');
   assert.deepEqual(read('favicon.ico').subarray(22),official);
   assert.ok(read('favicon.svg').toString('utf8').includes(official.toString('base64')));
   for(const page of ['install.html','landing.html','login.html','index.html','settings.html','nutrition.html','workouts.html','coach.html']){
     const html=read(page).toString('utf8');
+    if(!/^(install|landing)/.test(page)){
+      assert.match(html,/<script src="launch\.js">/,page);
+      assert.doesNotMatch(html,/id="devfit-splash"/,page);
+    }
     assert.match(html,/<link rel="manifest" href="\/?manifest\.json">/,page);
-    assert.match(html,/<link rel="icon"[^>]+href="\/?icon-192\.png">/,page);
-    assert.match(html,/<link rel="apple-touch-icon"[^>]+href="\/?icon-touch\.png">/,page);
+    assert.match(html,/<link rel="icon"[^>]+href="\/?app-icon-192\.png">/,page);
+    assert.match(html,/<link rel="apple-touch-icon"[^>]+href="\/?app-icon-180\.png">/,page);
   }
 });

@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const asset = (name) => new URL('../' + name, import.meta.url);
-const png = readFileSync(asset('icon-192.png'));
+const png = readFileSync(asset('app-icon-192.png'));
 const size = 192;
 if (png.readUInt32BE(16) !== size || png.readUInt32BE(20) !== size) throw new Error('Wrong source icon dimensions');
 

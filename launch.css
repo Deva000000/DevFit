@@ -1,0 +1,14 @@
+/* Launch: the mark settles in, light passes over it, then the curved screen
+   carries it up and away as Home rises. Only transforms move, so it stays smooth. */
+#devfit-splash{position:fixed;inset:0;z-index:2147483000;overflow:hidden;touch-action:none}
+#devfit-splash .cover{position:absolute;top:0;left:-25%;width:150%;height:calc(100% + 20vh);border-radius:0 0 50% 50%/0 0 20vh 20vh;background:#060607;box-shadow:0 1px 0 #ffffff80,0 6px 44px #ffffff2e;will-change:transform}
+#devfit-splash .mark{position:absolute;left:50%;top:50vh;top:50dvh;width:132px;height:124px;margin:-62px 0 0 -66px;overflow:hidden;background:#d2d2d7;-webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat;animation:dfMark .7s cubic-bezier(.2,.8,.2,1) backwards}
+#devfit-splash .mark::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 25%,#fff 50%,#fff0 75%);transform:translateX(-110%);animation:dfShine .8s cubic-bezier(.4,0,.3,1) .4s forwards}
+/* Android has already shown the same figure, so it carries on without fading in. */
+#devfit-splash.carry .mark{animation:none;background:#fff}
+#devfit-splash.lift{pointer-events:none}
+#devfit-splash.lift .cover{animation:dfLift 1s cubic-bezier(.7,0,.16,1) forwards}
+@keyframes dfMark{from{opacity:0;transform:scale(.92)}}
+@keyframes dfShine{to{transform:translateX(110%)}}
+@keyframes dfLift{to{transform:translateY(calc(-100% - 50px))}}
+@media(prefers-reduced-motion:reduce){#devfit-splash .mark,#devfit-splash .mark::after,#devfit-splash.lift .cover{animation:none}#devfit-splash.lift{opacity:0;transition:opacity .25s}}

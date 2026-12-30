@@ -237,13 +237,6 @@ html body.df-app .home-train[data-done] .home-primary{background:var(--app-raise
 html body.df-app :is(.food-tab,.rng-btn,.group-title,.section-label,.week-lbl,.lbl,.h,.ex-head){text-transform:none!important;letter-spacing:0!important}
 html body.df-app :is(.onb-btn.primary,.onb-next,#onb-finish,.food-search-row button,.calc-go,.rng-btn.active,.chip.active,.df-theme-opt.active,.daily-editor button.btn){background:var(--app-action)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
 /* First impression: a quiet welcome screen, no red glow. */
-#devfit-splash{background:#0d0d10}
-#devfit-splash img{width:88px;height:88px;border-radius:22px;box-shadow:none}
-#devfit-splash .w{margin-top:18px;font-size:26px;font-weight:600;color:#f1f1f4}
-#devfit-splash .w b{font-weight:600;color:#ff8a82}
-#devfit-splash .t{margin-top:6px;font-size:14px;font-weight:400;letter-spacing:0;color:#a6a6ae}
-#devfit-splash .bar{width:72px;height:2px}
-#devfit-splash .bar i{background:#ff8a82}
 html body.df-app .home-avatar{background-color:var(--app-raised);background-image:none;color:var(--app-ink);box-shadow:none;font-size:17px}
 html body.df-app .df-inbox-bell{background:var(--app-surface);color:var(--app-ink)}
 html body.df-app .df-inbox-dot{background:var(--app-accent)}

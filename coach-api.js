@@ -39,6 +39,7 @@
   }
   async function request(action,data={},signal){
     const token=window.DevFitAuth?.getToken();
+    if(window.DevFitAuth?.isGuest?.())throw Error('Sign in to use Coaching.');
     if(!owner||owner!==account()||!token)throw Error('Sign in again to open Coaching.');
     const controller=new AbortController();
     const cancel=()=>controller.abort();

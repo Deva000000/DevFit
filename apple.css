@@ -1,0 +1,70 @@
+/* DevFit design layer, modelled on Apple's Human Interface Guidelines.
+   Loaded last on every page: one typeface, one palette per theme, flat
+   grouped surfaces and one accent. Layout stays in each page. */
+:root{--df-system:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* Inline font-family (share-card previews, wordmarks) is left as authored. */
+body,body :not([style*="font-family"]):not(svg,svg *,code,.brand-name,.brand-name *,.brand){font-family:var(--df-system)!important}
+body{-webkit-font-smoothing:antialiased}
+
+/* ---------- App screens ---------- */
+html body.df-app{
+  --app-font:var(--df-system);
+  --app-canvas:#000;--app-surface:#1c1c1e;--app-raised:#2c2c2e;--app-field:#2c2c2e;
+  --app-line:#38383a;--app-field-line:#7c7c80;--app-ink:#fff;--app-muted:#aeaeb2;
+  --app-accent:#ff6961;--app-action:#d70015;--app-positive:#30d158;--app-critical:#ff6961;--app-warn:#ffd60a;
+  --app-card-face:#1c1c1e;--app-card-edge:transparent;--app-card-shadow:none;
+  --app-radius:14px;--app-input-radius:10px;
+}
+html[data-theme="light"] body.df-app{
+  --app-canvas:#f2f2f7;--app-surface:#fff;--app-raised:#f2f2f7;--app-field:#efeff4;
+  --app-line:#d1d1d6;--app-field-line:#7c7c80;--app-ink:#000;--app-muted:#5c5c61;
+  --app-accent:#c70014;--app-action:#c70014;--app-positive:#1d7a37;--app-critical:#c70014;--app-warn:#8a5a00;
+  --app-card-face:#fff;--app-card-edge:transparent;--app-card-shadow:none;
+}
+html,html body.df-app{background-color:#000}
+html[data-theme="light"],html[data-theme="light"] body.df-app{background-color:#f2f2f7}
+
+/* One large title on every tab. */
+.df-app .df-masthead .header{background:transparent!important;padding:0 var(--app-space-1);min-height:52px}
+.df-app .df-masthead .header :is(.header-logo,.app-sub),
+.df-app .df-masthead .header .app-title>span:first-child:not(.coach-wordmark,[id]){display:none}
+.df-app .df-masthead .header .app-title,.df-app .df-masthead .header .app-title *{
+  font-size:28px!important;font-weight:700!important;font-style:normal!important;letter-spacing:-.01em;color:var(--app-ink)!important
+}
+
+/* ---------- Public screens (sign-in, pricing, legal, install, landing) ---------- */
+html body.df-public{--pub-bg:#000;--pub-card:#1c1c1e;--pub-line:#38383a;--pub-ink:#fff;--pub-muted:#aeaeb2;--pub-accent:#ff6961;
+  background:var(--pub-bg)!important;color:var(--pub-ink)!important}
+html[data-theme="light"] body.df-public{--pub-bg:#f2f2f7;--pub-card:#fff;--pub-line:#d1d1d6;--pub-ink:#000;--pub-muted:#5c5c61;--pub-accent:#c70014}
+html,html:has(body.df-public){background:#000}
+html[data-theme="light"]:has(body.df-public){background:#f2f2f7}
+body.df-public::before{display:none!important}
+body.df-public :is(h1,h2,h3,h4,summary,strong,b,label,td,th,.name,.price,.brand,.brand-name,.brand-name .dev,.welcome,.browser-help,.status-checking):not(.red,.fit,a *,button *){color:var(--pub-ink)!important}
+body.df-public :is(p,li,small,.date,.sub,.subtitle,.auth-note,.price-note,.footer,footer,.tag,.hint,.price small,.signin-help summary):not(a *,button *){color:var(--pub-muted)!important}
+body.df-public a:not([class*="btn"],.wa-link,.cta){color:var(--pub-accent)!important}
+body.df-public :is(.footer,footer) a{color:var(--pub-muted)!important}
+body.df-public :is(.box,.pro-card,.pro-feature,.pro-proof,.pay-section,.info-note,.compare,.trainer,.card,.price-card,.feature,.step,.faq,.why,details:not(.signin-help),.signin-help div,#install-guide,.btn-ghost){
+  background:var(--pub-card)!important;border:1px solid var(--pub-line)!important;border-radius:14px!important;box-shadow:none!important}
+body.df-public .btn-ghost{color:var(--pub-ink)!important}
+body.df-public .nav{background:var(--pub-bg)!important;border-bottom:1px solid var(--pub-line)!important}
+body.df-public :is(.divider,.glow){display:none!important}
+body.df-public :is(.auth-btn:not(.primary),.google-loading,.browser-help input){background:var(--pub-card)!important;color:var(--pub-ink)!important}
+body.df-public #install-guide :is(button,.continue):not(#install-now){color:var(--pub-ink)!important;border-color:var(--pub-line)}
+body.df-public .italic:not(.red){color:var(--pub-ink)!important}
+html body.df-public :is(.card,.pro-card) details{border:0!important;background:transparent!important}
+
+/* Fields and light "cards" that were authored white follow the theme. */
+html body.df-app .card-light{background:var(--app-surface)!important;color:var(--app-ink)!important}
+html body.df-app .card-light :is(.section-label-dark,div:not([style*="#cc0000"])){color:var(--app-ink)}
+html body.df-app .card-light [style*="background:#f"]:not(button){background:var(--app-field)!important}
+html body.df-app #range-toggle{background:var(--app-field)!important}
+html body.df-app #range-toggle .rng-btn:not(.active){color:var(--app-muted)!important}
+html body.df-app :is(.calc-num,.calc-num input,#program-goals-screen :is(input,select),.goal-btn:not([class*="active"])){
+  background-color:var(--app-field)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+html body.df-app .calc-num input{background-color:transparent!important}
+html body.df-app #program-goals-screen :is(div,small,span):not(.section-label){color:var(--app-muted)!important}
+html body.df-app .food-scan-btn{background:var(--app-field)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+html body.df-app :is(#clientNameInput,.week-card){background:var(--app-field)!important;color:var(--app-ink)!important;border-color:var(--app-line)!important}
+body.df-public :is(.brand,.fbrand) .d{color:var(--pub-ink)!important}
+html body.df-app .week-card :is(.week-val,.week-lbl){color:var(--app-ink)!important}
+html body.df-app #program-goals-screen :is(b,strong){color:var(--app-ink)!important}

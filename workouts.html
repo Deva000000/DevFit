@@ -410,7 +410,8 @@ html.nosplash #devfit-splash{display:none!important}
     <div class="card coach-native-personal">
       <div class="section-label">Start fresh</div>
       <div id="meso-state" class="meso-state"></div>
-      <button class="lib-btn save" id="new-meso-btn" type="button" style="width:100%">↻ Start a new training block</button>
+      <button class="lib-btn save" id="new-meso-btn" type="button" style="width:100%">Start a new training block</button>
+      <p class="df-flow-note">New goal or diet as well? <a href="index.html#program-goals">Start a new cycle in Goals &amp; plan</a>. Your lifts keep their history and your progress is read from the new week 1.</p>
       <div class="lib-hint">Archives every logged session, clears the “Last” comparisons and progression charts, and restarts the week counter — so the new block starts from a clean slate. Your plan and saved routines stay. The archive can be restored if you tap it by mistake.</div>
       <div id="meso-restore-wrap" style="display:none;margin-top:10px">
         <button class="lib-btn clear" id="restore-meso-btn" type="button" style="width:100%">⤺ Undo — restore archived sessions</button>
@@ -442,7 +443,8 @@ html.nosplash #devfit-splash{display:none!important}
     <div id="progress-preview"></div>
     <div class="card">
       <div class="section-label">Exercise progression</div>
-      <select class="inp" id="prog-ex"><option value="">Pick an exercise…</option></select>
+      <select class="inp" id="prog-ex" aria-label="Exercise"><option value="">Pick an exercise…</option></select>
+      <div class="prog-range" id="prog-range" role="group" aria-label="Time range"><button type="button" data-range="cycle" aria-pressed="true">This cycle</button><button type="button" data-range="all" aria-pressed="false">All time</button></div>
       <div id="prog-content" style="margin-top:12px"></div>
     </div>
   </div>
@@ -1906,7 +1908,7 @@ function renderLog(jumpToLast){
         const lp=last.log.sets[0];
         if((Number(lp.min)||0)>0||(Number(lp.km)||0)>0){
           const lastTxt = timed ? `${lp.min||'-'}min` : `${lp.min||'-'}min · ${lp.km||'-'}km`;
-          metaParts.push(`<span class="log-ex-last">Last: ${lastTxt} · ${last.session.date}</span>`);
+          metaParts.push(`<span class="log-ex-last">Last: ${lastTxt}, ${shortDate(last.session.date)}</span>`);
         }
       }
       const fields = timed
@@ -1945,7 +1947,7 @@ function renderLog(jumpToLast){
       const lb=bestSet(last.log.sets);
       // A set logged without a weight is "9 reps", not "9×0kg" — printing the zero
       // made it look like a real load of nothing.
-      if(lb) metaParts.push(`<span class="log-ex-last">Last: ${lb.w>0?`${lb.r}×${lb.w}kg`:`${lb.r} reps`} · ${last.session.date}</span>`);
+      if(lb) metaParts.push(`<span class="log-ex-last">Last: ${lb.w>0?`${lb.r}×${lb.w}kg`:`${lb.r} reps`}, ${shortDate(last.session.date)}</span>`);
     }
     card.innerHTML=`
       <div class="log-ex-name">${escapeHTML(ex.name||'(unnamed)')}</div>
@@ -2195,11 +2197,32 @@ async function renderProgressView(isCurrent=()=>true){
   data.plan.workouts.forEach(w=>w.exercises.forEach(ex=>{if(ex.name) seen.set(ex.id,{name:ex.name,workoutName:w.name});}));
   sel.innerHTML='<option value="">Pick an exercise…</option>'+
     [...seen.entries()].map(([id,v])=>`<option value="${id}">${escapeHTML(v.name)} · ${escapeHTML(v.workoutName||'')}</option>`).join('');
+  // Open on the exercise trained most recently instead of an empty page.
+  const recent=data.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).flatMap(s=>s.logs||[]).find(l=>seen.has(l.exId)&&bestSet(l.sets||[]));
   if(prev && seen.has(prev)) sel.value=prev;
+  else if(recent) sel.value=recent.exId;
   sel.onchange=drawProgressChart;
   drawProgressChart();
   return true;
 }
+let progRange='cycle';
+document.getElementById('prog-range').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  progRange=b.dataset.range;
+  document.querySelectorAll('#prog-range button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  drawProgressChart();
+});
+// Plain meaning of a strength change for the person's own goal. A 1-rep max
+// worked out from reps is only accurate to a few percent.
+function strengthMeaning(points,goal){
+  if(points.length<3) return ['Not enough sessions yet','Log this exercise '+(3-points.length)+' more time'+(points.length===2?'':'s')+' to see a trend.'];
+  const size=Math.min(3,Math.floor(points.length/2)), mean=a=>a.reduce((x,p)=>x+p.e,0)/a.length;
+  const p=(mean(points.slice(-size))/mean(points.slice(0,size))-1)*100, pct=Math.abs(p).toFixed(0)+'%';
+  if(p>=3) return ['Getting stronger, up '+pct,goal==='loss'?'Strength going up while you lose weight is a good sign you are keeping muscle.':'Your training is working. Keep adding a rep or a little weight.'];
+  if(p>-3) return ['Holding steady',goal==='loss'?'Keeping your strength while losing weight is a good result.':'Try one more rep per set, or the next weight up, in your next session.'];
+  return ['Down '+pct,goal==='loss'?'Check your protein and sleep, and make sure you are not losing weight faster than 1% a week.':'Check your sleep and food, then repeat your last weight before adding more.'];
+}
+function shortDate(day){ return new Date(day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
 function drawProgressChart(){
   const exId=document.getElementById('prog-ex').value;
   const content=document.getElementById('prog-content');
@@ -2207,26 +2230,31 @@ function drawProgressChart(){
   // Same identity rules as the log page's "Last" — id first, then name — so the
   // chart and the log can never disagree about what counts as this exercise.
   const key=exKey(exNameIndex().get(exId)||'');
-  const points=[];
-  data.sessions.forEach(s=>{
+  const points=[], from=progRange==='cycle'?(readProgramStart()||'').slice(0,10):'';
+  let earlier=0, sets=data.sessions;
+  if(progRange==='all') sets=sets.concat(getCycleArchive().flatMap(a=>a.sessions||[]));
+  sets.forEach(s=>{
     const log=(s.logs||[]).find(l=>logIsExercise(l,exId,key));
+    if(log&&from&&s.date<from){ earlier++; return; }
     if(!log) return;
     const best=bestSet(log.sets), vol=totalVolume(log.sets);
     if(best) points.push({date:s.date,w:best.w,r:best.r,e:Math.round(best.e),vol});
   });
   points.sort((a,b)=>a.date.localeCompare(b.date));
-  if(points.length===0){content.innerHTML='<div class="empty-msg">No sessions logged for this exercise yet.</div>';return;}
+  if(points.length===0){content.innerHTML='<div class="empty-msg">'+(earlier?'Not trained in this cycle yet. Choose All time to see '+earlier+' earlier session'+(earlier===1?'':'s')+'.':'No sessions logged for this exercise yet.')+'</div>';return;}
   const pr=points.reduce((a,b)=>b.e>a.e?b:a);
-  const first=points[0], last=points[points.length-1];
-  const change=last.e-first.e;
+  const loaded=points.every(p=>p.w>0), unit=loaded?' kg':' reps';
+  let goal='loss'; try{ goal=JSON.parse(localStorage.getItem('progressLog2')||'{}').goalType||'loss'; }catch(_){}
+  const [title,note]=strengthMeaning(points,goal), color=name=>getComputedStyle(document.body).getPropertyValue('--app-'+name).trim();
   content.innerHTML=`
+    <h2 class="prog-title">${title}</h2><p class="prog-note">${note}</p>
     <div class="stat-row">
-      <div class="stat-card"><div class="stat-lbl">Best set</div><div class="stat-val">${pr.w}kg × ${pr.r}</div></div>
+      <div class="stat-card"><div class="stat-lbl">Best set</div><div class="stat-val">${pr.w>0?pr.w+' kg × ':''}${pr.r}${pr.w>0?'':' reps'}</div></div>
       <div class="stat-card"><div class="stat-lbl">Sessions</div><div class="stat-val">${points.length}</div></div>
-      <div class="stat-card"><div class="stat-lbl">Change</div><div class="stat-val" style="color:${change>0?'#2f9e57':change<0?'#cc0000':'#666'}">${change>0?'+':''}${change}kg</div></div>
+      <div class="stat-card"><div class="stat-lbl">${loaded?'Est. best single lift':'Most reps'}</div><div class="stat-val">${pr.e}${unit}</div></div>
     </div>
-    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;height:230px"><canvas id="progChart"></canvas></div>
-    <div style="font-size:11px;color:#666;margin-top:8px">Estimated 1-rep max per session (accounts for weight × reps).</div>`;
+    <div class="prog-canvas"><canvas id="progChart"></canvas></div>
+    <p class="prog-note">${loaded?'The line shows the most you could likely lift once, worked out from your best set each session. It is an estimate.':'The line shows the most reps in one set each session.'}</p>`;
   if(progChart){progChart.destroy();progChart=null;}
   if(typeof Chart==='undefined'){
     const loading=window.DevFitCharts?.whenReady(redrawVisibleTrainingChart);
@@ -2236,8 +2264,9 @@ function drawProgressChart(){
   }
   progChart=new Chart(document.getElementById('progChart'),{
     type:'line',
-    data:{labels:points.map(p=>p.date.slice(5)),datasets:[{label:'Est. 1RM (kg)',data:points.map(p=>p.e),borderColor:'#cc0000',backgroundColor:'rgba(204,0,0,0.12)',fill:true,tension:0.25,pointRadius:4,pointBackgroundColor:'#cc0000'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Est. 1RM '+points[c.dataIndex].e+'kg ('+points[c.dataIndex].w+'kg × '+points[c.dataIndex].r+' reps)'}}},scales:{y:{beginAtZero:false,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}},grid:{display:false}}}}
+    data:{labels:points.map(p=>new Date(p.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})),datasets:[{data:points.map(p=>p.e),borderColor:color('positive'),borderWidth:2,tension:0,pointRadius:4,pointBackgroundColor:color('positive'),pointBorderColor:color('surface'),pointBorderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const p=points[c.dataIndex];return p.w>0?p.w+' kg × '+p.r+', about '+p.e+' kg once':p.r+' reps';}}}},
+      scales:{x:{grid:{display:false},border:{display:false},ticks:{color:color('muted'),maxRotation:0,autoSkipPadding:16}},y:{grace:'10%',grid:{color:color('line')},border:{display:false},ticks:{color:color('muted'),maxTicksLimit:5,callback:v=>v+unit}}}}
   });
 }
 function redrawVisibleTrainingChart(){

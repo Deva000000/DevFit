@@ -620,6 +620,7 @@ html.nosplash #devfit-splash{display:none!important}
             </div>
             <div class="home-goal-togo" id="home-goal-togo" hidden><strong id="home-togo-value"></strong><small id="home-togo-label"></small></div>
           </div>
+          <a class="home-direction" id="home-direction" href="#progress"><span><strong id="home-direction-title"></strong><small id="home-direction-note"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
         </section>
         <section class="card home-checklist" aria-labelledby="home-checklist-title">
           <header><h2 id="home-checklist-title">Daily check-in</h2><span id="home-checklist-count" role="status"></span></header>
@@ -656,55 +657,51 @@ html.nosplash #devfit-splash{display:none!important}
 
   <!-- Profile opens this editor without moving or duplicating the existing program data bindings. -->
   <section class="card" id="program-goals-screen" aria-labelledby="program-goals-title" hidden>
-    <header><a class="df-flow-action" href="settings.html#program-settings-title">Back to Profile</a><h2 id="program-goals-title" tabindex="-1">Goals &amp; program</h2><p>Changes save as you edit. Existing logs are kept.</p></header>
-    <div class="setup-body">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-      <div>
-        <label for="startWeight" class="section-label" style="margin-bottom:5px;">Start weight (kg)</label>
-        <input style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;" id="startWeight" placeholder="e.g. 80" type="number" step="0.1" inputmode="decimal" onblur="saveProgramField(this);render()">
-      </div>
-      <div>
-        <label for="goalInput" class="section-label" style="margin-bottom:5px;">Target weight (kg)</label>
-        <input style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;" id="goalInput" placeholder="e.g. 70" type="number" step="0.1" inputmode="decimal" onblur="saveProgramField(this);render()">
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-      <div>
-        <label for="programDuration" class="section-label" style="margin-bottom:5px;">Program duration</label>
-        <select style="width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;cursor:pointer;" id="programDuration" onchange="changeProgramDuration()">
-          <option value="4">4 weeks</option>
-          <option value="8" selected>8 weeks</option>
-          <option value="12">12 weeks</option>
-          <option value="16">16 weeks</option>
-        </select>
-      </div>
-      <div>
-        <label for="programStart" class="section-label" style="margin-bottom:5px;">Program start (Monday)</label>
-        <input style="width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#f3f4f6;color:#555;outline:none;" id="programStart" type="date" readonly aria-readonly="true">
-      </div>
-    </div>
-    <div style="margin-bottom:10px;">
-      <label for="targetSteps" class="section-label" style="margin-bottom:5px;">Daily step goal</label>
-      <input style="width:100%;box-sizing:border-box;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 12px;border:1px solid #d1d5db;border-radius:var(--radius);background:#fff;color:#111;outline:none;" id="targetSteps" placeholder="10000" type="number" step="500" inputmode="numeric" onblur="saveProgramField(this);render()">
-    </div>
-    <div>
-      <label for="targetSleep" class="section-label" style="margin-bottom:5px;">Daily sleep goal (hours)</label>
-      <input id="targetSleep" class="program-sleep-input" placeholder="8" type="number" min="0.5" max="24" step="0.5" inputmode="decimal" onblur="if(this.validity.valid){saveProgramField(this);render();}">
-    </div>
-    <div>
-      <div class="section-label" style="margin-bottom:5px;">Goal type</div>
-      <div class="goal-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-        <button class="goal-btn" id="goal-loss" onclick="setGoal('loss')">Loss</button>
-        <button class="goal-btn" id="goal-gain" onclick="setGoal('gain')">Gain</button>
-        <button class="goal-btn" id="goal-maintain" onclick="setGoal('maintain')">Maintain</button>
-      </div>
-    </div>
-    <div class="program-managed">
-      <div class="program-managed-copy"><b id="program-managed-title">Weeks managed automatically</b><span id="program-managed-sub">Your program expands from its start date. Logged history is never removed.</span></div>
-      <button type="button" class="btn program-new" onclick="openNewProgram()">Start new program</button>
-    </div>
-    <a class="btn daily-editor-done" href="settings.html#program-settings-title">Done</a>
-    </div><!-- /setup-body -->
+    <header><a class="df-flow-action" href="settings.html#program-settings-title">Back to Profile</a><h2 id="program-goals-title" tabindex="-1">Goals &amp; plan</h2><p>Change what you need. Nothing is saved until you choose how to use it.</p></header>
+    <form class="plan-form" id="plan-form" novalidate>
+      <fieldset>
+        <legend>Your goal</legend>
+        <div class="plan-goals">
+          <button type="button" class="goal-btn" id="goal-loss" onclick="setGoal('loss')">Lose fat</button>
+          <button type="button" class="goal-btn" id="goal-gain" onclick="setGoal('gain')">Build muscle</button>
+          <button type="button" class="goal-btn" id="goal-maintain" onclick="setGoal('maintain')">Maintain</button>
+        </div>
+        <div class="plan-grid">
+          <label for="startWeight">Start weight (kg)<input id="startWeight" type="number" step="0.1" inputmode="decimal" placeholder="80"></label>
+          <label for="goalInput">Target weight (kg)<input id="goalInput" type="number" step="0.1" inputmode="decimal" placeholder="70"></label>
+          <label for="programDuration">Plan length<select id="programDuration"><option value="4">4 weeks</option><option value="8" selected>8 weeks</option><option value="12">12 weeks</option><option value="16">16 weeks</option></select></label>
+          <label for="programStart">Started (Monday)<input id="programStart" type="date" readonly aria-readonly="true"></label>
+        </div>
+        <p class="plan-guide" id="plan-guide" aria-live="polite"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Food per day</legend>
+        <div class="plan-grid plan-food">
+          <label for="plan-cal">Calories<input id="plan-cal" type="number" inputmode="numeric" min="0"></label>
+          <label for="plan-p">Protein (g)<input id="plan-p" type="number" inputmode="numeric" min="0"></label>
+          <label for="plan-c">Carbs (g)<input id="plan-c" type="number" inputmode="numeric" min="0"></label>
+          <label for="plan-f">Fat (g)<input id="plan-f" type="number" inputmode="numeric" min="0"></label>
+        </div>
+        <a class="df-flow-action" id="plan-calc" href="nutrition.html#nutrition-targets">Work it out for me</a>
+      </fieldset>
+      <fieldset>
+        <legend>Daily habits</legend>
+        <div class="plan-grid">
+          <label for="targetSteps">Steps<input id="targetSteps" type="number" step="500" inputmode="numeric" placeholder="7000"></label>
+          <label for="targetSleep">Sleep (hours)<input id="targetSleep" type="number" min="0.5" max="24" step="0.5" inputmode="decimal" placeholder="7"></label>
+        </div>
+      </fieldset>
+      <fieldset id="plan-choice">
+        <legend>How should we use this?</legend>
+        <label class="plan-option"><input type="radio" name="plan-use" value="current" checked><span><strong>Apply to current plan <em id="plan-tag-current">Suggested</em></strong><small id="plan-current-note"></small></span></label>
+        <label class="plan-option"><input type="radio" name="plan-use" value="cycle"><span><strong>Start a new cycle <em id="plan-tag-cycle" hidden>Suggested</em></strong><small id="plan-cycle-note"></small></span></label>
+        <label class="plan-now" id="plan-now-wrap" for="plan-now" hidden>Your weight now (kg)<input id="plan-now" type="number" step="0.1" inputmode="decimal"></label>
+      </fieldset>
+      <p class="plan-error" id="plan-error" role="alert"></p>
+      <button class="home-primary plan-save" id="plan-save" type="submit">Save to current plan</button>
+      <p class="plan-status" id="plan-status" role="status"></p>
+    </form>
+    <div class="program-managed-copy"><b id="program-managed-title"></b> <span id="program-managed-sub"></span></div>
   </section>
 
   </main>
@@ -719,6 +716,7 @@ html.nosplash #devfit-splash{display:none!important}
     <button type="button" data-sec="weekly" aria-pressed="false" onclick="showProgSection('weekly')">Weekly summary</button>
     <button type="button" data-sec="analytics" aria-pressed="false" onclick="showProgSection('analytics')">Trends</button>
   </nav>
+  <div id="progress-loading" class="card" role="status" aria-label="Loading your progress" hidden><i></i><i></i><i></i></div>
   <section id="progress-intro" class="card" hidden>
     <h2>Weekly summaries and trends</h2>
     <p>See how your weight, food and workouts change over time. This is part of DevFit Pro. Everything you log is still free in Daily Log.</p>
@@ -754,37 +752,43 @@ html.nosplash #devfit-splash{display:none!important}
   <!-- ===== WEEKLY SECTION ===== -->
   <div class="prog-section" id="sec-weekly">
 
+  <section class="card direction-card" id="direction-card" aria-labelledby="direction-title">
+    <span class="direction-eyebrow">Where you’re heading</span>
+    <h2 id="direction-title"></h2>
+    <p id="direction-detail"></p>
+    <div class="direction-path" id="direction-path" hidden><div class="direction-bar"><i id="direction-fill"></i></div>
+      <div class="direction-ends"><span id="direction-start"></span><span id="direction-now"></span><span id="direction-target"></span></div></div>
+    <p class="direction-next" id="direction-next"></p>
+    <a class="df-flow-action" href="#program-goals">Change goal or plan</a>
+  </section>
+
   <!-- TRUE PROGRESS SCORE (Pro) -->
-  <div class="pro-gate card">
-    <div class="section-label">True progress score — Week <span id="score-week-num">1</span></div>
-    <div class="score-read-guide" aria-label="How to read the weekly score">
-      <div><b>Score</b>The result for that signal this week.</div>
-      <div><b>Influence</b>Its fixed share in DevFit's overall score.</div>
-      <div><b>Baseline / wait</b>Saved correctly, but another week is needed for comparison.</div>
+  <div class="pro-gate card score-card">
+    <h2>Week <span id="score-week-num">1</span> score</h2>
+    <div class="score-top">
+      <canvas id="ring-overall" width="88" height="88" aria-hidden="true"></canvas>
+      <div><strong id="score-headline"></strong><p id="feedback-box"></p></div>
     </div>
-    <div class="score-big-wrap">
-      <div class="score-big-ring">
-        <canvas id="ring-overall" width="88" height="88"></canvas>
-        <div style="text-align:center;font-size:11px;color:var(--t2);margin-top:4px;">Overall</div>
-      </div>
-      <div class="score-breakdown" id="score-breakdown"></div>
-    </div>
+    <div class="score-breakdown" id="score-breakdown"></div>
     <details class="score-method" id="score-legend">
-      <summary>How DevFit calculates this score</summary>
+      <summary>How this is worked out</summary>
       <div class="score-method-body">
-        <b>Bodyweight:</b> median of at least 3 weigh-ins, compared with the previous sufficiently logged week. Week 1 sets the baseline rather than inventing progress. Guidance bands: loss 0.5–1%/week, lean gain 0.25–0.5%/week, maintain within ±0.5%/week.<br>
-        <b>Sleep:</b> the adult health consensus starts at 7 hours; DevFit awards full score at 7–9 hours, then reduces it outside that range. <b>Steps:</b> measured against your own saved daily goal because there is no universal daily step target: 100% of goal = 100 score, 85–99% = 85, 70–84% = 65, 50–69% = 40, below 50% = 20.<br>
-        <b>Weekly check-in:</b> DevFit's visible rubric converts the choice you make into a score. Overload: improved 100, better form 75, same 60, regressed 30. Diet: met 100, missed a few days 70, mostly missed 25. Stress: low 100, moderate 55, high 30. Body-fat direction: clear drop 100, slight drop 85, same 60, slight rise 35, clear rise 10.<br>
-        <b>Overall:</b> requires at least 3 signals and 40% coverage. Missing signals are excluded and the available influence weights are rebalanced proportionally.<br>
-        There is no single worldwide fitness-score standard. The percentages are DevFit's fixed, visible influence model—not medical percentages. Recognized reference ranges are used where they exist; personal goals are used where no universal standard exists. This is training guidance, not a medical assessment.
+        <p>The score is the average of five signals. Each one counts the same, and each one asks how closely this week met a published guideline. At least three signals are needed.</p>
+        <p><b>Weight pace:</b> your weekly middle weight over up to four weeks. Losing: 0.5–1% of your weight a week (Helms 2014, in line with the CDC’s 1–2 lb). Building muscle: 0.25–0.5% (Iraki 2019). Maintaining: within 3% (Stevens 2006).</p>
+        <p><b>Food:</b> finished days within 10% of your calorie target, and days that reached your protein. The 10% allowance is DevFit’s own.</p>
+        <p><b>Training:</b> strength training on 2 or more days, or 150 active minutes (WHO 2020).</p>
+        <p><b>Sleep:</b> nights of 7 hours or more (AASM and Sleep Research Society 2015).</p>
+        <p><b>Steps:</b> days that reached your own goal, or 7,000 if you have not set one (Lancet Public Health 2025).</p>
+        <p>There is no single worldwide fitness score. This one is a guide to your habits, not medical advice. The guidelines are for healthy adults. If you are under 18, pregnant or have a health condition, ask a doctor.</p>
       </div>
     </details>
-    <button class="wk-share-btn" id="wk-share-btn" type="button">Share Weekly Card</button>
+    <button class="wk-share-btn" id="wk-share-btn" type="button">Share weekly card</button>
   </div>
 
   <!-- WEEKLY CHECK-IN -->
-  <div class="card">
-    <div class="section-label">Weekly check-in — Week <span id="checkin-week-num">1</span></div>
+  <details class="setup-card">
+    <summary>Weekly notes <span>week <span id="checkin-week-num">1</span> · optional · not scored</span></summary>
+    <div class="setup-body">
     <div class="checkin-grid">
       <div>
         <div style="font-size:12px;font-weight:600;color:#ffffff;margin-bottom:6px;">Progressive overload</div>
@@ -835,7 +839,7 @@ html.nosplash #devfit-splash{display:none!important}
         </select>
       </div>
     </div>
-  </div>
+  </div></details>
 
   <!-- BODY MEASUREMENTS (collapsed by default — optional) -->
   <details class="setup-card">
@@ -896,7 +900,7 @@ html.nosplash #devfit-splash{display:none!important}
       </div>
     </div>
     <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:14px;line-height:1.7;text-align:left;max-width:290px;margin-left:auto;margin-right:auto;">
-      <div style="margin-bottom:5px;">✓ <b>True Progress Score</b> — one number from 7 signals when enough of the week is logged</div>
+      <div style="margin-bottom:5px;">✓ <b>True Progress Score</b> — one number from 5 measured signals, each tied to a published guideline</div>
       <div style="margin-bottom:5px;">✓ <b>Every week you've logged</b> — the whole timeline, not just this week</div>
       <div style="margin-bottom:5px;">✓ <b>Trend charts</b> — bodyweight &amp; score, so you see the direction early</div>
       <div style="margin-bottom:5px;">✓ <b>Training history</b> — every session + per-exercise progression</div>
@@ -908,14 +912,8 @@ html.nosplash #devfit-splash{display:none!important}
     <div style="font-size:11px;color:#94a3b8;margin-top:11px;line-height:1.55;">Pay by DuitNow QR from any bank or e-wallet · activated within 24 hours</div>
   </div>
 
-  <!-- FEEDBACK (Pro) -->
-  <div class="pro-gate card">
-    <div class="section-label">Weekly analysis</div>
-    <div class="feedback-box" id="feedback-box">Set a goal and enter data above to see analysis.</div>
-  </div>
-
   <!-- CHART 1: BODYWEIGHT (Pro) -->
-  <div class="pro-gate" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px;">
+  <div class="pro-gate card trend-card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
       <div style="font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:700;color:#111111;">Bodyweight (kg)</div>
       <select id="bw-chart-range" onchange="updateChart()" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 10px;border:1px solid #d1d5db;border-radius:20px;background:#f8fafc;color:#333;cursor:pointer;outline:none;"></select>
@@ -926,49 +924,9 @@ html.nosplash #devfit-splash{display:none!important}
   </div>
 
   <!-- CHART 2: PROGRESS SCORE (Pro) -->
-  <div class="pro-gate" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px;">
+  <div class="pro-gate card trend-card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-      <div style="font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:700;color:#111111;">Progress Score (%)</div>
-      <select id="score-chart-range" onchange="updateChart()" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 10px;border:1px solid #d1d5db;border-radius:20px;background:#f8fafc;color:#333;cursor:pointer;outline:none;"></select>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px;">
-      <div style="background:#f8fafc;border-radius:8px;padding:7px 8px;">
-        <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:2px;">Bodyweight 17%</div>
-        <div style="font-size:9px;color:#666;">Direction vs goal<br>+ recomp credit</div>
-      </div>
-      <div style="background:#f8fafc;border-radius:8px;padding:7px 8px;">
-        <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:2px;">Body fat 10%</div>
-        <div style="font-size:9px;color:#666;">↓↓=100 · ↓=85 · →=60<br>↑=35 · ↑↑=10 · Optional</div>
-      </div>
-      <div style="background:#f8fafc;border-radius:8px;padding:7px 8px;">
-        <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:2px;">Overload 22%</div>
-        <div style="font-size:9px;color:#666;">Improved=100 · Form=75<br>Same=60 · Regressed=30</div>
-      </div>
-      <div style="background:#f8fafc;border-radius:8px;padding:7px 8px;">
-        <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:2px;">Diet 23%</div>
-        <div style="font-size:9px;color:#666;">Met=100 · Few miss=70<br>Binge=25</div>
-      </div>
-      <div style="background:#f8fafc;border-radius:8px;padding:7px 8px;">
-        <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:2px;">Sleep 10%</div>
-        <div style="font-size:9px;color:#666;">7–9h=100 · 6–7h=75<br>9–10h=85 · 10h+=65 · &lt;5h=20</div>
-      </div>
-      <div style="background:#f8fafc;border-radius:8px;padding:7px 8px;">
-        <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:2px;">Steps 10%</div>
-        <div style="font-size:9px;color:#666;">100% of your goal=100<br>85%=85 · 70%=65 · 50%=40</div>
-      </div>
-      <div style="background:#f8fafc;border-radius:8px;padding:7px 8px;">
-        <div style="font-size:10px;font-weight:700;color:#111;margin-bottom:2px;">Stress 8%</div>
-        <div style="font-size:9px;color:#666;">Low=100 · Moderate=55<br>High=30</div>
-      </div>
-      <div style="background:#fff7ed;border-radius:8px;padding:7px 8px;border:1px dashed #fb923c;">
-        <div style="font-size:10px;font-weight:700;color:#9a3412;margin-bottom:2px;">Recomp rule</div>
-        <div style="font-size:9px;color:#9a3412;">If BF drops while weight stalls, the weight signal receives recomp credit</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:14px;margin-bottom:8px;font-size:11px;color:#555;">
-      <span><span style="width:9px;height:9px;border-radius:50%;background:#2f9e57;display:inline-block;margin-right:4px;vertical-align:middle;"></span>75-100% Great</span>
-      <span><span style="width:9px;height:9px;border-radius:50%;background:#c6902f;display:inline-block;margin-right:4px;vertical-align:middle;"></span>50-74% Okay</span>
-      <span><span style="width:9px;height:9px;border-radius:50%;background:#cc0000;display:inline-block;margin-right:4px;vertical-align:middle;"></span>0-49% Low</span>
+      <div style="font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:700;color:#111111;">Weekly score</div>
     </div>
     <div id="progress-summary" style="font-size:12px;color:#666666;margin-bottom:10px;min-height:16px;"></div>
     <div id="score-canvas-wrap" style="position:relative;height:200px;"><canvas id="progressChart"></canvas></div>
@@ -1116,47 +1074,6 @@ html.nosplash #devfit-splash{display:none!important}
 </div>
 
 <!-- START A NEW PROGRAM — previous program remains read-only in history -->
-<div class="onb-overlay" id="new-program-overlay" role="dialog" aria-modal="true" aria-labelledby="new-program-title">
-  <div class="onb-card">
-    <div class="onb-top">
-      <img class="onb-logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
-      <div class="onb-brand"><span class="d">DEV</span><span class="f">FIT</span></div>
-    </div>
-    <div class="onb-eyebrow">Program transition</div>
-    <div class="onb-h" id="new-program-title">Start a new program</div>
-    <div class="onb-p">Your current program and every logged day will stay in Program History. The new timeline begins cleanly at Week 1.</div>
-    <div class="onb-row">
-      <div class="onb-field">
-        <label class="onb-label" for="np-start">Start date</label>
-        <input class="onb-input" id="np-start" type="date">
-      </div>
-      <div class="onb-field">
-        <label class="onb-label" for="np-duration">Length</label>
-        <select class="onb-select" id="np-duration"><option value="4">4 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option><option value="16">16 weeks</option></select>
-      </div>
-    </div>
-    <div class="onb-row">
-      <div class="onb-field">
-        <label class="onb-label" for="np-start-weight">Current weight</label>
-        <div class="onb-suffix"><input class="onb-input" id="np-start-weight" type="number" inputmode="decimal" step="0.1"><span>kg</span></div>
-      </div>
-      <div class="onb-field">
-        <label class="onb-label" for="np-goal-weight">Target weight</label>
-        <div class="onb-suffix"><input class="onb-input" id="np-goal-weight" type="number" inputmode="decimal" step="0.1"><span>kg</span></div>
-      </div>
-    </div>
-    <div class="onb-field">
-      <label class="onb-label" for="np-goal-type">Goal</label>
-      <select class="onb-select" id="np-goal-type"><option value="loss">Lose fat</option><option value="gain">Build muscle</option><option value="maintain">Maintain</option></select>
-    </div>
-    <div class="onb-err" id="np-error"></div>
-    <div class="onb-nav">
-      <button class="onb-btn ghost" type="button" onclick="closeNewProgram()">Cancel</button>
-      <button class="onb-btn primary" type="button" onclick="createNewProgram()">Start Week 1</button>
-    </div>
-  </div>
-</div>
-
 
 <script>
 // LOGIN CHECK — signed-token gate (devfit-auth.js). Redirects when there's no
@@ -1324,7 +1241,8 @@ function populateProgramInputs(){
     programStart:appData.programStart||ymd(programStartDate())};
   Object.keys(fields).forEach(id=>{
     const el=document.getElementById(id);
-    if(el && (id==='programStart' || document.activeElement!==el)) el.value=fields[id];
+    // A sync must never overwrite changes that are still being typed.
+    if(el && (id==='programStart' || (document.activeElement!==el && !(typeof planDirty!=='undefined'&&planDirty)))) el.value=fields[id];
   });
 }
 function saveProgramField(el){
@@ -1420,41 +1338,140 @@ function save(){
   return true;
 }
 
-function setGoal(type){ appData.goalType=type; save(); render(); }
+function setGoal(type){ planGoal=type; planDirty=true; renderGoalBtns(); renderPlan(); }
 function latestLoggedWeight(){
   for(let w=(appData.bw||[]).length-1;w>=0;w--) for(let d=6;d>=0;d--){
     const n=parseFloat(appData.bw[w]&&appData.bw[w][d]); if(isFinite(n)&&n>0) return n;
   }
   const sw=parseFloat(appData.startWeight); return isFinite(sw)?sw:'';
 }
-function openNewProgram(){
-  const ov=document.getElementById('new-program-overlay'); if(!ov)return;
-  document.getElementById('np-start').value=ymd(mondayOf(new Date()));
-  document.getElementById('np-duration').value=appData.programDuration||'8';
-  document.getElementById('np-start-weight').value=latestLoggedWeight();
-  document.getElementById('np-goal-weight').value=appData.goal||'';
-  document.getElementById('np-goal-type').value=appData.goalType||'loss';
-  document.getElementById('np-error').textContent='';
-  ov.classList.add('show');
+// ---------- GOALS & PLAN ----------
+// One draft for goal, food and habits. The person then decides whether it
+// belongs to this plan or begins a new cycle, so a new target is never
+// compared with days that were logged under the old one.
+let planDirty=false, planGoal=null, planTouched=false;
+const planEl=id=>document.getElementById(id);
+const PLAN_DRAFT='devfit_planDraft';
+function planAccount(){ try{ return JSON.parse(localStorage.getItem('devfit_user')||'{}').email||''; }catch(_){ return ''; } }
+function planNutrition(){ return JSON.parse(localStorage.getItem('devfitNutritionV2')||'{}')||{}; }
+function planToday(){ return DevFitDaily.localDay(); }
+function planWeek(){ return Math.max(0,DevFitProgress.calendarWeekIndex(appData.programStart||ymd(programStartDate()),new Date())); }
+function readPlan(){
+  const v=id=>planEl(id).value.trim();
+  return {goalType:planGoal||appData.goalType||'loss',startWeight:v('startWeight'),goal:v('goalInput'),programDuration:v('programDuration'),
+    targetSteps:v('targetSteps'),targetSleep:v('targetSleep'),food:Object.fromEntries(['cal','p','c','f'].map(k=>[k,v('plan-'+k)===''?'':Number(v('plan-'+k))]))};
 }
-function closeNewProgram(){ const ov=document.getElementById('new-program-overlay'); if(ov)ov.classList.remove('show'); }
-function createNewProgram(){
-  const sw=parseFloat(document.getElementById('np-start-weight').value), gw=parseFloat(document.getElementById('np-goal-weight').value);
-  const gt=document.getElementById('np-goal-type').value, err=document.getElementById('np-error');
-  if(!isFinite(sw)||sw<25||sw>400){err.textContent='Enter your current weight in kg.';return;}
-  if(gt!=='maintain'&&(!isFinite(gw)||gw<25||gw>400)){err.textContent='Enter a valid target weight in kg.';return;}
-  if(gt==='loss'&&gw>=sw){err.textContent='For fat loss, the target must be below your current weight.';return;}
-  if(gt==='gain'&&gw<=sw){err.textContent='For muscle gain, the target must be above your current weight.';return;}
-  const opts={start:document.getElementById('np-start').value,duration:document.getElementById('np-duration').value,
-    startWeight:String(sw),goal:gt==='maintain'?String(sw):String(gw),goalType:gt,targetSteps:appData.targetSteps||'',targetSleep:appData.targetSleep||''};
-  appData=DevFitProgress.startProgram(appData,opts); totalWeeks=appData.bw.length; currentWeek=0;
-  ['startWeight','goalInput','programDuration','programStart'].forEach(id=>{const el=document.getElementById(id);if(el){const map={startWeight:appData.startWeight,goalInput:appData.goal,programDuration:appData.programDuration,programStart:appData.programStart};el.value=map[id];}});
-  closeNewProgram(); save(); renderGoalBtns(); renderTabs(); render();
+function openPlan(){
+  if(planDirty) return;
+  planGoal=null; planTouched=false;
+  populateProgramInputs();
+  let food={}; try{ food=planNutrition().targets||{}; }catch(_){}
+  ['cal','p','c','f'].forEach(k=>{ planEl('plan-'+k).value=food[k]??''; });
+  planEl('plan-now').value=latestLoggedWeight();
+  planEl('plan-status').textContent=planEl('plan-error').textContent='';
+  document.querySelector('[name="plan-use"][value="current"]').checked=true;
+  // Coming back from the calculator: continue the same draft.
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(PLAN_DRAFT)||'null');
+    sessionStorage.removeItem(PLAN_DRAFT);
+    if(draft&&draft.who===planAccount()){
+      const d=draft.plan||{}; planGoal=d.goalType||null; planDirty=true;
+      for(const [id,k] of [['startWeight','startWeight'],['goalInput','goal'],['programDuration','programDuration'],['targetSteps','targetSteps'],['targetSleep','targetSleep']]) if(d[k]) planEl(id).value=d[k];
+      ['cal','p','c','f'].forEach(k=>{ const n=(d.food||{})[k]; if(n!==undefined&&n!=='') planEl('plan-'+k).value=n; });
+    }
+  }catch(_){}
+  renderGoalBtns(); renderPlan();
 }
+function renderPlan(){
+  const plan=readPlan(), now=Number(planEl('plan-now').value)||Number(latestLoggedWeight())||0, start=Number(plan.startWeight)||now;
+  // A different goal needs a new baseline; new habits or calories do not.
+  const suggest=plan.goalType!==(appData.goalType||'loss')&&appData.startWeight?'cycle':'current';
+  if(!planTouched) document.querySelector('[name="plan-use"][value="'+suggest+'"]').checked=true;
+  planEl('plan-tag-current').hidden=suggest!=='current'; planEl('plan-tag-cycle').hidden=suggest!=='cycle';
+  const cycle=document.querySelector('[name="plan-use"]:checked').value==='cycle';
+  planEl('plan-now-wrap').hidden=!cycle;
+  planEl('plan-current-note').textContent='You stay on week '+(planWeek()+1)+'. Past days keep the targets they had.';
+  planEl('plan-cycle-note').textContent='Back to week 1'+(now?' from '+now+' kg':'')+'. Your old plan and logs are kept in Program history.';
+  planEl('plan-save').textContent=cycle?'Start new cycle':'Save to current plan';
+  planEl('goalInput').closest('label').firstChild.textContent=plan.goalType==='maintain'?'Weight to keep (kg)':'Target weight (kg)';
+  const guide=DevFitDaily.goalDirection({goalType:plan.goalType,goal:plan.goal,startWeight:now||start,bw:cycle?[]:appData.bw},ymd(programStartDate()),planToday());
+  let text='';
+  if(plan.goalType==='maintain') text='Within 3% of this weight counts as maintaining.';
+  else if(guide.guideWeeks) text=DevFitDaily.explainDirection(guide,planToday(),false).detail;
+  let ht=0; try{ ht=Number((planNutrition().calc||{}).ht)/100; }catch(_){}
+  if(ht>1&&Number(plan.goal)>0&&Number(plan.goal)/(ht*ht)<18.5) text='For your height this target is below the healthy weight range (BMI 18.5). Please check it with a doctor.';
+  planEl('plan-guide').textContent=text;
+}
+function planProblem(plan,cycle){
+  const sw=Number(cycle?planEl('plan-now').value:plan.startWeight), gw=Number(plan.goal), cal=Number(plan.food.cal);
+  if(!(sw>=25&&sw<=400)) return cycle?'Enter your weight now in kg.':'Enter your start weight in kg.';
+  if(plan.goalType!=='maintain'){
+    if(!(gw>=25&&gw<=400)) return 'Enter your target weight in kg.';
+    if(plan.goalType==='loss'&&gw>=sw) return 'To lose fat, the target must be below '+sw+' kg.';
+    if(plan.goalType==='gain'&&gw<=sw) return 'To build muscle, the target must be above '+sw+' kg.';
+  }
+  if(plan.food.cal!==''&&!(cal>=800&&cal<=10000)) return 'Enter daily calories from 800 to 10,000. Going under 800 needs medical supervision.';
+  if(['p','c','f'].some(k=>plan.food[k]!==''&&!(plan.food[k]>=0&&plan.food[k]<=2000))) return 'Check your protein, carbs and fat.';
+  if(plan.targetSteps!==''&&!(Number(plan.targetSteps)>0&&Number(plan.targetSteps)<=100000)) return 'Check your step goal.';
+  if(plan.targetSleep!==''&&!(Number(plan.targetSleep)>=.5&&Number(plan.targetSleep)<=24)) return 'Check your sleep goal.';
+  return '';
+}
+function savePlan(event){
+  event?.preventDefault();
+  if(loadFailed) return;
+  const plan=readPlan(), cycle=document.querySelector('[name="plan-use"]:checked').value==='cycle';
+  const problem=planProblem(plan,cycle);
+  planEl('plan-error').textContent=problem;
+  planEl('plan-status').textContent='';
+  if(problem) return;
+  try{
+    const nutrition=planNutrition(), before=JSON.stringify(nutrition.targets||{});
+    DevFitDaily.noteTargets(nutrition,plan.food,planToday());
+    if(JSON.stringify(nutrition.targets||{})!==before){
+      localStorage.setItem('devfitNutritionV2',JSON.stringify(nutrition));
+      if(typeof DevFitDB!=='undefined') DevFitDB.cloudSave('nutrition',nutrition);
+    }
+  }catch(_){ planEl('plan-error').textContent='Your food targets could not be saved on this device. Free up some storage and try again.'; return; }
+  if(plan.goalType==='maintain'&&!plan.goal) plan.goal=cycle?planEl('plan-now').value:plan.startWeight;
+  if(cycle){
+    const now=String(Number(planEl('plan-now').value)), week=planWeek(), today=(new Date().getDay()+6)%7;
+    const row=key=>((appData[key]||[])[week]||[]).slice(), kept={bw:row('bw'),steps:row('steps'),sleep:row('sleep')};
+    appData=DevFitProgress.startProgram(appData,{start:ymd(mondayOf(new Date())),duration:plan.programDuration,startWeight:now,
+      goal:plan.goal,goalType:plan.goalType,targetSteps:plan.targetSteps,targetSleep:plan.targetSleep});
+    // This week's entries belong to the new week 1 too, on their real days.
+    if(!kept.bw.some(v=>v!==''&&v!=null)){ kept.bw=Array(7).fill(''); kept.bw[today]=now; }
+    for(const key of ['bw','steps','sleep']) if(kept[key].length===7) appData[key][0]=kept[key];
+    currentWeek=0;
+  }else{
+    // Weeks already lived are still read against the step goal they had.
+    if(plan.targetSteps!==String(appData.targetSteps||'')){
+      const old=Number(appData.targetSteps)||7000;
+      (appData.weeklyCheckin||[]).forEach((ci,w)=>{ if(ci&&w<planWeek()&&!ci.stepGoal) ci.stepGoal=old; });
+    }
+    for(const key of ['goalType','goal','startWeight','targetSteps','targetSleep','programDuration']) appData[key]=plan[key];
+    appData=DevFitProgress.ensureTimeline(appData,parseInt(plan.programDuration,10)||8);
+  }
+  totalWeeks=appData.bw.length;
+  if(!save()) return;
+  planDirty=false; planGoal=null; planTouched=false;
+  openPlan(); renderTabs(); render();
+  planEl('plan-status').textContent=cycle?'New cycle started. This is week 1.':'Saved to your current plan.';
+}
+planEl('plan-form').addEventListener('input',event=>{
+  if(event.target.name==='plan-use') planTouched=true; else planDirty=true;
+  planEl('plan-status').textContent='';
+  renderPlan();
+});
+planEl('plan-form').addEventListener('submit',savePlan);
+planEl('plan-calc').addEventListener('click',()=>{
+  if(!planDirty) return;
+  const plan=readPlan(); delete plan.food;
+  try{ sessionStorage.setItem(PLAN_DRAFT,JSON.stringify({who:planAccount(),plan})); }catch(_){}
+});
 function renderGoalBtns(){
   ['loss','gain','maintain'].forEach(t=>{
     const b=document.getElementById('goal-'+t);
-    if(b) b.className='goal-btn'+(appData.goalType===t?' active-'+t:'');
+    if(b){ const on=(planGoal||appData.goalType)===t; b.className='goal-btn'+(on?' active-'+t:''); b.setAttribute('aria-pressed',String(on)); }
   });
 }
 
@@ -1468,8 +1485,8 @@ function renderProgramHistory(){
   const list=document.getElementById('program-history-list'); if(!list)return;
   const programs=(appData.programs||[]).slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
   const title=document.getElementById('program-managed-title'), sub=document.getElementById('program-managed-sub');
-  if(title) title.textContent='Weeks managed automatically · '+totalWeeks+' available';
-  if(sub) sub.textContent=(programs.length>1?(programs.length-1)+' previous program'+(programs.length===2?'':'s')+' preserved. ':'')+'Start a new program when your goal or training phase changes.';
+  if(title) title.textContent=totalWeeks+' weeks in this plan.';
+  if(sub) sub.textContent=(programs.length>1?(programs.length-1)+' previous program'+(programs.length===2?'':'s')+' preserved. ':'')+'Start a new cycle when your goal changes.';
   if(!programs.length){list.innerHTML='<div style="font-size:12px;color:#777">Your completed programs will appear here.</div>';return;}
   list.innerHTML=programs.map(p=>{
     const vals=[];(p.bw||[]).forEach(r=>(r||[]).forEach(v=>{const n=parseFloat(v);if(isFinite(n)&&n>0)vals.push(n);}));
@@ -1510,14 +1527,6 @@ function renderTabs(){
   document.getElementById('week-caption').textContent='Week '+(currentWeek+1);
   document.getElementById('week-range').textContent=dateSpan(currentWeek);
   populateRangeDropdowns();
-}
-
-function changeProgramDuration(){
-  const el=document.getElementById('programDuration');
-  appData.programDuration=el&&el.value?el.value:(appData.programDuration||'8');
-  if(typeof DevFitProgress!=='undefined') appData=DevFitProgress.ensureTimeline(appData,parseInt(appData.programDuration,10)||8);
-  totalWeeks=appData.bw.length;
-  save(); renderTabs(); render();
 }
 
 // ---------- DevFit scoring v2 ----------
@@ -1699,41 +1708,6 @@ function setBF(dir){
 // overloadScore / bfScore / dietScore / stressScore / bwScore / calcTrueScore
 // are defined in shared scoring.js (loaded in <head>) — single source of truth.
 // ---------- end scoring v2 ----------
-
-// Recovery / readiness — combines the three physiological drivers used in
-// sports-science readiness models:
-//   • Sleep  (vs the 7–9 h optimal band)        — weight 50
-//   • Stress (subjective perceived stress)       — weight 30
-//   • Training load balance (ACWR)               — weight 20
-// ACWR = acute (last 7 days) : chronic (last 28 days avg) workload ratio. The
-// research "sweet spot" is ~0.8–1.3; spikes >1.5 raise injury risk and lower
-// readiness (Gabbett 2016). This makes recovery respond to over/under-training,
-// not just last night's sleep.
-function trainingLoadScore(){
-  const acute = sessionsInLastDays(7).length;          // sessions this week
-  const chronic = sessionsInLastDays(28).length / 4;   // 4-week weekly average
-  if(chronic <= 0) return acute>0 ? 0.85 : null;       // not enough history yet
-  const acwr = acute / chronic;
-  if(acwr >= 0.8 && acwr <= 1.3) return 1.0;            // optimal
-  if(acwr > 1.3 && acwr <= 1.5) return 0.7;             // ramping up
-  if(acwr > 1.5) return 0.4;                            // spike → fatigue/injury risk
-  if(acwr >= 0.5) return 0.85;                          // slightly under
-  return 0.75;                                          // well under / detraining
-}
-function calcRecoveryScore(w){
-  // Same out-of-range week protection as calcTrueScore — see avg() in scoring.js.
-  const ci=(appData.weeklyCheckin||[])[w]||freshCheckin();
-  const sleepAvg=avg((appData.sleep||[])[w]);
-  const sl=sleepScore(sleepAvg);
-  const ss=stressScore(ci.stress);
-  const ld=trainingLoadScore();
-  if(sl===null&&ss===null&&ld===null) return null;
-  let s=0,wt=0;
-  if(sl!==null){s+=sl*50;wt+=50;}
-  if(ss!==null){s+=ss*30;wt+=30;}
-  if(ld!==null){s+=ld*20;wt+=20;}
-  return wt? Math.round(s/wt) : null;
-}
 
 // ----- Workout / muscle-group analysis (for the front dashboard) -----
 function sessionsInLastDays(n){
@@ -2018,7 +1992,8 @@ function showProgressDestination(moveFocus=false){
   document.querySelectorAll('.history-destinations a').forEach(a=>{
     if(a.hash===hash)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
-  document.getElementById('progress-intro').hidden=destination!=='progress';
+  document.getElementById('progress-intro').hidden=destination!=='progress'||isPro();
+  document.getElementById('progress-loading').hidden=destination!=='progress'||!isPro();
   document.title='DevFit — '+({settings:"Goals & program",home:'Home',log:'Daily Log',progress:'Daily Log · Progress'}[destination]);
   // Invalidate any entitlement check that was in flight when leaving Progress.
   showProgSection('daily');
@@ -2027,6 +2002,7 @@ function showProgressDestination(moveFocus=false){
     try{ saved=localStorage.getItem('devfit_progSection'); }catch(_){}
     showProgSection(saved==='analytics'?'analytics':'weekly');
   }
+  if(destination==='settings')openPlan();
   if(moveFocus){
     window.scrollTo(0,0);
     const heading=destination==='settings'?document.getElementById('program-goals-title')
@@ -2075,17 +2051,8 @@ function bindMeasurements(){
 
 function renderExtraCards(){
   const streak=calcTrainingStreak();
-  const recovery=calcRecoveryScore(currentWeek);
   const streakEl=document.getElementById('streak-count');
-  const recovEl=document.getElementById('recovery-score');
   if(streakEl) streakEl.textContent=streak;
-  if(recovEl){
-    recovEl.textContent=recovery!==null?recovery+'%':'—';
-    const color=recovery===null?'#aaa':recovery>=75?'#2f9e57':recovery>=50?'#c6902f':'#cc0000';
-    recovEl.style.color=color;
-  }
-  const recovSub=document.getElementById('recovery-sub');
-  if(recovSub) recovSub.textContent = recovery===null ? 'log sleep & stress' : (recovery>=75?'well recovered':recovery>=50?'recovering':'rest needed');
 
   // Muscle focus — groups in the plan not trained in 3+ days
   const focusEl=document.getElementById('muscle-focus');
@@ -2114,63 +2081,54 @@ function renderExtraCards(){
   }
 }
 
-function drawRingBig(id, score, color){
+function appColor(name){ return getComputedStyle(document.body).getPropertyValue('--app-'+name).trim()||'#888'; }
+function drawRingBig(id, score){
   const c=document.getElementById(id); if(!c) return;
-  const ctx=c.getContext('2d');
-  // Render at device pixel ratio so the ring is crisp on retina screens (was blurry)
-  const SIZE=88, dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
-  if(c.width!==Math.round(SIZE*dpr)){ c.width=Math.round(SIZE*dpr); c.height=Math.round(SIZE*dpr); }
-  c.style.width=SIZE+'px'; c.style.height=SIZE+'px';
+  const ctx=c.getContext('2d'), SIZE=88, dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
+  c.width=c.height=Math.round(SIZE*dpr); c.style.width=c.style.height=SIZE+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const r=36,cx=44,cy=44;
-  ctx.clearRect(0,0,88,88);
-  const segments=[
-    {from:0,   to:0.5,  color:'rgba(239,68,68,0.15)'},
-    {from:0.5, to:0.75, color:'rgba(245,158,11,0.15)'},
-    {from:0.75,to:1,    color:'rgba(22,163,74,0.15)'}
-  ];
-  segments.forEach(s=>{
-    ctx.beginPath();
-    ctx.arc(cx,cy,r,-Math.PI/2+s.from*Math.PI*2,-Math.PI/2+s.to*Math.PI*2);
-    ctx.strokeStyle=s.color; ctx.lineWidth=8; ctx.stroke();
-  });
-  if(score!==null&&score>0){
-    const pct=score/100;
-    const ringColor=score>=75?'#2f9e57':score>=50?'#c6902f':'#cc0000';
-    ctx.beginPath();
-    ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+pct*Math.PI*2);
-    ctx.strokeStyle=ringColor; ctx.lineWidth=8; ctx.lineCap='round'; ctx.stroke();
-  }
-  ctx.fillStyle=score!==null&&score>=75?'#2f9e57':score!==null&&score>=50?'#c6902f':'#cc0000';
-  ctx.font='bold 16px "DM Sans",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(score!==null?score+'%':'—',cx,cy);
-  const zone=score===null?'':score>=75?'GREAT':score>=50?'OKAY':'LOW';
-  ctx.fillStyle='#aaaaaa'; ctx.font='8px DM Sans,sans-serif';
-  ctx.fillText(zone,cx,cy+18);
+  ctx.lineWidth=6; ctx.lineCap='round';
+  const arc=(to,color)=>{ ctx.beginPath(); ctx.arc(44,44,38,-Math.PI/2,-Math.PI/2+to*Math.PI*2); ctx.strokeStyle=color; ctx.stroke(); };
+  arc(1,appColor('line'));
+  if(score>0) arc(score/100,appColor('positive'));
+  ctx.fillStyle=appColor('ink'); ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='500 22px -apple-system,system-ui,sans-serif';
+  ctx.fillText(score===null?'—':String(score),44,45);
 }
-
+const SCORE_ADVICE={bw:'Compare your food log with your calorie target.',diet:'Plan one meal ahead so you land near your targets.',
+  training:'Put two strength days in your week.',sleep:'Try going to bed 30 minutes earlier.',steps:'Add a 10-minute walk after a meal.'};
 function renderScoreSection(){
-  const {overall,scores,coverage,confidence,signalCount}=calcTrueScore(currentWeek);
+  const {overall,scores,signalCount}=calcTrueScore(currentWeek);
   document.getElementById('score-week-num').textContent=currentWeek+1;
-  setTimeout(()=>drawRingBig('ring-overall',overall,null),50);
-
-  let html='';
-  Object.entries(scores).forEach(([key,s])=>{
-    const baseline=key==='bw'&&s.val===null&&String(s.status||'').startsWith('Baseline set:');
-    const waiting=s.val===null&&s.status&&s.status!=='Not logged'&&!baseline;
-    const pct=s.val!==null?s.val:(baseline?100:0);
-    const barColor=baseline?'#64748b':waiting?'#94a3b8':pct>=75?'#2f9e57':pct>=50?'#c6902f':'#cc0000';
-    const zone=s.val===null?(s.status||'Not logged'):pct>=75?'Great':pct>=50?'Okay':'Low';
-    const display=s.val!==null?pct+'%':baseline?'SET':waiting?'WAIT':'—';
-    html+='<div class="score-bar-row">'+
-      '<div class="score-bar-label">'+s.label+'<span class="score-influence">Influence '+s.weight+'%</span></div>'+
-      '<div class="score-bar-track"><div class="score-bar-fill" style="width:'+pct+'%;background:'+barColor+'"></div></div>'+
-      '<div class="score-bar-pct" style="color:'+barColor+';">'+display+'</div>'+
-      '</div>'+
-      '<div class="score-status">'+zone+'</div>';
-  });
-  html+='<div style="margin-top:9px;padding:9px 11px;border-radius:9px;background:#17171a;border:1px solid #303036;font-size:10px;color:#aaa;display:flex;justify-content:space-between;gap:10px"><span>Data coverage · '+signalCount+'/7 signals</span><strong style="color:#fff">'+coverage+'% · '+confidence+'</strong></div>';
-  document.getElementById('score-breakdown').innerHTML=html;
+  setTimeout(()=>drawRingBig('ring-overall',overall),50);
+  document.getElementById('score-headline').textContent=overall===null?'Not enough logged yet':overall+'% of the guidelines met';
+  const before=currentWeek>0?calcTrueScore(currentWeek-1).overall:null;
+  const known=Object.entries(scores).filter(([,s])=>s.val!==null), low=known.sort((a,b)=>a[1].val-b[1].val)[0];
+  document.getElementById('feedback-box').textContent=overall===null?signalCount+' of the 3 signals needed so far. '+(before===null?'Keep logging this week.':'Last week was '+before+'%.'):
+    low[1].val>=100?'Every signal you logged is on target. Keep it the same.':'Focus on '+low[1].label.toLowerCase()+' next. '+SCORE_ADVICE[low[0]];
+  document.getElementById('score-breakdown').innerHTML=Object.values(scores).map(s=>
+    '<div class="score-row"'+(s.val===null?' data-empty':s.val>=100?' data-met':'')+'><div><strong>'+esc(s.label)+'</strong><span>'+(s.val===null?'—':s.val+'%')+'</span></div>'+
+    '<div class="score-bar-track" aria-hidden="true"><i style="width:'+(s.val||0)+'%"></i></div><small>'+esc(s.status)+'</small></div>').join('');
+}
+function renderDirection(){
+  const day=DevFitDaily.localDay(), start=ymd(programStartDate()), pro=isPro();
+  const d=DevFitDaily.goalDirection(appData,start,day), words=DevFitDaily.explainDirection(d,day,pro);
+  const text=(id,value)=>{ document.getElementById(id).textContent=value; };
+  const link=document.getElementById('home-direction');
+  link.href=d.state==='setup'?'#program-goals':'#progress';
+  link.dataset.tone=words.tone;
+  // The empty card already has its own "Set weight goal" button.
+  link.hidden=d.state==='setup';
+  text('home-direction-title',words.title); text('home-direction-note',d.weeks||d.state==='collecting'||!pro?words.detail:words.next);
+  document.getElementById('direction-card').dataset.tone=words.tone;
+  text('direction-title',words.title); text('direction-detail',words.detail); text('direction-next',words.next);
+  const g=DevFitDaily.weightGoal(appData,start,day), path=document.getElementById('direction-path');
+  path.hidden=g.percent===null;
+  if(g.percent!==null){
+    const kg=v=>DevFitDaily.formatMetric('bw',v)+' kg';
+    document.getElementById('direction-fill').style.width=g.percent+'%';
+    text('direction-start','Start '+kg(g.baseline)); text('direction-now',g.percent+'% there'); text('direction-target','Target '+kg(g.target));
+  }
 }
 
 let progressSelection=0;
@@ -2184,7 +2142,11 @@ async function showProgSection(sec){
     const allowed=window.DevFitAuth && await DevFitAuth.requirePro();
     if(selection!==progressSelection)return;
     tab?.removeAttribute('aria-busy');
-    if(!allowed)return;
+    document.getElementById('progress-loading').hidden=true;
+    if(!allowed){
+      if(!document.querySelector('#sec-weekly.active,#sec-analytics.active'))document.getElementById('progress-intro').hidden=location.hash!=='#progress';
+      return;
+    }
   }
   document.getElementById('progress-layout').dataset.progressView=sec;
   document.querySelectorAll('.prog-section').forEach(s=>s.classList.remove('active'));
@@ -2213,93 +2175,28 @@ function render(){
   const bwAvg=avg((appData.bw||[])[currentWeek]);
   const stepsAvg=avg((appData.steps||[])[currentWeek]);
   const sleepAvg=avg((appData.sleep||[])[currentWeek]);
-  const gt=appData.goalType||'loss';
-
-  let stepsBadge='—',stepsClass='badge-gray';
-  if(stepsAvg!==null){
-    if(stepsAvg>=10000){stepsBadge='Excellent!';stepsClass='badge-green';}
-    else if(stepsAvg>=7500){stepsBadge='Good';stepsClass='badge-blue';}
-    else if(stepsAvg>=5000){stepsBadge='Okay';stepsClass='badge-amber';}
-    else{stepsBadge='Go walk!';stepsClass='badge-red';}
-  }
-  let sleepBadge='—',sleepClass='badge-gray';
-  if(sleepAvg!==null){
-    if(sleepAvg>=7&&sleepAvg<=9){sleepBadge='Great recovery';sleepClass='badge-green';}
-    else if(sleepAvg>=6){sleepBadge='Good';sleepClass='badge-blue';}
-    else if(sleepAvg>=5){sleepBadge='Too low';sleepClass='badge-amber';}
-    else{sleepBadge='Critical';sleepClass='badge-red';}
-  }
-
+  const stepGoal=Number(appData.targetSteps)||7000;
+  const share=(value,goal)=>value===null?'—':value>=goal?'Goal reached':'Goal '+goal.toLocaleString();
   document.getElementById('summary-strip').innerHTML=`
     <div class="sum-card">
-      <div class="sum-label">Avg bodyweight</div>
+      <div class="sum-label">Average weight</div>
       <div class="sum-val">${bwAvg!==null?bwAvg.toFixed(1)+' kg':'—'}</div>
       <span class="sum-badge badge-gray">Week ${currentWeek+1}</span>
     </div>
     <div class="sum-card">
-      <div class="sum-label">Avg daily steps</div>
+      <div class="sum-label">Average steps</div>
       <div class="sum-val">${stepsAvg!==null?Math.round(stepsAvg).toLocaleString():'—'}</div>
-      <span class="sum-badge ${stepsClass}">${stepsBadge}</span>
+      <span class="sum-badge badge-gray">${share(stepsAvg,stepGoal)}</span>
     </div>
     <div class="sum-card">
-      <div class="sum-label">Avg sleep</div>
+      <div class="sum-label">Average sleep</div>
       <div class="sum-val">${sleepAvg!==null?sleepAvg.toFixed(1)+' hrs':'—'}</div>
-      <span class="sum-badge ${sleepClass}">${sleepBadge}</span>
+      <span class="sum-badge badge-gray">${share(sleepAvg,7)}${sleepAvg!==null&&sleepAvg<7?" h":""}</span>
     </div>`;
 
   renderScoreSection();
 
-  const {overall}=calcTrueScore(currentWeek);
-  const name=appData.clientName||'Your client';
-  const ci=appData.weeklyCheckin[currentWeek]||freshCheckin();
-  let fb='';
-  if(!bwAvg&&!stepsAvg&&!sleepAvg&&!ci.overload){
-    fb='Set a goal and enter data above to see your weekly analysis.';
-  } else {
-    fb=`<strong>Week ${currentWeek+1} — ${name}</strong><br>`;
-    if(bwAvg){
-      const prevAvg=currentWeek>0?avg(appData.bw[currentWeek-1]):null;
-      if(prevAvg!==null){
-        const diff=parseFloat((bwAvg-prevAvg).toFixed(1));
-        const dir=diff<-0.1?'down':diff>0.1?'up':'flat';
-        if(gt==='loss'){
-          if(dir==='down') fb+=`Weight down <strong>${Math.abs(diff)} kg</strong> from last week — fat loss on track. `;
-          else if(dir==='up') fb+=`Weight up <strong>${diff} kg</strong> — review calories and adherence this week. `;
-          else fb+=`Weight holding steady — may need a calorie adjustment or activity boost. `;
-        } else if(gt==='gain'){
-          if(dir==='up') fb+=`Weight up <strong>${diff} kg</strong> from last week — muscle gain progressing well. `;
-          else if(dir==='down') fb+=`Weight dropped <strong>${Math.abs(diff)} kg</strong> — increase food intake to support muscle growth. `;
-          else fb+=`Weight holding steady — may need a slight calorie surplus push. `;
-        } else {
-          fb+=`Weight is <strong>${Math.abs(bwAvg-(prevAvg||bwAvg)).toFixed(1)} kg</strong> from last week — `;
-          fb+=Math.abs(bwAvg-(prevAvg||bwAvg))<=0.3?'maintenance is on track. ':'slight drift, monitor closely. ';
-        }
-      } else {
-        fb+=`Starting weight logged: <strong>${bwAvg.toFixed(1)} kg</strong>. `;
-      }
-    }
-    if(ci.overload==='improved') fb+='Lifts are progressing — muscle stimulus confirmed. ';
-    else if(ci.overload==='form') fb+='Form improving — solid foundation being built. ';
-    else if(ci.overload==='same') fb+='No overload progress this week — push harder next session. ';
-    else if(ci.overload==='regressed') fb+='Regression in lifts — check sleep, nutrition, and recovery. ';
-    if(ci.bfDir==='drop_clear') fb+='Body fat clearly dropping — excellent recomp, keep this up. ';
-    else if(ci.bfDir==='drop_slight') fb+='Body fat trending down — good body composition progress. ';
-    else if(ci.bfDir==='rise_slight') fb+='Body fat slightly increasing — tighten diet and increase activity. ';
-    else if(ci.bfDir==='rise_clear') fb+='Body fat clearly rising — diet needs immediate attention. ';
-    if(stepsAvg!==null&&stepsAvg<5000) fb+='Steps are critically low — daily movement must improve. ';
-    if(sleepAvg!==null&&sleepAvg<6) fb+='Sleep is below the recommended range — prioritise recovery this week. ';
-    if(ci.diet==='binge') fb+='Diet adherence broke down — biggest lever to fix this week. ';
-    if(ci.stress==='high') fb+='High stress detected — managing this protects your progress. ';
-    if(overall!==null){
-      const scoreColor=overall>=75?'#2f9e57':overall>=50?'#c6902f':'#cc0000';
-      const scoreMsg=overall>=75?'Strong week overall — keep this momentum!':overall>=50?'Decent week — small improvements across the board will unlock faster results.':'Tough week — focus on sleep, steps, and hitting the gym consistently.';
-      fb+=`<br><span style="color:${scoreColor};font-weight:600">True Progress Score: ${overall}% — ${scoreMsg}</span>`;
-    } else {
-      fb+=`<br><span style="color:#aaa;font-weight:600">Score pending — log at least 3 signals covering 40% of the weekly score.</span>`;
-    }
-  }
-  document.getElementById('feedback-box').innerHTML=fb;
-  renderStatsBanner();
+  renderDirection();
   renderMeasurements();
   bindMeasurements();
   renderExtraCards();
@@ -2309,7 +2206,7 @@ function render(){
 }
 
 function populateRangeDropdowns(){
-  ['bw-chart-range','score-chart-range'].forEach(id=>{
+  ['bw-chart-range'].forEach(id=>{
     const sel=document.getElementById(id);
     if(!sel) return;
     // Analytics opens on the full current-program trend. A specific week remains
@@ -2343,9 +2240,7 @@ function updateChart(){
     return;
   }
   const bwRange=document.getElementById('bw-chart-range')?document.getElementById('bw-chart-range').value:'all';
-  const scRange=document.getElementById('score-chart-range')?document.getElementById('score-chart-range').value:'all';
-  const gridColor='rgba(0,0,0,0.05)';
-  const tickColor='#888888';
+  const gridColor=appColor('line'), tickColor=appColor('muted'), good=appColor('positive'), surface=appColor('surface');
 
   function buildData(rangeVal){
     const labels=[],bwData=[],scoreData=[];
@@ -2362,27 +2257,9 @@ function updateChart(){
         const {overall}=calcTrueScore(w);
         scoreData.push(overall);
       } else {
-        // Single-week, day-by-day view (per-day scoring excludes bw direction)
-        const ci=appData.weeklyCheckin[w]||freshCheckin();
-        const olS=overloadScore(ci.overload);
-        const bfS=bfScore(ci.bfDir);
-        const dietS=dietScore(ci.diet);
-        const stressS=stressScore(ci.stress);
-
         for(let d=0;d<7;d++){
           labels.push(DAYS[d]);
-          const bv=appData.bw[w][d]!==''?parseFloat(appData.bw[w][d]):null;
-          const sv=appData.steps[w][d]!==''?parseFloat(appData.steps[w][d]):null;
-          const slv=appData.sleep[w][d]!==''?parseFloat(appData.sleep[w][d]):null;
-          bwData.push(bv);
-          let s=0,wt=0;
-          if(sv!==null){const v=stepsScore(sv,appData.targetSteps);if(v!==null){s+=v*10;wt+=10;}}
-          if(slv!==null){const v=sleepScore(slv);if(v!==null){s+=v*10;wt+=10;}}
-          if(olS!==null){s+=olS*22;wt+=22;}
-          if(dietS!==null){s+=dietS*23;wt+=23;}
-          if(stressS!==null){s+=stressS*8;wt+=8;}
-          if(bfS!==null){s+=bfS*10;wt+=10;}
-          scoreData.push(wt>0?Math.round(s/wt):null);
+          bwData.push(DevFitDaily.entry((appData.bw[w]||[])[d],DevFitDaily.limits.bw));
         }
       }
     });
@@ -2394,31 +2271,25 @@ function updateChart(){
   const {labels:l1,bwData}=buildData(bwRange);
   const hasBW=bwData.some(v=>v!==null);
   { const wrap=document.getElementById('bw-canvas-wrap'), em=document.getElementById('bw-empty'), sm=document.getElementById('trend-summary');
-    if(wrap) wrap.style.display=hasBW?'':'none'; if(em) em.style.display=hasBW?'none':'flex'; if(sm) sm.style.display=hasBW?'':'none'; }
+    if(wrap) wrap.style.display=hasBW?'':'none'; if(em) {em.style.display=hasBW?'none':'flex';em.textContent='Log your weight to see your trend.';} if(sm) sm.style.display=hasBW?'':'none'; }
   if(hasBW){
     const filled=bwData.filter(v=>v!==null);
-    const gt=appData.goalType||'loss';
-    let msg='Keep logging to see your trend.';
-    if(filled.length>=2){
-      const diff=parseFloat((filled[filled.length-1]-filled[0]).toFixed(1));
-      const span=bwRange==='all'?filled.length+' logged week'+(filled.length===1?'':'s'):7+' days';
-      if(gt==='loss') msg=diff<-0.2?'Down '+Math.abs(diff)+' kg over '+span+' — on track!':diff>0.2?'Up '+diff+' kg — review diet.':'Holding steady.';
-      else if(gt==='gain') msg=diff>0.2?'Up '+diff+' kg — gaining well!':diff<-0.2?'Down '+Math.abs(diff)+' kg — eat more.':'Steady — push surplus.';
-      else msg='Change: '+(diff>0?'+':'')+diff+' kg.';
-    }
+    const day=DevFitDaily.localDay();
+    const words=DevFitDaily.explainDirection(DevFitDaily.goalDirection(appData,ymd(programStartDate()),day),day);
+    const msg=words.title+'. '+words.detail;
+    const target=bwRange==='all'?DevFitDaily.entry(appData.goal,DevFitDaily.limits.bw):null;
     document.getElementById('trend-summary').textContent=msg;
-    const minV=Math.min(...filled)-1,maxV=Math.max(...filled)+1;
+    const shown=target===null?filled:filled.concat(target), minV=Math.floor(Math.min(...shown)-1),maxV=Math.ceil(Math.max(...shown)+1);
     trendChart=new Chart(document.getElementById('trendChart'),{
       type:'line',
       data:{labels:l1,datasets:[{
         label:'Weight',data:bwData,
-        borderColor:'#2f9e57',backgroundColor:'rgba(22,163,74,0.08)',
-        borderWidth:2,pointRadius:5,pointHoverRadius:7,
-        pointBackgroundColor:'#2f9e57',pointBorderColor:'#ffffff',pointBorderWidth:2,
-        tension:0.3,fill:true,spanGaps:true
-      }]},
+        borderColor:good,borderWidth:2,pointRadius:4,pointHoverRadius:6,
+        pointBackgroundColor:good,pointBorderColor:surface,pointBorderWidth:2,
+        tension:0,spanGaps:true
+      },...(target===null?[]:[{label:'Target',data:l1.map(()=>target),borderColor:tickColor,borderWidth:1.5,borderDash:[5,5],pointRadius:0,pointHoverRadius:0}])]},
       options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y!==null?' '+ctx.parsed.y.toFixed(1)+' kg':null}}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y!==null?' '+ctx.dataset.label+' '+ctx.parsed.y.toFixed(1)+' kg':null}}},
         scales:{
           x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11},maxRotation:0},border:{display:false}},
           y:{min:minV,max:maxV,grid:{color:gridColor},ticks:{color:tickColor,font:{size:11},callback:v=>v.toFixed(1)},border:{display:false}}
@@ -2429,29 +2300,27 @@ function updateChart(){
 
   // CHART 2 — Progress Score
   if(progressChart){progressChart.destroy();progressChart=null;}
-  const {labels:l2,scoreData}=buildData(scRange);
+  const {labels:l2,scoreData}=buildData('all');
   const hasScore=scoreData.some(v=>v!==null);
   { const wrap=document.getElementById('score-canvas-wrap'), em=document.getElementById('score-empty'), sm=document.getElementById('progress-summary');
-    if(wrap) wrap.style.display=hasScore?'':'none'; if(em) em.style.display=hasScore?'none':'flex'; if(sm) sm.style.display=hasScore?'':'none'; }
+    if(wrap) wrap.style.display=hasScore?'':'none'; if(em) {em.style.display=hasScore?'none':'flex';em.textContent='Your score appears after a week with at least 3 signals.';} if(sm) sm.style.display=hasScore?'':'none'; }
   if(hasScore){
     const filled2=scoreData.filter(v=>v!==null);
     const avgS=Math.round(filled2.reduce((a,b)=>a+b,0)/filled2.length);
-    document.getElementById('progress-summary').textContent=avgS>=75?'Strong — lifestyle and gym working together!':avgS>=50?'Decent — improve steps or sleep to push higher.':'Needs work — focus on sleep, steps and gym.';
-    const ptColors=scoreData.map(v=>v===null?'transparent':v>=75?'#2f9e57':v>=50?'#c6902f':'#cc0000');
+    document.getElementById('progress-summary').textContent='Average '+avgS+'% of the guidelines met over '+filled2.length+(filled2.length===1?' week.':' weeks.');
     progressChart=new Chart(document.getElementById('progressChart'),{
       type:'line',
       data:{labels:l2,datasets:[{
         label:'Score',data:scoreData,
-        borderColor:'#4a6572',backgroundColor:'rgba(59,130,246,0.07)',
-        borderWidth:2,pointRadius:6,pointHoverRadius:8,
-        pointBackgroundColor:ptColors,pointBorderColor:'#ffffff',pointBorderWidth:2,
-        tension:0.3,fill:true,spanGaps:true
+        borderColor:good,borderWidth:2,pointRadius:4,pointHoverRadius:6,
+        pointBackgroundColor:good,pointBorderColor:surface,pointBorderWidth:2,
+        tension:0,spanGaps:false
       }]},
       options:{responsive:true,maintainAspectRatio:false,
         plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
           if(ctx.parsed.y===null) return null;
           const v=Math.round(ctx.parsed.y);
-          return ' Score: '+v+'% — '+(v>=75?'Great':v>=50?'Okay':'Low');
+          return ' Score '+v+'%';
         }}}},
         scales:{
           x:{grid:{color:gridColor},ticks:{color:tickColor,font:{size:11},maxRotation:0},border:{display:false}},
@@ -2459,7 +2328,7 @@ function updateChart(){
         }
       }
     });
-  } else document.getElementById('progress-summary').textContent='Log steps, sleep, overload, diet, stress or body fat to see progress.';
+  } else document.getElementById('progress-summary').textContent='Log at least 3 signals in a week to see your score.';
 }
 
 function clearAll(){
@@ -2472,61 +2341,6 @@ function clearAll(){
   appData.sleep=Array.from({length:totalWeeks},()=>Array(7).fill(''));
   appData.weeklyCheckin=Array.from({length:totalWeeks},freshCheckin);
   save(); renderTabs(); render();
-}
-
-function renderStatsBanner(){
-  const banner=document.getElementById('stats-banner');
-  if(!banner) return;
-  const sw=appData.startWeight?parseFloat(appData.startWeight):null;
-  const tw=appData.goal?parseFloat(appData.goal):null;
-  let curW=null;
-  for(let w=totalWeeks-1;w>=0;w--){
-    for(let d=6;d>=0;d--){
-      if(appData.bw[w][d]!==''){ curW=parseFloat(appData.bw[w][d]); break; }
-    }
-    if(curW!==null) break;
-  }
-  const toGo=sw!==null&&tw!==null?Math.abs(tw-sw).toFixed(1):null;
-  const done=sw!==null&&curW!==null?Math.abs(sw-curW).toFixed(1):null;
-  const gt=appData.goalType||'loss';
-
-  let overallProgress=null;
-  if(curW!==null && tw!==null){
-    if((gt==='loss'&&curW<=tw)||(gt==='gain'&&curW>=tw)||(gt==='maintain'&&Math.abs(curW-tw)<=0.5)){
-      overallProgress=100;
-    }
-  }
-  if(overallProgress===null){
-    let scoredWeeks=0, totalScore=0;
-    for(let w=0;w<totalWeeks;w++){
-      const {overall}=calcTrueScore(w);
-      if(overall!==null){ totalScore+=overall; scoredWeeks++; }
-    }
-    overallProgress=scoredWeeks>0?Math.round(totalScore/scoredWeeks):null;
-  }
-
-  const pct=overallProgress!==null?overallProgress:0;
-  const barColor=pct>=75?'#2f9e57':pct>=50?'#c6902f':'#cc0000';
-  const progressBar='<div style="margin-top:6px;height:4px;background:#444;border-radius:2px;overflow:hidden;">'+
-    '<div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:2px;transition:width .4s;"></div></div>';
-  const progColor=overallProgress===null?'#aaaaaa':overallProgress>=75?'#2f9e57':overallProgress>=50?'#c6902f':'#cc0000';
-  const progZone=overallProgress===null?'':(overallProgress>=75?'GREAT':overallProgress>=50?'OKAY':'LOW');
-
-  let curWColor='#ffffff';
-  if(curW!==null&&sw!==null){
-    const diff=curW-sw;
-    if(gt==='loss') curWColor=diff<-0.2?'#2f9e57':diff>0.2?'#cc0000':'#c6902f';
-    else if(gt==='gain') curWColor=diff>0.2?'#2f9e57':diff<-0.2?'#cc0000':'#c6902f';
-    else curWColor=Math.abs(diff)<=0.5?'#2f9e57':'#c6902f';
-  }
-
-  banner.innerHTML='<div class="stat-item"><div class="stat-lbl">Start Weight</div><div class="stat-val">'+(sw!==null?sw+' kg':'—')+'</div></div>'+
-    '<div class="stat-item"><div class="stat-lbl">Current Weight</div><div class="stat-val" style="color:'+curWColor+';">'+(curW!==null?curW+' kg':'—')+'</div><div class="stat-sub">'+(done!==null?(gt==='loss'?'−':'+')+done+' kg from start':'')+'</div></div>'+
-    '<div class="stat-item"><div class="stat-lbl">Target Weight</div><div class="stat-val">'+(tw!==null?tw+' kg':'—')+'</div><div class="stat-sub">'+(toGo!==null?toGo+' kg to goal':'')+'</div></div>'+
-    '<div class="stat-item"><div class="stat-lbl">Overall Progress</div>'+
-    '<div class="stat-val" style="color:'+progColor+';">'+(overallProgress!==null?overallProgress+'%':'—')+'</div>'+
-    '<div style="font-size:10px;font-weight:700;color:'+progColor+';margin-bottom:4px;letter-spacing:.06em;">'+progZone+'</div>'+
-    progressBar+'</div>';
 }
 
 async function logout(){
@@ -3057,11 +2871,10 @@ setInterval(()=>{
     const bwAvg=avg(appData.bw[w]);
     const stepsAvg=avg(appData.steps[w]);
     const sleepAvg=avg(appData.sleep[w]);
-    const recovery=calcRecoveryScore(w);
+    const nights=loggedValues(appData.sleep[w]);
     const sessions=calcTrainingStreak();
 
-    const zoneCol = overall===null?null : overall>=75?'#2f9e57':overall>=50?'#c6902f':'#cc0000';
-    const zoneTxt = overall===null?'' : overall>=75?'GREAT WEEK':overall>=50?'SOLID WEEK':'KEEP PUSHING';
+    const zoneCol = overall===null?null:'#2f9e57', zoneTxt='';
 
     const palette={
       light:      {bg:'#ffffff',fg:'#000000',sub:'#6b6b6b',accent:'#cc0000',divider:'rgba(0,0,0,0.08)'},
@@ -3092,7 +2905,7 @@ setInterval(()=>{
     ctx.textBaseline='alphabetic';
     ctx.fillStyle=pal.sub;
     ctx.font=F(700,30);
-    { const lm=vmet('OVERALL SCORE',30); ctx.fillText('OVERALL SCORE',PAD,y+lm.a); y+=lm.a+lm.d+18; }
+    { const lm=vmet('GUIDELINES MET',30); ctx.fillText('GUIDELINES MET',PAD,y+lm.a); y+=lm.a+lm.d+18; }
     // Hero number
     const scoreStr = overall===null?'—':overall+'';
     ctx.fillStyle = (wsTheme==='transparent') ? '#ffffff' : (zoneCol||pal.fg);
@@ -3127,7 +2940,7 @@ setInterval(()=>{
       {label:'Steps / day',val: stepsAvg===null?'—':Math.round(stepsAvg).toLocaleString()},
       {label:'Sleep / night',val: sleepAvg===null?'—':sleepAvg.toFixed(1)+' h'},
       {label:'Workouts',   val: sessions+' '+(sessions===1?'session':'sessions')},
-      {label:'Recovery',   val: recovery===null?'—':recovery+'%'}
+      {label:'Nights 7h+',  val: nights.length?nights.filter(h=>h>=7).length+' / '+nights.length:'—'}
     ];
     const rowH=98;
     rows.forEach(r=>{

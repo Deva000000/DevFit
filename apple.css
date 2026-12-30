@@ -80,7 +80,7 @@ html body.df-app :is(#home-ring-label,#cal-ring-label,#home-togo-label,.home-met
   .daily-log time,time,.mp-val,.week-lbl,.rng-btn,#trend-note,.clbl,.clbl *,.calc-num :is(.lbl,.unit),.calc-num ~ .lbl,.chip small,.set-grid .h,.h,.last-cell,
   .ex-head,.exercise,.plan-hint,#plan-library-hint,#program-managed-sub,.mi-sub,.meal-status,.meal-kcal,.profile-footer,.member-card dt,.member-badge,#member-start-label,
   .card-sub,.desc,.section-label,.library-note,.df-flow-disclosure){font-size:12px!important}
-html body.df-app :is(.calc-num :is(.lbl,.unit),#trend-note,.last-cell,.chip small,.clbl,.clbl *,.set-grid .h,.ex-head){color:var(--app-muted)!important;opacity:1!important}
+html body.df-app :is(.calc-num :is(.lbl,.unit),#trend-note,.last-cell,.chip:not(.active) small,.clbl,.clbl *,.set-grid .h,.ex-head){color:var(--app-muted)!important;opacity:1!important}
 html body.df-app .chip.active small{color:inherit!important}
 html body.df-app :is(.setting-btn,.group-title) :is(.chev,.group-chev,.icon){color:var(--app-muted)!important;opacity:1!important}
 html body.df-app :is(.meal-del,.mi-del,.meal-save,.del-mini,.smeal-del,.food-modal-close,.reorder-symbol,.meal-name svg){color:var(--app-muted)!important;opacity:1!important}
@@ -250,3 +250,117 @@ html body.df-app .df-inbox-dot{background:var(--app-accent)}
 html body.df-app .lib-btn.save{background:var(--app-field)!important;border-color:transparent!important;color:var(--app-accent)!important}
 body.df-public .pro-badge{background:var(--pub-line)!important;color:var(--pub-ink)!important;letter-spacing:0!important}
 html body.df-app .home-top .home-heading h1{letter-spacing:-.015em!important}
+
+/* ---------- Direction, score and plan ---------- */
+.df-app a.home-direction{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:8px;padding-top:8px;border-top:1px solid var(--app-line);color:var(--app-ink);text-decoration:none}
+.df-app a.home-direction[hidden]{display:none}
+.home-direction strong,.home-direction small{display:block}
+.home-direction strong{font-size:15px;line-height:1.3}
+.home-direction small{margin-top:1px;font-size:13px;line-height:1.35;color:var(--app-muted)}
+.home-direction svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--app-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.df-app [data-tone="good"] :is(#home-direction-title,#direction-title){color:var(--app-positive)!important}
+.df-app [data-tone="watch"] :is(#home-direction-title,#direction-title){color:var(--app-warn)!important}
+.df-app .direction-card,.df-app .score-card{padding:18px 16px}
+.direction-eyebrow{font-size:13px;color:var(--app-muted)}
+html body.df-app :is(#direction-title,.score-card h2,.prog-title){margin:4px 0 6px;font-size:20px;line-height:1.25;color:var(--app-ink)}
+.direction-card p,.prog-note,.score-top p{margin:0;font-size:15px;line-height:1.45;color:var(--app-muted)}
+.direction-card .direction-next{margin-top:10px;color:var(--app-ink)}
+.direction-path{margin:16px 0 4px}
+.direction-bar,.df-app .score-bar-track{height:6px;border-radius:3px;background:var(--app-line);overflow:hidden}
+.direction-bar i,.score-bar-track i{display:block;height:100%;border-radius:3px;background:var(--app-positive)}
+.direction-ends{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--app-muted)}
+.score-top{display:flex;align-items:center;gap:16px;margin:10px 0 18px}
+.score-top canvas{flex:0 0 88px}
+.score-top strong{display:block;margin-bottom:3px;font-size:17px;line-height:1.3;color:var(--app-ink)}
+html body.df-app .score-top #feedback-box{padding:0!important;border:0!important;background:none!important;color:var(--app-muted)!important;box-shadow:none!important}
+.df-app .score-breakdown{min-width:0;display:grid;gap:16px}
+.score-row>div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:15px;color:var(--app-ink)}
+.score-row small{display:block;margin-top:5px;font-size:13px;line-height:1.4;color:var(--app-muted)}
+.score-row:not([data-met]) .score-bar-track i{background:var(--app-warn)}
+.score-row[data-empty] span{color:var(--app-muted)}
+html body.df-app .score-method{margin-top:18px;border:0;border-radius:12px;background:var(--app-field)}
+html body.df-app .score-method summary{display:flex;align-items:center;justify-content:space-between;font-size:15px!important;color:var(--app-ink)}
+html body.df-app .score-method summary::after{color:var(--app-muted)}
+html body.df-app .score-method-body{font-size:14px;line-height:1.5;color:var(--app-muted)}
+.score-method-body p{margin:0 0 10px}
+html body.df-app .score-method-body b{color:var(--app-ink)}
+html body.df-app .sum-card{background:var(--app-field)!important;border:0!important;color:var(--app-ink)!important}
+html body.df-app :is(.sum-label,.sum-badge){color:var(--app-muted)!important;background:none!important;padding:0;font-size:12px!important}
+html body.df-app .sum-val{color:var(--app-ink)!important}
+html body.df-app .trend-card{padding:16px;margin-bottom:12px}
+html body.df-app .trend-card div:not(:has(canvas)){color:var(--app-ink)!important}
+html body.df-app .trend-card :is(#trend-summary,#progress-summary){font-size:14px!important;line-height:1.45;color:var(--app-muted)!important}
+html body.df-app .trend-card select{min-height:44px;background:var(--app-field)!important;border-color:transparent!important;color:var(--app-ink)!important}
+#progress-loading{display:grid;gap:12px;padding:24px 16px}
+#progress-loading[hidden]{display:none}
+#progress-loading i{height:14px;border-radius:7px;background:var(--app-field)}
+#progress-loading i:first-child{width:45%;height:22px}#progress-loading i:last-child{width:70%}
+
+.plan-form fieldset{min-width:0;margin:0 0 22px;padding:0;border:0}
+.plan-form legend{margin-bottom:10px;padding:0;font-size:17px;font-weight:600;color:var(--app-ink)}
+.plan-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan-grid label,.plan-now{display:block;font-size:14px;color:var(--app-muted)}
+.plan-now{margin-top:12px}.plan-now[hidden]{display:none}
+html body.df-app .plan-form :is(.plan-grid,.plan-now) :is(input,select){display:block;width:100%;height:48px;box-sizing:border-box;margin-top:6px;padding:0 12px;border:1px solid var(--app-line)!important;border-radius:12px;-webkit-appearance:none;appearance:none;font-size:17px}
+html body.df-app .plan-form input[readonly]{opacity:.7}
+html body.df-app .plan-form .goal-btn{padding:0 6px;border-radius:12px;font-size:15px}
+.plan-guide:empty,.plan-error:empty,.plan-status:empty{display:none}
+.plan-guide{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--app-muted)}
+.plan-option{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;padding:14px;border:1.5px solid transparent;border-radius:14px;background:var(--app-field);cursor:pointer}
+.plan-option:has(input:checked){border-color:var(--app-accent)}
+html body.df-app .plan-option input{flex:0 0 20px;width:20px;height:20px;min-height:0;margin:1px 0 0;accent-color:var(--app-action)}
+.plan-option strong,.plan-option small{display:block}
+.plan-option strong{font-size:16px;color:var(--app-ink)}
+.plan-option small{margin-top:3px;font-size:14px;line-height:1.4;color:var(--app-muted)}
+.plan-option em{margin-left:6px;font-size:13px;font-style:normal;color:var(--app-positive)}
+.plan-option em[hidden]{display:none}
+html body.df-app .plan-save{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;border:0;border-radius:14px;font-size:17px;color:#fff!important}
+.plan-error{margin:0 0 12px;font-size:15px;color:var(--app-critical)}
+.plan-status{margin:12px 0 0;font-size:15px;text-align:center;color:var(--app-positive)}
+#program-goals-screen .program-managed-copy{margin-top:20px;font-size:14px;line-height:1.45}
+
+.prog-range{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--app-field)}
+.prog-range button{min-height:44px;border:0;border-radius:9px;background:none;color:var(--app-muted);font-size:15px}
+.prog-range button[aria-pressed="true"]{background:var(--app-raised);color:var(--app-ink)}
+html[data-theme="light"] .prog-range button[aria-pressed="true"]{background:#fff}
+.prog-title+.prog-note{margin-bottom:14px}
+.prog-canvas{height:230px;margin:14px 0 10px}
+html body.df-app .stat-card{background:var(--app-field)!important;border:0!important}
+html body.df-app .stat-lbl{font-size:12px!important;text-transform:none;letter-spacing:0;color:var(--app-muted)!important}
+html body.df-app .stat-val{font-size:17px;font-weight:500!important;color:var(--app-ink)!important}
+html body.df-app :is(.log-ex-target,.log-ex-last,.log-ex-meta){text-transform:none!important;letter-spacing:0!important}
+html body.df-app .cr-plan{margin-top:8px;background:var(--app-field)!important;color:var(--app-ink)!important}
+
+/* Share sheets */
+html body.df-app :is(.share-modal,.ws-modal){padding:20px 16px;border:0;border-radius:20px;background:var(--app-surface)}
+html body.df-app :is(.share-modal,.ws-modal) h3{font-size:20px;text-transform:none;letter-spacing:0;color:var(--app-ink)}
+html body.df-app :is(.theme-picker,.ws-picker){border:0;border-radius:12px;background:var(--app-field)}
+html body.df-app :is(.theme-btn,.ws-tbtn){min-height:44px;border-radius:9px;font-size:14px;text-transform:none;letter-spacing:0;color:var(--app-muted)}
+html body.df-app :is(.theme-btn,.ws-tbtn).active{background:var(--app-raised)!important;color:var(--app-ink)!important}
+html body.df-app :is(.share-actions,.ws-actions) button{min-height:48px;border-radius:12px;font-size:16px;text-transform:none;letter-spacing:0}
+html body.df-app :is(.btn-download,.ws-dl){background:var(--app-field)!important;color:var(--app-ink)!important}
+html body.df-app :is(.btn-share,.ws-sh,.wk-share-btn){background:var(--app-action)!important;color:#fff!important}
+html body.df-app :is(.btn-close,.ws-close){min-height:48px;border:0;font-size:16px;text-transform:none;letter-spacing:0;color:var(--app-muted)!important}
+html body.df-app .wk-share-btn{min-height:48px;margin-top:14px;border-radius:12px;font-size:16px;text-transform:none;letter-spacing:0;box-shadow:none}
+html body.df-app .sum-badge{border:0!important}
+html body.df-app .sum-label{text-transform:none;letter-spacing:0}
+html body.df-app .setup-card,html body.df-app .setup-card>summary{border:0!important;background:var(--app-surface)!important;box-shadow:none!important}
+html body.df-app .setup-card .setup-body{background:none!important}
+html body.df-app .history-row{background:var(--app-field)!important;border:0!important;color:var(--app-ink)!important}
+html body.df-app .history-row :is(.history-title,.history-result){color:var(--app-ink)!important}
+html body.df-app .history-sub{color:var(--app-muted)!important;font-size:12px}
+/* Early progress is not a warning. */
+html body.df-app .home-goal-ring .home-ring-fill{stroke:var(--app-positive)!important}
+html body.df-app :is(.direction-card,.plan-form) a.df-flow-action{padding-inline:0}
+html body.df-app .plan-goals{grid-template-columns:1fr 1.25fr 1fr}
+html body.df-app .plan-form .goal-btn{white-space:nowrap}
+html body.df-app .summary-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body.df-app .calc-explain>summary{display:flex;align-items:center;width:100%;box-sizing:border-box;border:0!important;border-radius:12px;background:var(--app-field)!important;color:var(--app-ink)!important;padding:0 12px}
+/* Calculator: readable in both themes */
+html body.df-app .chip.active,html[data-theme="light"] body.df-app .chip.active :is(small,*){color:#fff!important}
+html body.df-app #cr-adjust{background:var(--app-field)!important;border:0!important;color:var(--app-ink)!important;font-size:14px!important}
+html body.df-app .cr-note{background:var(--app-field)!important;border:0!important;color:var(--app-muted)!important;font-size:14px!important}
+html body.df-app .cr-note b{color:var(--app-ink)!important}
+html body.df-app .cr-apply{min-height:48px;border:0!important;background:var(--app-action)!important;color:#fff!important}
+html body.df-app .cr-apply.cr-plan{background:var(--app-field)!important;color:var(--app-ink)!important}

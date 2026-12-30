@@ -133,11 +133,13 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
       if(process.env.DEVFIT_QA_SCREENSHOTS&&theme==='dark')
         await page.screenshot({path:join(process.env.DEVFIT_QA_SCREENSHOTS,'devfit-profile-dark.png')});
       await page.locator('#program-settings-title').click();
-      await page.getByRole('link',{name:'Edit goals and program'}).click();
+      await page.getByRole('link',{name:'Goals & plan',exact:true}).click();
       await screen(page,'#program-goals-title');
       assert.equal(await dock.locator('[aria-current=page]').textContent(),'Profile');
       assert.equal(await page.locator('#home-title').isVisible(),false);
       assert.deepEqual(await readData(page),edited,'Opening Program settings does not rewrite logs');
+      await page.locator('#targetSteps').fill('9000');
+      assert.deepEqual(await readData(page),edited,'A draft is not saved until it is applied');
       await dock.getByRole('link',{name:'Home'}).click();
       await screen(page,'#home-title');
       assert.equal(await dock.count(),1);

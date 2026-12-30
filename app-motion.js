@@ -126,10 +126,13 @@
   });
 
   // Swipe between dock tabs: the page follows the finger and dims as it goes.
-  const NO_SWIPE = 'input,textarea,select,canvas,dialog,[role="dialog"],[role="slider"],' +
-    '.member-card,.reorder-handle,.devfit-bottomnav,[data-no-swipe]';
+  // Any point of the page works, including buttons, fields and charts. Only
+  // things that are dragged sideways themselves keep the gesture.
+  const NO_SWIPE = 'input[type="range"],dialog,[role="dialog"],[role="slider"],' +
+    '.reorder-handle,.devfit-bottomnav,[data-no-swipe]';
   function swipeable(target) {
-    if (!target.closest?.('.df-app > .page,.df-app > .coach-shell') || target.closest(NO_SWIPE)) return false;
+    // The margins beside the page belong to body and swipe like the page does.
+    if (!(target.matches?.('html,body') || target.closest?.('.df-app > .page,.df-app > .coach-shell')) || target.closest(NO_SWIPE)) return false;
     for (let element = target; element && element !== document.body; element = element.parentElement) {
       const style = getComputedStyle(element);
       if (style.position === 'fixed') return false;
@@ -142,6 +145,8 @@
     const at = tabs.findIndex(tab => tab.classList.contains('active'));
     return at < 0 ? null : tabs[at + step] || null;
   }
+  // Share of the screen width that switches tab when the finger lifts.
+  const COMMIT = .18;
   let swipe = null;
   // While swiping, the current page slides back and dims as a preview of the
   // next tab follows the finger. The dock stays still and marks the target.
@@ -169,7 +174,7 @@
     drag.items.forEach(element => { element.style.translate = shift; });
     drag.dim.style.opacity = drag.link ? progress * .55 : 0;
     drag.page.style.translate = (step * innerWidth + dx) + 'px';
-    drag.link?.toggleAttribute('data-dock-pending', progress > .28);
+    drag.link?.toggleAttribute('data-dock-pending', progress > COMMIT);
   }
   function glide(target, ms) {
     const options = { duration: ms, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'forwards' };
@@ -218,17 +223,18 @@
     const touch = event.touches[0];
     if (swipe?.locked) springBack();
     swipe = null;
-    // Screen edges belong to the system back gesture.
+    // An installed app has no browser back gesture; in a tab, leave it a sliver.
+    const edge = matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 0 : 12;
     if (event.touches.length !== 1 || leaving || document.querySelector('[data-keyboard-open]') ||
-        touch.clientX < 24 || touch.clientX > innerWidth - 24) return;
+        touch.clientX < edge || touch.clientX > innerWidth - edge) return;
     swipe = { x: touch.clientX, y: touch.clientY, at: event.timeStamp, target: event.target, dx: 0, locked: false };
   }, { passive: true });
   addEventListener('touchmove', event => {
     if (!swipe) return;
     const dx = event.touches[0].clientX - swipe.x, dy = event.touches[0].clientY - swipe.y;
     if (!swipe.locked) {
-      if (Math.hypot(dx, dy) < 12) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.5 || !swipeable(swipe.target)) { swipe = null; return; }
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.1 || !swipeable(swipe.target)) { swipe = null; return; }
       swipe.locked = true;
       release();
       if (!reduce.matches) beginDrag();
@@ -243,8 +249,8 @@
     swipe = null;
     if (!ended?.locked) return;
     const distance = Math.abs(ended.dx);
-    const fast = distance > 40 && distance / Math.max(1, event.timeStamp - ended.at) > .45;
-    const link = (distance > innerWidth * .28 || fast) && neighbour(ended.dx < 0 ? 1 : -1);
+    const fast = distance > 24 && distance / Math.max(1, event.timeStamp - ended.at) > .3;
+    const link = (distance > innerWidth * COMMIT || fast) && neighbour(ended.dx < 0 ? 1 : -1);
     if (link) complete(link); else springBack();
   }, { passive: true });
   addEventListener('touchcancel', () => { if (swipe?.locked) springBack(); swipe = null; }, { passive: true });

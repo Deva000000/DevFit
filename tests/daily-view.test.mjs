@@ -59,3 +59,18 @@ test('latest workout stays within selected Monday–Sunday and ignores other/emp
   assert.equal(D.latestSessionDate(s,'2026-12-07','2026-12-06',match),null);
   assert.equal(D.latestSessionDate(s,'2026-02-30','2026-12-06',match),null);
 });
+
+test('goal direction needs real data, then reads pace and an honest date range',()=>{
+  const start='2026-11-02',grid=f=>Array.from({length:4},(_,w)=>Array.from({length:7},(_,d)=>f(w*7+d)));
+  const p={startWeight:80,goal:75,goalType:'loss',bw:[[80,79.8]]};
+  let d=D.goalDirection(p,start,'2026-11-03');
+  assert.equal(d.state,'collecting');assert.equal(d.weeks,null);assert.deepEqual(d.guideWeeks,[7,13]);
+  p.bw=grid(n=>80-n*.08+(n%2?.2:-.2));
+  d=D.goalDirection(p,start,'2026-11-29');
+  assert.equal(d.state,'onpace');assert.ok(d.weeks[0]<=d.weeks[1]);
+  assert.match(D.explainDirection(d,'2026-11-29').title,/Losing 0\.[56] kg a week, on pace/);
+  p.bw=grid(n=>80+(n%2?.4:-.4));assert.equal(D.goalDirection(p,start,'2026-11-29').state,'flat');
+  p.bw=grid(n=>80+n*.08);assert.equal(D.goalDirection(p,start,'2026-11-29').state,'away');
+  p.bw=grid(n=>80-n*.2);assert.equal(D.goalDirection(p,start,'2026-11-29').state,'fast');
+  assert.equal(D.goalDirection({goalType:'maintain',goal:70,bw:[[70,71,70.5]]},start,'2026-11-05').state,'steady');
+});

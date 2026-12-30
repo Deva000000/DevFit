@@ -137,7 +137,7 @@
     }
 
     function scoreBreakdown(row){
-      const order=['bw','bf','ol','diet','sleep','steps','stress'];
+      const order=['bw','diet','training','sleep','steps'];
       const scores=row.scores||{};
       const items=order.map(key=>scores[key]).filter(Boolean);
       const loggedWeight=items.reduce((sum,s)=>sum+(s.val==null?0:s.weight),0);
@@ -212,7 +212,7 @@
     }
 
     function compactSignals(row){
-      const order=['bw','bf','ol','diet','sleep','steps','stress'];
+      const order=['bw','diet','training','sleep','steps'];
       const items=order.map(k=>(row.scores||{})[k]).filter(Boolean);
       const colGap=7,colW=(CW-colGap)/2,rowH=8;
       const rows=Math.ceil(items.length/2);

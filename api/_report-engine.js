@@ -318,7 +318,8 @@ var DevFitReport = (function(){
       etaWeeks:null, etaDate:null, band:null
     };
     // Projection — only when the trend is actually moving the right way.
-    if(A.weight.target!=null && lastBw!=null && wkSlope!=null && Math.abs(wkSlope)>0.02){
+    // Two weekly averages are mostly water weight, so a date needs three.
+    if(A.weight.target!=null && lastBw!=null && bwPts.length>=3 && wkSlope!=null && Math.abs(wkSlope)>0.02){
       const gap=A.weight.target-lastBw;
       if((gap<0&&wkSlope<0)||(gap>0&&wkSlope>0)){
         const wk=Math.ceil(Math.abs(gap/wkSlope));

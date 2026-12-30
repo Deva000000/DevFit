@@ -144,8 +144,8 @@ test('a new program cannot be re-anchored onto an older overlapping program', ()
 
 test('progress UI provisions weeks automatically and uses validated daily number inputs', () => {
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  assert.match(html,/Weeks managed automatically/);
-  assert.match(html,/Start new program/);
+  assert.match(html,/weeks in this plan/);
+  assert.match(html,/Start a new cycle/);
   assert.doesNotMatch(html,/function addWeek\(|function removeWeek\(|>\+ Add<|>− Remove</);
   const edit=html.slice(html.indexOf("dailyDialog.addEventListener('input'"),html.indexOf("dailyDialog.addEventListener('close'"));
   assert.match(edit,/!input\.validity\.valid\|\|input\.validity\.badInput\)return/);
@@ -182,36 +182,61 @@ test('training plan reorders workout days and exercises without rebuilding their
   assert.match(html,/Exercise order saved/);
 });
 
-test('weekly score requires enough weight data and reports coverage', () => {
+test('weekly score uses measured signals, equal shares and published ranges', () => {
   const code=fs.readFileSync(new URL('../scoring.js',import.meta.url),'utf8');
-  const context={console,Number,Object,Array,Math,appData:{goal:'65',goalType:'loss',targetSteps:'7000',bw:[[70,70.1,'','','','',''],[69.7,69.6,'','','','','']],steps:[[7000],[7000]],sleep:[[7],[7]],weeklyCheckin:[{},{}]},freshCheckin:()=>({})};
+  const store={};
+  const week=(...v)=>v.concat(Array(7-v.length).fill(''));
+  const context={console,Number,Object,Array,Math,Date,JSON,Set,localStorage:{getItem:k=>store[k]?JSON.stringify(store[k]):null},
+    appData:{goal:'65',goalType:'loss',targetSteps:'7000',programStart:'2026-07-06',bw:[[70,70.2,70.3,70.6,70.7,70.8,70.8],week(69.7,69.6)],
+      steps:[week(7000),week(7000)],sleep:[week(7),week(7)],weeklyCheckin:[{},{}]},freshCheckin:()=>({})};
   vm.runInNewContext(code,context);
-  context.appData.bw[0]=[70,70.2,70.3,70.6,70.7,70.8,70.8];
-  const baseline=context.calcTrueScore(0);
-  assert.equal(baseline.scores.bw.val,null);
-  assert.match(baseline.scores.bw.status,/Baseline set: 70\.6 kg median \(7 logs\)/);
-  assert.match(baseline.scores.bw.status,/Week 2 will show progress/);
-  const sparse=context.calcTrueScore(1);
-  assert.equal(sparse.scores.bw.val,null);
-  assert.equal(sparse.signalCount,2);
-  assert.equal(sparse.coverage,20);
-  assert.equal(sparse.overall,null);
-  context.appData.bw=[[70,70.1,69.9,'','','',''],[69.7,69.6,69.5,'','','','']];
-  const sufficient=context.calcTrueScore(1);
-  assert.notEqual(sufficient.scores.bw.val,null);
-  assert.equal(sufficient.signalCount,3);
-  assert.equal(sufficient.coverage,37);
-  assert.equal(sufficient.overall,null);
-  context.appData.weeklyCheckin[1].diet='met';
-  const covered=context.calcTrueScore(1);
-  assert.equal(covered.coverage,60);
-  assert.notEqual(covered.overall,null);
+  const score=w=>context.calcTrueScore(w);
+  assert.match(score(0).scores.bw.status,/Baseline set: 70\.6 kg median \(7 logs\)/);
+  assert.match(score(0).scores.bw.status,/Week 2 will show progress/);
+  // One or two entries never become a score.
+  assert.equal(score(1).scores.bw.val,null);
+  assert.equal(score(1).scores.sleep.val,null);
+  assert.equal(score(1).overall,null);
+  const a=context.appData;
+  a.bw=[week(70,70.1,69.9),week(69.7,69.6,69.5)];
+  a.sleep[1]=week(7,8,6,9); a.steps[1]=week(7000,3000,9000);
+  assert.equal(score(1).scores.bw.val,100);
+  assert.equal(score(1).scores.sleep.val,75);
+  assert.equal(score(1).scores.steps.val,67);
+  assert.equal(score(1).coverage,60);
+  assert.equal(score(1).overall,Math.round((100+75+67)/3));
+  // Wrong direction earns nothing; too fast earns less than on pace.
+  a.bw[1]=week(70.5,70.6,70.5); assert.equal(score(1).scores.bw.val,0);
+  a.bw[1]=week(68,68.1,68); assert.ok(score(1).scores.bw.val<50);
+  // Training: WHO asks for strength work on two days.
+  store.devfitTrainingV1={sessions:[{date:'2026-07-13',logs:[{sets:[{reps:8,weight:40}]}]}]};
+  assert.equal(score(1).scores.training.val,50);
+  store.devfitTrainingV1.sessions.push({date:'2026-07-15',logs:[{sets:[{reps:8}]}]});
+  assert.equal(score(1).scores.training.val,100);
+  // A step goal raised later does not re-judge an earlier week.
+  a.targetSteps='12000'; a.weeklyCheckin[1].stepGoal=7000;
+  assert.equal(score(1).scores.steps.val,67);
+});
 
+test('new food targets never re-judge earlier days', () => {
+  const run=file=>fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  const nutrition={targets:{cal:2000,p:'',c:'',f:''},days:{}};
+  for(const d of ['13','14','15']) nutrition.days['2026-07-'+d]={meals:[{items:[{cal:1500},{cal:500}]}]};
+  const context={console,Number,Object,Array,Math,Date,JSON,Set,Intl,String,localStorage:{getItem:k=>k==='devfitNutritionV2'?JSON.stringify(nutrition):null},
+    appData:{programStart:'2026-07-13',bw:[],steps:[],sleep:[],weeklyCheckin:[]}};
+  vm.runInNewContext(run('scoring.js')+run('daily-view.js'),context);
+  assert.equal(context.calcTrueScore(0).scores.diet.val,100);
+  context.DevFitDaily.noteTargets(nutrition,{cal:2600,p:'',c:'',f:''},'2026-07-20');
+  assert.equal(nutrition.targets.cal,2600);
+  assert.equal(context.calcTrueScore(0).scores.diet.val,100);
+});
+
+test('goals flow asks before changing the plan and score sources are visible', () => {
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  assert.match(html,/baseline\?'SET':waiting\?'WAIT'/);
-  assert.match(html,/Its fixed share in DevFit's overall score/);
-  assert.match(html,/There is no single worldwide fitness-score standard/);
-  assert.match(html,/The percentages are DevFit's fixed, visible influence model/);
+  assert.match(html,/Apply to current plan/); assert.match(html,/Start a new cycle/);
+  assert.match(html,/There is no single worldwide fitness score/);
+  // Pro accounts wait on a neutral placeholder, never on the free screen.
+  assert.match(html,/progress-intro'\)\.hidden=destination!=='progress'\|\|isPro\(\)/);
 });
 
 test('data API rejects a stale whole-document write with the current row', async () => {
@@ -781,7 +806,7 @@ test('pricing is accurate and report periods never use future planned weeks', ()
   const pricing = fs.readFileSync(new URL('../pricing.html', import.meta.url), 'utf8');
   const settings = fs.readFileSync(new URL('../settings.html', import.meta.url), 'utf8');
   assert.match(pricing, /Trained by DevFit\?/);
-  assert.match(pricing, /Seven-signal score with data coverage/);
+  assert.match(pricing, /Five-signal score with data coverage/);
   assert.match(pricing, /Pro unlocks analysis — it never holds your data hostage/);
   assert.doesNotMatch(pricing, /Coached by Deva|six-signal|deload prompts|goal projection/i);
   assert.match(settings, /function reportableEndWeek\(\)/);

@@ -517,19 +517,18 @@
 <meta name="application-name" content="DevFit">
 <style>
 html.nosplash #devfit-splash{display:none!important}
-/* Launch: the mark settles in, then the black screen lifts away in a curve. */
+/* Launch: the mark settles in, light passes over it, then the curved screen
+   carries it up and away as Home rises. Only transforms move, so it stays smooth. */
 #devfit-splash{position:fixed;inset:0;z-index:2147483000;overflow:hidden;touch-action:none}
-#devfit-splash>div{position:absolute;inset:0;clip-path:ellipse(130% 135% at 50% 0)}
-#devfit-splash .edge{background:#c4303f}
-#devfit-splash .cover{display:flex;align-items:center;justify-content:center;background:#000}
-#devfit-splash img{width:132px;height:auto;animation:dfMark .7s cubic-bezier(.2,.8,.2,1) backwards}
+#devfit-splash .cover{position:absolute;top:0;left:-25%;width:150%;height:calc(100% + 20vh);border-radius:0 0 50% 50%/0 0 20vh 20vh;background:#000;box-shadow:0 1px 0 #ffffff80,0 6px 44px #ffffff2e;will-change:transform}
+#devfit-splash .mark{position:absolute;left:50%;top:50vh;top:50dvh;width:132px;height:124px;margin:-62px 0 0 -66px;overflow:hidden;background:#d2d2d7;-webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat;animation:dfMark .7s cubic-bezier(.2,.8,.2,1) backwards}
+#devfit-splash .mark::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 25%,#fff 50%,#fff0 75%);transform:translateX(-110%);animation:dfShine .8s cubic-bezier(.4,0,.3,1) .4s forwards}
 #devfit-splash.lift{pointer-events:none}
-#devfit-splash.lift>div{animation:dfLift .9s cubic-bezier(.6,0,.2,1) forwards}
-#devfit-splash.lift .edge{animation-delay:.018s}
-#devfit-splash.lift img{opacity:0;translate:0 -36px;transition:opacity .3s ease,translate .5s cubic-bezier(.5,0,.8,.4)}
-@keyframes dfMark{from{opacity:0;scale:.9}}
-@keyframes dfLift{to{clip-path:ellipse(75% 0% at 50% 0)}}
-@media(prefers-reduced-motion:reduce){#devfit-splash img{animation:none}#devfit-splash.lift,#devfit-splash.lift>div{animation:none}#devfit-splash.lift{opacity:0;transition:opacity .25s}#devfit-splash.lift img{translate:none}}
+#devfit-splash.lift .cover{animation:dfLift 1s cubic-bezier(.7,0,.16,1) forwards}
+@keyframes dfMark{from{opacity:0;transform:scale(.92)}}
+@keyframes dfShine{to{transform:translateX(110%)}}
+@keyframes dfLift{to{transform:translateY(calc(-100% - 50px))}}
+@media(prefers-reduced-motion:reduce){#devfit-splash .mark,#devfit-splash .mark::after,#devfit-splash.lift .cover{animation:none}#devfit-splash.lift{opacity:0;transition:opacity .25s}}
 </style>
 <script>try{if(sessionStorage.getItem('devfit_splash_shown'))document.documentElement.className+=' nosplash';}catch(e){}</script>
 <!-- Shared theme: early-apply (no flash) + override stylesheet + controller -->
@@ -545,11 +544,14 @@ html.nosplash #devfit-splash{display:none!important}
 <link rel="stylesheet" href="apple.css">
 </head>
 <body class="df-app">
-<div id="devfit-splash" aria-hidden="true"><div class="edge"></div><div class="cover"><img src="logo-mark.png" alt="" width="420" height="393"></div></div>
+<div id="devfit-splash" aria-hidden="true"><div class="cover"><div class="mark"></div></div></div>
 <script>(function(){var r=document.documentElement,s=document.getElementById('devfit-splash');if(!s)return;if(r.classList.contains('nosplash')){s.remove();return;}
 try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}
-var gone=false;function lift(){if(gone)return;gone=true;s.classList.add('lift');r.setAttribute('data-launch','');setTimeout(function(){s.remove();r.removeAttribute('data-launch');},960);}
-s.addEventListener('pointerdown',lift);setTimeout(lift,1100);})();</script>
+var gone=false;function lift(){if(gone)return;gone=true;s.classList.add('lift');r.setAttribute('data-launch','');setTimeout(function(){s.remove();r.removeAttribute('data-launch');},1050);}
+// Wait for Home to be drawn, so nothing loads or jumps while the screen lifts.
+function ready(){requestAnimationFrame(function(){requestAnimationFrame(lift);});}
+s.addEventListener('pointerdown',lift);
+setTimeout(function(){if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',ready);setTimeout(lift,2000);}else ready();},1150);})();</script>
 <div class="page">
 
   <!-- HEADER -->

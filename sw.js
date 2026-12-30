@@ -75,7 +75,7 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "4151845aaf7330964c39680253d6df86110dd10aca3681e30c550ece69d7ea20",
   "./install.html": "6c33708671c6d84be22641893ef828f74a8bd6731cdb3dad6215f4cac74c050c",
-  "./index.html": "f4805b3ef06e0d374a8759869eceb2a18125be838456817ddf3f168997702edd",
+  "./index.html": "744788c38c3feb4db7e8a1db515ed6c3f7d529636c0fd4f2962be2bf630b6ff1",
   "./nutrition.html": "7f87c0c3ce0dbe63eaf569a0904d1cf2c806be073d335ebf6b63e98d15aad47b",
   "./workouts.html": "ff7238807d6e31c35971c30ab6e1b345c4fefca8912d9d318543a9fb645a105f",
   "./settings.html": "b0098c0428e71935b811e67bbd957cc4127f55e144db8d3024b9d8f2816c694a",
@@ -118,7 +118,7 @@ const SHELL_HASHES = {
   "./theme.css": "145022f77a3b65a951da548157bc60b1a9f54650294d1f4cfd766e1231d72179",
   "./apple.css": "3ef919d00d339262aa3bf7a82deea7982952bcb3f1b6f11eb91c1e46a0d13fa1",
   "./app-ui.js": "693a508e088d05f266c47abebf571778574d9090c296e6f78d47cb1fc20fff8f",
-  "./app-motion.css": "dfc674c490db5fde2f5ff263f50ae443b634b1419f28def91e3d1b0c94ab8ac2",
+  "./app-motion.css": "587513a854dd8dd88381b25c9e3fc00ef773a3cc74b30929a89a89f824240a30",
   "./app-motion.js": "60bfc67652ef0a7d7f631bc0011511ae8fa01be0a621daace8a210d0d7c0dc8d",
   "./devfit-profile.js": "dc2e94b9914b7f9ba33ae264d549a3a0a20e6c782bad23e03840fe01cff32480",
   "./app-charts.js": "17ca8ee65b6aeeebc8a06c025257c6edfe69d182b7b0e8ced47efe65ec6b2bf3",
@@ -129,7 +129,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "53589ecb3aec938dec797101adf124d6ecbfe8d9eeb8892589c047eeb34aece8";
+const RELEASE_ID = "819e62773484eee4481539fca382819efe00e91395a25a7054d2073c0ade3767";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

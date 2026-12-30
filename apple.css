@@ -9,20 +9,20 @@ body{-webkit-font-smoothing:antialiased}
 /* ---------- App screens ---------- */
 html body.df-app{
   --app-font:var(--df-system);
-  --app-canvas:#000;--app-surface:#1c1c1e;--app-raised:#2c2c2e;--app-field:#2c2c2e;
-  --app-line:#38383a;--app-field-line:#7c7c80;--app-ink:#fff;--app-muted:#aeaeb2;
-  --app-accent:#ff6961;--app-action:#d70015;--app-positive:#30d158;--app-critical:#ff6961;--app-warn:#ffd60a;
-  --app-card-face:#1c1c1e;--app-card-edge:transparent;--app-card-shadow:none;
-  --app-radius:14px;--app-input-radius:10px;
+  --app-canvas:#0d0d10;--app-surface:#19191d;--app-raised:#28282d;--app-field:#232328;
+  --app-line:#2f2f35;--app-field-line:#7c7c84;--app-ink:#f1f1f4;--app-muted:#a6a6ae;
+  --app-accent:#ff8a82;--app-action:#c4303f;--app-positive:#62d08c;--app-critical:#ff8a82;--app-warn:#e8b866;
+  --app-card-face:#19191d;--app-card-edge:transparent;--app-card-shadow:none;
+  --app-radius:20px;--app-input-radius:12px;
 }
 html[data-theme="light"] body.df-app{
-  --app-canvas:#f2f2f7;--app-surface:#fff;--app-raised:#f2f2f7;--app-field:#efeff4;
-  --app-line:#d1d1d6;--app-field-line:#7c7c80;--app-ink:#000;--app-muted:#5c5c61;
-  --app-accent:#c70014;--app-action:#c70014;--app-positive:#1d7a37;--app-critical:#c70014;--app-warn:#8a5a00;
-  --app-card-face:#fff;--app-card-edge:transparent;--app-card-shadow:none;
+  --app-canvas:#f5f5f7;--app-surface:#fff;--app-raised:#efeff2;--app-field:#f2f2f5;
+  --app-line:#e2e2e7;--app-field-line:#7c7c80;--app-ink:#1d1d1f;--app-muted:#5f5f66;
+  --app-accent:#b3283a;--app-action:#b92d3d;--app-positive:#1d7a45;--app-critical:#b3283a;--app-warn:#865a0c;
+  --app-card-face:#fff;--app-card-edge:transparent;--app-card-shadow:0 1px 2px #0000000a,0 6px 20px #00000008;
 }
-html,html body.df-app{background-color:#000}
-html[data-theme="light"],html[data-theme="light"] body.df-app{background-color:#f2f2f7}
+html,html body.df-app{background-color:#0d0d10}
+html[data-theme="light"],html[data-theme="light"] body.df-app{background-color:#f5f5f7}
 
 /* One large title on every tab. */
 .df-app .df-masthead .header{background:transparent!important;padding:0 var(--app-space-1);min-height:52px}
@@ -33,11 +33,11 @@ html[data-theme="light"],html[data-theme="light"] body.df-app{background-color:#
 }
 
 /* ---------- Public screens (sign-in, pricing, legal, install, landing) ---------- */
-html body.df-public{--pub-bg:#000;--pub-card:#1c1c1e;--pub-line:#38383a;--pub-ink:#fff;--pub-muted:#aeaeb2;--pub-accent:#ff6961;
+html body.df-public{--pub-bg:#0d0d10;--pub-card:#19191d;--pub-line:#2f2f35;--pub-ink:#f1f1f4;--pub-muted:#a6a6ae;--pub-accent:#ff8a82;
   background:var(--pub-bg)!important;color:var(--pub-ink)!important}
-html[data-theme="light"] body.df-public{--pub-bg:#f2f2f7;--pub-card:#fff;--pub-line:#d1d1d6;--pub-ink:#000;--pub-muted:#5c5c61;--pub-accent:#c70014}
-html,html:has(body.df-public){background:#000}
-html[data-theme="light"]:has(body.df-public){background:#f2f2f7}
+html[data-theme="light"] body.df-public{--pub-bg:#f5f5f7;--pub-card:#fff;--pub-line:#e2e2e7;--pub-ink:#1d1d1f;--pub-muted:#5f5f66;--pub-accent:#b3283a}
+html,html:has(body.df-public){background:#0d0d10}
+html[data-theme="light"]:has(body.df-public){background:#f5f5f7}
 body.df-public::before{display:none!important}
 body.df-public :is(h1,h2,h3,h4,summary,strong,b,label,td,th,.name,.price,.brand,.brand-name,.brand-name .dev,.welcome,.browser-help,.status-checking):not(.red,.fit,a *,button *){color:var(--pub-ink)!important}
 body.df-public :is(p,li,small,.date,.sub,.subtitle,.auth-note,.price-note,.footer,footer,.tag,.hint,.price small,.signin-help summary):not(a *,button *){color:var(--pub-muted)!important}
@@ -195,3 +195,58 @@ html[data-text-size] body.df-app #meals-wrap .meal-name-group{flex-basis:130px;m
 html[data-text-size] body.df-app #program-goals-screen .setup-body>div[style*="1fr 1fr"]{grid-template-columns:1fr!important}
 html body.df-app .meal-head-right{margin-left:auto}
 html body.df-app .goal-btn{min-width:0;padding-inline:4px}
+
+/* ---------- Calm: regular text by default, weight only where it guides the eye ---------- */
+html body.df-app,html body.df-public{font-weight:400}
+html body:is(.df-app,.df-public) :where(:not([style*="font-family"],#devfit-splash *,.brand *)){font-weight:inherit!important}
+html body:is(.df-app,.df-public) :is(h1,h2,h3,.app-title,.price,.onb-h,.group-heading):where(:not(#devfit-splash *)){font-weight:600!important}
+html body:is(.df-app,.df-public) :is(button,.btn,.home-primary,a[class*="btn"],.cta,strong,b,summary,label,th,.section-label,.group-title,.mode-btn,.ds-tab,
+  [data-home-value],.home-fuel-value>span,.home-goal-weight>span,.cal-num,.mi-name,.setting-btn .title,.onb-goal .gt,.is-today .daily-date){font-weight:500!important}
+html body.df-app :is(.home-metric-name strong,.devfit-bottomnav span,label small,.chint,.setting-btn .desc,.onb-goal .gs,.home-macros dd,.daily-log td){font-weight:400!important}
+html body.df-app .onb-btn.primary:disabled{opacity:.45}
+html body.df-app .devfit-bottomnav .active span{font-weight:500!important}
+html body.df-app :is(h1,h2,strong,.home-fuel-value,.home-goal-weight){letter-spacing:-.01em!important}
+
+/* Home: one greeting row, then room to breathe */
+html body.df-app:has(#progress-layout[data-destination="home"]) .df-masthead .header{min-height:48px;height:48px;margin:0 0 -48px;padding:0;pointer-events:none;position:relative;z-index:2}
+html body.df-app:has(#progress-layout[data-destination="home"]) .df-masthead .app-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html body.df-app:has(#progress-layout[data-destination="home"]) .df-masthead .header button{pointer-events:auto;margin-left:auto}
+html body.df-app #progress-layout .home-top{min-height:48px;margin:0 2px 18px;padding-right:56px}
+html body.df-app .home-heading h1{font-size:22px}
+html body.df-app #home-date{margin:2px 0 0;font-size:14px;line-height:1.3;color:var(--app-muted)}
+html body.df-app .home-today{gap:12px}
+html body.df-app .home-today h2{font-size:15px}
+html body.df-app :is(.home-fuel-value,.home-goal-weight){font-size:25px}
+html body.df-app .home-train-name{font-size:16px}
+html body.df-app .home-goal-togo strong{font-size:18px}
+html body.df-app .home-ring-copy strong{font-size:16px}
+html body.df-app .home-goal-ring circle{stroke-width:5}
+html body.df-app .home-bar{height:4px}
+html body.df-app .home-metrics>li+li,html body.df-app .home-goal-togo{border-color:transparent}
+@media (min-height:800px) and (max-width:767px){html body.df-app .home-today .card{padding:15px 18px}}
+html body.df-app [data-home-metric] [data-home-target]{color:var(--app-muted)!important}
+html body.df-app [data-home-metric][data-logged] svg{stroke:var(--app-muted)}
+html body.df-app [data-home-metric][data-below] [data-home-target]{color:var(--app-warn)!important}
+html body.df-app [data-home-metric][data-met] [data-home-target]{color:var(--app-positive)!important}
+html body.df-app [data-home-metric][data-met] svg{stroke:var(--app-positive)}
+html body.df-app .home-primary{border-radius:999px;font-size:15px}
+/* A finished workout is information, so logging food stays the only main action. */
+html body.df-app .home-train[data-done] .home-primary{background:var(--app-raised)!important;color:var(--app-ink)!important}
+
+/* Softer controls everywhere */
+html body.df-app :is(.food-tab,.rng-btn,.group-title,.section-label,.week-lbl,.lbl,.h,.ex-head){text-transform:none!important;letter-spacing:0!important}
+html body.df-app :is(.onb-btn.primary,.onb-next,#onb-finish,.food-search-row button,.calc-go,.rng-btn.active,.chip.active,.df-theme-opt.active,.daily-editor button.btn){background:var(--app-action)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+/* First impression: a quiet welcome screen, no red glow. */
+#devfit-splash{background:#0d0d10}
+#devfit-splash img{width:88px;height:88px;border-radius:22px;box-shadow:none}
+#devfit-splash .w{margin-top:18px;font-size:26px;font-weight:600;color:#f1f1f4}
+#devfit-splash .w b{font-weight:600;color:#ff8a82}
+#devfit-splash .t{margin-top:6px;font-size:14px;font-weight:400;letter-spacing:0;color:#a6a6ae}
+#devfit-splash .bar{width:72px;height:2px}
+#devfit-splash .bar i{background:#ff8a82}
+html body.df-app .home-avatar{background-color:var(--app-raised);background-image:none;color:var(--app-ink);box-shadow:none;font-size:17px}
+html body.df-app .df-inbox-bell{background:var(--app-surface);color:var(--app-ink)}
+html body.df-app .df-inbox-dot{background:var(--app-accent)}
+html body.df-app .lib-btn.save{background:var(--app-field)!important;border-color:transparent!important;color:var(--app-accent)!important}
+body.df-public .pro-badge{background:var(--pub-line)!important;color:var(--pub-ink)!important;letter-spacing:0!important}
+html body.df-app .home-top .home-heading h1{letter-spacing:-.015em!important}

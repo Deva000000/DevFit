@@ -543,7 +543,7 @@ html.nosplash #devfit-splash{display:none!important}
 <link rel="stylesheet" href="apple.css">
 </head>
 <body class="df-app">
-<div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
+<div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">Dominance through discipline</div><div class="bar"><i></i></div></div></div>
 <script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},240);},500);})();</script>
 <div class="page">
 
@@ -591,6 +591,7 @@ html.nosplash #devfit-splash{display:none!important}
         <a class="home-avatar" href="settings.html" aria-label="Your profile" data-avatar></a>
         <div class="home-heading">
           <h1 id="home-title" tabindex="-1">Welcome to DevFit</h1>
+          <p id="home-date"></p>
         </div>
       </header>
       <section class="card home-next" id="home-next" aria-labelledby="home-next-title" hidden>
@@ -1855,6 +1856,7 @@ function renderHomeGoal(day){
 function renderTodayOverview(){
   const m=todaySnapshot();
   renderHomeGoal(m.day);
+  document.getElementById('home-date').textContent=new Date(m.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   document.getElementById('home-screen').dataset.day=m.day;
   const canLog=m.day>=ymd(programStartDate())&&m.day<=ymd(weekDayDate(totalWeeks-1,6));
   document.getElementById('home-log-note').hidden=canLog||loadFailed;
@@ -1875,7 +1877,7 @@ function renderTodayOverview(){
     tile.toggleAttribute('data-met',met);
     tile.toggleAttribute('data-below',below);
     tile.querySelector('[data-home-target]').textContent=
-      key==='weight'?(present?'Logged':'Today'):met?'Goal reached':below?'Below your '+(key==='steps'?'step':'sleep')+' goal':'Goal '+fmt(goal)+unit;
+      key==='weight'?(present?'Logged':'Today'):met?'Goal reached':below?'Goal '+fmt(goal)+unit:'Goal '+fmt(goal)+unit;
     tile.disabled=!canLog||loadFailed;
   }
   document.getElementById('home-checklist-count').textContent=logged===metrics.length?'Check-in complete':logged+' of '+metrics.length+' logged';
@@ -1976,6 +1978,7 @@ function renderHomeTraining(today){
   }
   const text=(id,value)=>{document.getElementById(id).textContent=value;};
   text('home-training-tag',tag);
+  document.querySelector('.home-train').toggleAttribute('data-done',done.length>0);
   text('home-training-name',name);
   text('home-training-note',note);
   text('home-training-link',action);

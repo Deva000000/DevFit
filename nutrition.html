@@ -270,7 +270,7 @@ html.nosplash #devfit-splash{display:none!important}
 <link rel="stylesheet" href="apple.css">
 </head>
 <body class="df-app">
-<div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
+<div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">Dominance through discipline</div><div class="bar"><i></i></div></div></div>
 <script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.parentNode&&s.parentNode.removeChild(s);return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.parentNode&&s.parentNode.removeChild(s);},240);},500);})();</script>
 <div class="page">
 
@@ -393,8 +393,8 @@ html.nosplash #devfit-splash{display:none!important}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <div class="section-label-dark" id="trend-title" style="margin-bottom:0">7-day calorie trend</div>
         <div id="range-toggle" style="display:inline-flex;background:#f1f3f5;border-radius:24px;padding:3px;gap:2px">
-          <button type="button" data-range="7" class="rng-btn active" style="border:none;background:#cc0000;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;letter-spacing:.04em">WEEK</button>
-          <button type="button" data-range="30" class="rng-btn" style="border:none;background:transparent;color:#555;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;letter-spacing:.04em">MONTH</button>
+          <button type="button" data-range="7" class="rng-btn active" style="border:none;background:#cc0000;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;letter-spacing:.04em">Week</button>
+          <button type="button" data-range="30" class="rng-btn" style="border:none;background:transparent;color:#555;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;letter-spacing:.04em">Month</button>
         </div>
       </div>
       <div class="week-sum">
@@ -608,7 +608,7 @@ function applyNutritionTierGates(){
     monthBtn.style.opacity = '0.55';
     monthBtn.style.cursor = 'pointer';
     monthBtn.title = 'Pro — see your full monthly trend';
-    monthBtn.innerHTML = 'MONTH 🔒';
+    monthBtn.innerHTML = 'Month 🔒';
     // Straight to the Pro page. A native confirm() renders as "<domain> says:" —
     // the cheapest-looking surface in the whole app, and it made the user answer a
     // question instead of showing them the answer.

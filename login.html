@@ -10,24 +10,10 @@
   }
 }catch(e){}})();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DevFit — Login</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DevFit — Sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@1,800&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',sans-serif;min-height:100vh;color:#e8e8ea;background:linear-gradient(180deg,#080809 0%,#101012 60%,#0a0a0b 100%);background-attachment:fixed;display:flex;align-items:center;justify-content:center;padding:1rem;overflow-x:hidden}
-.card{backdrop-filter:saturate(140%) blur(8px);-webkit-backdrop-filter:saturate(140%) blur(8px);background:#111;border:1px solid #2a2a2a;border-top:3px solid #cc0000;border-radius:16px;padding:40px 28px;width:100%;max-width:400px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
-.logo-wrap{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:20px}.logo-wrap img{width:60px;height:60px;border-radius:10px;object-fit:cover;background:#fff}.brand-text{text-align:left}.brand-name{font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;font-size:24px;line-height:1.05;letter-spacing:.005em}.brand-name .dev{color:#fff}.brand-name .fit{color:#cc0000}.brand-tag{font-size:11px;color:#cc0000;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
-.divider{width:40px;height:2px;background:#cc0000;margin:0 auto 24px;border-radius:2px}.welcome{font-size:20px;font-weight:800;color:#fff;margin-bottom:8px}.subtitle{font-size:13px;color:#888;margin-bottom:26px;line-height:1.6}
-.google-host{min-height:44px;width:100%;display:flex;justify-content:center;align-items:center}.google-loading{width:100%;height:44px;border:1px solid #333;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#777;font-size:13px}
-.status-box{display:none;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;margin-top:14px;line-height:1.5}.status-pending{background:#1a1200;border:1px solid #c6902f;color:#c6902f}.status-denied{background:#1a0000;border:1px solid #cc0000;color:#ff6666}.status-checking{background:#001a1a;border:1px solid #4a6572;color:#60a5fa}
-.spinner{display:none;width:22px;height:22px;border:2px solid #333;border-top-color:#cc0000;border-radius:50%;animation:spin .7s linear infinite;margin:14px auto 4px}@keyframes spin{to{transform:rotate(360deg)}}.footer{margin-top:24px;font-size:11px;line-height:1.8;color:#555}.footer a{color:#777;text-decoration:none}.footer a:hover{color:#aaa}
-</style>
-<style>
-.subtitle,.google-loading{color:#aaa}.footer,.footer a{color:#aaa}.brand-tag{color:#ff6666}
-.browser-help{text-align:left;font-size:14px;line-height:1.6;color:#ddd;margin-top:16px}.browser-help ol{padding-left:20px;margin:12px 0}.browser-help input{width:100%;padding:12px;border:1px solid #555;border-radius:8px;background:#1c1c1e;color:#fff;font:inherit}.browser-help button,#login-retry{padding:12px 18px;margin-top:12px;background:#c00;color:#fff;border:0;border-radius:8px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}.browser-help button{width:100%}:focus-visible{outline:3px solid #ffb4b4;outline-offset:4px}
-</style>
 <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#cc0000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DevFit"><link rel="apple-touch-icon" href="icon-touch.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <script src="/login-install.js" defer></script>
 <style>
@@ -36,41 +22,73 @@ html.nosplash #devfit-splash{display:none!important}#devfit-splash{position:fixe
 <script>try{document.documentElement.removeAttribute('data-theme');if(sessionStorage.getItem('devfit_splash_shown'))document.documentElement.className+=' nosplash';}catch(e){}</script>
 <link rel="stylesheet" href="theme.css"><script src="devfit-errorlog.js"></script><script src="devfit-auth.js"></script>
 <style>
-html{background:#16151b}
-details.browser-help{border-top:1px solid #45434d;padding-top:12px}
-details.browser-help summary{cursor:pointer;color:#ddd;font-size:13px;font-weight:600;padding:4px 0}
-details.browser-help p{margin:10px 0;color:#bdbbc4;font-size:13px}
-#restart-signin{display:inline-block;color:#fff;background:#b00;text-decoration:none;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:700}
-.install-link-row{margin:10px 0 0;font-size:13px;text-align:center}
-.install-link-row a{display:inline-flex;min-height:44px;align-items:center;color:#f3f3f3;text-underline-offset:3px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh;background:#000;color:#fff;display:flex;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.auth{width:100%;max-width:400px;display:flex;flex-direction:column;padding:32px 24px 16px;text-align:center}
+.auth-main{flex:1;display:flex;flex-direction:column;justify-content:center}
+.auth-icon{width:88px;height:88px;border-radius:20px;background:#fff;object-fit:cover;margin:0 auto 24px}
+.welcome{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.subtitle{font-size:17px;line-height:1.4;color:#aeaeb2;margin:8px 0 32px}
+.google-host{min-height:44px;width:100%;display:flex;justify-content:center;align-items:center}
+.google-loading{width:100%;height:44px;border-radius:22px;background:#1c1c1e;display:flex;align-items:center;justify-content:center;color:#aeaeb2;font-size:15px}
+.auth-btn{width:100%;max-width:344px;min-height:44px;margin:12px auto 0;display:block;border:0;border-radius:22px;background:#2c2c2e;color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.auth-btn.primary{background:#c00}
+.auth-btn:active{opacity:.7}
+.auth-note{font-size:13px;line-height:1.4;color:#98989d;margin:8px auto 0;max-width:300px}
+.auth-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;color:#ff6961;font-size:15px;text-decoration:none}
+.pro-row{margin-top:16px}
+.browser-help{text-align:left;font-size:15px;line-height:1.5;color:#e5e5ea}
+.browser-help ol{padding-left:20px;margin:12px 0}
+.browser-help input{width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:#1c1c1e;color:#fff;font:inherit}
+.signin-help{margin-top:8px;font-size:13px;color:#aeaeb2}
+.signin-help summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;list-style:none;font-size:15px}
+.signin-help summary::-webkit-details-marker{display:none}
+.signin-help div{text-align:left;background:#1c1c1e;border-radius:12px;padding:4px 16px}
+.signin-help p{margin:12px 0;line-height:1.5}
+.status-box{display:none;padding:12px 16px;border-radius:12px;font-size:15px;line-height:1.4;margin-top:16px;background:#1c1c1e}
+.status-pending{color:#ffd60a}.status-denied{color:#ff6961}.status-checking{color:#e5e5ea}
+.spinner{display:none;width:22px;height:22px;border:2px solid #3a3a3c;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin:16px auto 0}@keyframes spin{to{transform:rotate(360deg)}}
 .install-link-row:has([data-install-link][hidden]){display:none}
+.footer{font-size:13px;color:#8e8e93}
+.footer a{display:inline-flex;min-height:44px;align-items:center;padding:0 6px;color:#aeaeb2;text-decoration:none}
+:focus-visible{outline:3px solid #ff8a80;outline-offset:3px}
 </style>
 </head>
 <body>
 <div id="devfit-splash"><div class="si"><img src="icon-192.png" alt="DevFit"><div class="w">DEV<b>FIT</b></div><div class="t">DOMINANCE THROUGH DISCIPLINE</div><div class="bar"><i></i></div></div></div>
-<script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.remove();return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.remove();},560);},2000);})();</script>
-<main class="card">
-  <div class="logo-wrap"><img src="icon-192.png" alt="DevFit"><div class="brand-text"><div class="brand-name"><span class="dev">DEV</span><span class="fit">FIT</span></div><div class="brand-tag">Dominance Through Discipline</div></div></div>
-  <div class="divider"></div><div class="welcome">Welcome back</div><p class="subtitle">Sign in to continue to DevFit.</p>
-  <div id="google-button" class="google-host"><div class="google-loading">Loading Google sign-in…</div></div>
-  <section id="browser-help" class="browser-help" hidden aria-label="Open in your browser">
-    <p>To sign in securely, open DevFit in <strong id="browser-name">your browser</strong>.</p>
-    <ol><li>Tap the menu in Instagram or the app you opened this link from.</li><li>Choose <strong>Open in browser</strong> or <strong>Open in external browser</strong>, if available.</li><li>If that option is missing, copy this link and paste it into your browser.</li></ol>
-    <label for="browser-link">DevFit sign-in link</label><input id="browser-link" readonly value="https://devfitportal.vercel.app/login.html">
-    <button id="copy-browser-link" type="button">Copy sign-in link</button>
-    <p id="browser-copy-status" role="status"></p>
-  </section>
-  <button id="login-retry" type="button" hidden>Retry Google sign-in</button>
-  <details class="browser-help" id="signin-help"><summary>Trouble signing in?</summary>
-    <p>Choose <strong>Use another account</strong> on Google, then enter your Google account email. If you see <strong>Find your email</strong>, that is Google's recovery page: go back to sign-in unless you need account recovery.</p>
-    <p>If the keyboard or Google page stops responding, return here and restart sign-in. Do not delete DevFit or clear website data.</p>
-    <a href="/login.html" id="restart-signin">Restart sign-in</a>
-    <p>If it still fails, contact DevFit with your iOS/Android version and a screenshot of the error. Never send your password or a Google sign-in URL.</p>
-  </details>
-  <p class="install-link-row"><a href="/install.html" data-install-link>Install DevFit</a></p>
-  <div class="spinner" id="spinner"></div>
-  <div class="status-box status-checking" id="status-checking" role="status">Signing you in…</div><div class="status-box status-pending" id="status-pending" role="status">This account is not active.<br>Please contact DevFit.</div><div class="status-box status-denied" id="status-denied" role="alert">Couldn’t sign you in. Please try again.</div>
-  <div class="footer">DevFit · Secure sign-in<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="privacy.html#contact-devfit">Contact DevFit</a></div>
+<script>(function(){var s=document.getElementById('devfit-splash');if(!s)return;if(document.documentElement.classList.contains('nosplash')){s.remove();return;}try{sessionStorage.setItem('devfit_splash_shown','1');}catch(e){}setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.remove();},560);},700);})();</script>
+<main class="auth">
+  <div class="auth-main">
+    <img class="auth-icon" src="icon-192.png" alt="DevFit">
+    <h1 class="welcome">Welcome to DevFit</h1>
+    <p class="subtitle">Track your weight, food and training.</p>
+    <div id="google-button" class="google-host"><div class="google-loading">Loading Google sign-in…</div></div>
+    <button id="login-retry" class="auth-btn primary" type="button" hidden>Retry Google sign-in</button>
+    <section id="guest-option" hidden>
+      <button id="guest-start" class="auth-btn" type="button">Try without an account</button>
+      <p class="auth-note">Free features only. Your logs stay on this device until you sign in.</p>
+    </section>
+    <section id="browser-help" class="browser-help" hidden aria-label="Open in your browser">
+      <p>To sign in securely, open DevFit in <strong id="browser-name">your browser</strong>.</p>
+      <ol><li>Tap the menu in Instagram or the app you opened this link from.</li><li>Choose <strong>Open in browser</strong> or <strong>Open in external browser</strong>, if available.</li><li>If that option is missing, copy this link and paste it into your browser.</li></ol>
+      <label for="browser-link">DevFit sign-in link</label><input id="browser-link" readonly value="https://devfitportal.vercel.app/login.html">
+      <button id="copy-browser-link" class="auth-btn primary" type="button">Copy sign-in link</button>
+      <p id="browser-copy-status" role="status"></p>
+    </section>
+    <div class="spinner" id="spinner"></div>
+    <div class="status-box status-checking" id="status-checking" role="status">Signing you in…</div><div class="status-box status-pending" id="status-pending" role="status">This account is not active.<br>Please contact DevFit.</div><div class="status-box status-denied" id="status-denied" role="alert">Couldn’t sign you in. Please try again.</div>
+    <p class="pro-row"><a class="auth-link" href="pricing.html">See what’s in DevFit Pro</a></p>
+    <p class="install-link-row"><a class="auth-link" href="/install.html" data-install-link>Install DevFit</a></p>
+    <details class="signin-help" id="signin-help"><summary>Trouble signing in?</summary><div>
+      <p>Choose <strong>Use another account</strong> on Google, then enter your Google account email. If you see <strong>Find your email</strong>, that is Google's recovery page: go back to sign-in unless you need account recovery.</p>
+      <p>If the keyboard or Google page stops responding, return here and restart sign-in. Do not delete DevFit or clear website data.</p>
+      <p><a class="auth-link" href="/login.html" id="restart-signin">Restart sign-in</a></p>
+      <p>If it still fails, contact DevFit with your iOS/Android version and a screenshot of the error. Never send your password or a Google sign-in URL.</p>
+    </div></details>
+  </div>
+  <footer class="footer"><a href="privacy.html">Privacy</a>·<a href="terms.html">Terms</a>·<a href="privacy.html#contact-devfit">Contact DevFit</a></footer>
 </main>
 <script>
 'use strict';
@@ -112,6 +130,18 @@ function showBrowserHelp(){
     catch(_){field.focus();field.select();field.setSelectionRange(0,field.value.length);el('browser-copy-status').textContent='Press and hold the selected link, then choose Copy.';}
   };
 }
+// Never offered inside in-app browsers (logs would be trapped there) or over
+// an existing account on this device.
+function setUpGuest(){
+  if(!DevFitAuth.startGuest||isEmbeddedBrowser()||(DevFitAuth.getUser().email&&!DevFitAuth.isGuest()))return;
+  el('guest-option').hidden=false;
+  if(DevFitAuth.isGuest())el('guest-start').textContent='Continue without an account';
+  el('guest-start').onclick=function(){
+    DevFitAuth.cancelRestore();
+    if(DevFitAuth.startGuest())location.replace('index.html');
+    else fail('This browser cannot save your logs. Enable website storage, then try again.');
+  };
+}
 let googleTimer=null;
 function waitForGoogle(){
   clearInterval(googleTimer);el('login-retry').hidden=true;
@@ -133,7 +163,7 @@ function initGoogle(){
     const params=new URLSearchParams(location.search);
     if(params.get('auth')==='signed_out'||params.has('switch'))google.accounts.id.disableAutoSelect?.();
     el('google-button').innerHTML='';
-    google.accounts.id.renderButton(el('google-button'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:Math.min(344,el('google-button').clientWidth||344)});
+    google.accounts.id.renderButton(el('google-button'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',logo_alignment:'center',width:Math.min(344,el('google-button').clientWidth||344)});
     googleReady=true;
     return true;
   }catch(_){return false;}
@@ -145,6 +175,7 @@ document.addEventListener('DOMContentLoaded',function(){
   else if(authState&&authState!=='signed_out')showLoginResult({error:authState});
   el('login-retry').onclick=function(){location.reload()};
   el('google-button').addEventListener('pointerdown',function(){DevFitAuth.cancelRestore()});
+  setUpGuest();
   waitForGoogle();
   // Exactly one server-validated restore, never a cached approved flag. An
   // explicit account switch or failed sign-in always leaves Google available.

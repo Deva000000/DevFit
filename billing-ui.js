@@ -1,5 +1,6 @@
 /* One-time checkout. This UI cannot grant access; only verified server records can. */
 (function(){'use strict';
+  if(window.DevFitAuth?.isGuest?.())return; // no account to bill; Profile offers sign-in
   const $=id=>document.getElementById(id),owner=DevFitAuth.getUser().email;
   const appOffer='app_pro';
   const checkoutReturn=new URLSearchParams(location.search).get('payment_order');

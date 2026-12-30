@@ -785,6 +785,8 @@
 
   function cloudSave(dataType, data) {
     if (!ownsPage()) return Promise.resolve(false);
+    // Guest logs are saved on the device by the page itself; nothing to queue.
+    if (PAGE_OWNER === 'guest') return Promise.resolve(true);
     // Page initializers and preference backups call save even when unchanged.
     // An acknowledged no-op must not start a debounce, mark a fresh local edit,
     // or bias later conflict resolution toward a document nobody edited.
@@ -842,6 +844,7 @@
   // account is what made returning users see the setup wizard over saved data.
   async function restoreAccount() {
     if (!CLOUD_SYNC_ENABLED) return { ok: false, reason: 'Account storage is unavailable' };
+    if (PAGE_OWNER === 'guest' && ownsPage()) return { ok: true, hasData: false, restored: 0 };
     if (!getToken()) return { ok: false, reason: 'Not signed in' };
     setIndicator('syncing');
     try {

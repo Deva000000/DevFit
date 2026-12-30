@@ -330,6 +330,10 @@
 </div>
 
 <script>
+// Billing needs an account; send guests to sign in first.
+try{if(JSON.parse(localStorage.getItem('devfit_user')||'{}').guest){
+  var buy=document.querySelector('.pay-section .wa-link');buy.href='login.html';buy.textContent='Sign in to upgrade';
+}}catch(e){}
 fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
   var raw=String(c.price||'').replace(/^RM\\s*/i,'');if(!/^\\d{1,4}(\\.\\d{1,2})?$/.test(raw))return;
   document.getElementById('pc-amt').textContent='RM'+Number(raw).toFixed(2);

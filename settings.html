@@ -718,7 +718,7 @@ html.nosplash #devfit-splash{display:none!important}
   </section>
   <div class="footer" data-profile-standalone>
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.104.2
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v4.105.0
   </div>
 
 
@@ -1025,7 +1025,7 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
     const left=acctDaysLeft(user.expiry);
     const ended=!pro&&left!==null&&left<=0;
     card.dataset.tier=pro?'pro':'free';
-    $('member-tier').textContent=pro?'PRO MEMBER':'FREE MEMBER';
+    $('member-tier').textContent=user.guest?'GUEST':pro?'PRO MEMBER':'FREE MEMBER';
     $('member-start-label').textContent=ended?'Pro started':'Activated';
     $('member-start').textContent=user.startDate?fmtDate(user.startDate):'—';
     $('member-end').textContent=pro?(left===null?'No expiry':fmtDate(user.expiry)):ended?'Ended '+fmtDate(user.expiry):'No expiry';
@@ -1059,6 +1059,20 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
   document.addEventListener('DOMContentLoaded',paint);
 })();
 
+(function guestProfile(){
+  if(!window.DevFitAuth?.isGuest?.())return;
+  document.getElementById('payment-checkout').hidden=true;
+  document.querySelector('#card-account .cloud-note div').textContent='You are using DevFit without an account. Your logs stay on this device only. Sign in to back them up.';
+  const button=document.getElementById('logout-btn');
+  button.classList.remove('danger');
+  button.querySelector('.title').textContent='Sign in';
+  button.querySelector('.desc').textContent='Back up your logs with your Google account';
+  button.closest('section').setAttribute('aria-label','Sign in');
+  const link=document.createElement('a');
+  link.className='df-flow-action';link.href='login.html';link.textContent='Sign in to upgrade to Pro';
+  document.getElementById('card-plan').appendChild(link);
+})();
+
 // Billing controls are implemented in billing-ui.js.
 function paymentToken(){return DevFitAuth.getToken()||'';}
 
@@ -1079,7 +1093,7 @@ function paymentToken(){return DevFitAuth.getToken()||'';}
     if(message.length<10){showResult('Please add a little more detail so DevFit can understand the issue.','err');return;}
     sendBtn.disabled=true;sendBtn.textContent='Sending…';resultEl.className='support-result';
     try{
-      var token=paymentToken();if(!token)throw new Error('Sign in again to send your request.');
+      var token=paymentToken();if(!token)throw new Error(window.DevFitAuth?.isGuest?.()?'Sign in to send a request to DevFit.':'Sign in again to send your request.');
       var response=await fetch('/api/data',{method:'POST',cache:'no-store',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op:'submitSupport',deviceId:localStorage.getItem('devfit_device_id')||'unknown',category:category,whatsapp:whatsapp,message:message})});
       var data=await response.json().catch(function(){return {};});
       if(!response.ok){
@@ -1235,6 +1249,8 @@ function getCurrentWeight(){
 
 // ---------- LOGOUT ----------
 async function logout(){
+  // A guest has nothing to revoke: keep the logs and open the sign-in page.
+  if(window.DevFitAuth?.isGuest?.()){window.location.assign('login.html');return;}
   const button=document.getElementById('logout-btn');
   if(button.disabled||!confirm('Log out of DevFit?')) return;
   const owner=window.DevFitAuth?.getUser()?.email;

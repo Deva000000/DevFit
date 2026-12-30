@@ -1371,7 +1371,7 @@ function lockCard(card, title){
   card.classList.add('devfit-locked');
 
   const u = JSON.parse(localStorage.getItem('devfit_user')||'{}');
-  const msg = encodeURIComponent('Hi, I\'d like to upgrade DevFit to Pro. My account: ' + (u.email||'(my email)'));
+  const msg = encodeURIComponent('Hi, I\'d like to upgrade DevFit to Pro. My account: ' + ((!u.guest&&u.email)||'(my email)'));
   const overlay = document.createElement('div');
   overlay.className = 'devfit-lock-overlay';
   overlay.innerHTML = `
@@ -2718,6 +2718,13 @@ function startFirstRun(isRetry){
     done=!!localStorage.getItem('devfit_onboarded_'+email);
     deferred=!!sessionStorage.getItem('devfit_setup_deferred_'+email);
   }catch(e){}
+  // A guest has no saved account to check, so go straight to setup.
+  if(window.DevFitAuth?.isGuest?.()){
+    hideRestoreState();
+    if(appData.startWeight || (appData.programs||[]).some(DevFitProgress.programHasData))onbMarkDone();
+    else if(!done&&!deferred)showOnboardingOverlay();
+    return Promise.resolve({ok:true});
+  }
   // Existing users who already have data shouldn't be interrupted — mark done silently.
   const hasData = appData.startWeight || (appData.programs||[]).some(DevFitProgress.programHasData);
   if(hasData){ onbMarkDone(); hideRestoreState(); showWelcomeScreen(); return Promise.resolve({ok:true}); }
@@ -2733,6 +2740,13 @@ function startFirstRun(isRetry){
     return DevFitDB.restoreAccount().then((result)=>{
       if(attempt!==restoreAttempt) return result;
       clearTimeout(slow);
+      // Only an account the server confirms is empty may receive guest logs.
+      if(result && result.ok && !result.hasData && window.DevFitAuth?.hasGuestData?.() &&
+         confirm('Add the logs you saved as a guest on this device to your account?') &&
+         DevFitAuth.adoptGuestData()){
+        location.reload();
+        return result;
+      }
       if(localHasProgress()){
         applyRestoredProgress();
       } else if(result && result.ok && !result.hasData && !done){

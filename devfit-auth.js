@@ -30,6 +30,7 @@
   // Capture once for both storage and sync, including scripts loaded later.
   var pageDataOwner = currentEmail();
   var storageScoped = false;
+  var rawStore = null;
   var protectedPage = false;
   // Capture the real browser fetch before page code or a later console command
   // can replace window.fetch and forge a successful authorization response.
@@ -41,6 +42,10 @@
     try { return await requestFetch(url, Object.assign({}, options, controller ? { signal: controller.signal } : {})); }
     finally { if (timer) clearTimeout(timer); }
   }
+
+  // "Try without account": a device-only Free session. It never holds a token,
+  // so every server API keeps rejecting it; its logs live in their own namespace.
+  var GUEST = 'guest';
 
   function getUser() {
     try { return JSON.parse(localStorage.getItem('devfit_user') || '{}'); } catch (e) { return {}; }
@@ -145,6 +150,7 @@
     var origGet = nativeGet.bind(LS);
     var origSet = nativeSet.bind(LS);
     var origRemove = nativeRemove.bind(LS);
+    rawStore = { get: origGet, set: origSet, remove: origRemove };
 
     // A rendered page owns one account. Late callbacks from that page may save
     // its pending edits, but must never write into a newly selected account.
@@ -235,6 +241,43 @@
   })();
 
   function currentEmail() { return (getUser().email || '').trim().toLowerCase(); }
+  function isGuest() { return currentEmail() === GUEST; }
+  function startGuest() {
+    if (currentEmail() && !isGuest()) return false; // never replace a real account
+    loginAttempt++;
+    return storageScoped && setSession({ email: GUEST, guest: true, approved: true, tier: 'free' }, '');
+  }
+
+  // Raw (un-namespaced) access for moving guest logs into a new account.
+  function guestKeys() {
+    return DATA_KEYS.filter(function (k) { return !/^devfit_(cloud_ts_|sync_dirty)/.test(k); });
+  }
+  function hasGuestData() {
+    if (!rawStore) return false;
+    return ['progressLog2', 'devfitNutritionV2', 'devfitTrainingV1'].some(function (k) {
+      return rawStore.get(k + '::' + GUEST) != null;
+    });
+  }
+  // Copies only into empty slots of the signed-in account, verifies, then removes
+  // the guest copy so it cannot be offered to a second account.
+  function adoptGuestData() {
+    var owner = currentEmail();
+    if (!rawStore || !owner || owner === GUEST || owner !== pageDataOwner) return false;
+    try {
+      var moved = [];
+      guestKeys().forEach(function (k) {
+        var value = rawStore.get(k + '::' + GUEST), target = k + '::' + owner;
+        if (value == null) return;
+        if (rawStore.get(target) == null) {
+          rawStore.set(target, value);
+          if (rawStore.get(target) !== value) throw new Error('storage_unavailable');
+          moved.push(k);
+        }
+      });
+      moved.forEach(function (k) { rawStore.remove(k + '::' + GUEST); });
+      return moved.length > 0;
+    } catch (e) { return false; }
+  }
 
   // Wipe just the CURRENT account's data (used by reset and account flows). The shim
   // scopes these removes to the current email's namespace, so it never touches
@@ -252,6 +295,7 @@
   function getUserTier() {
     try {
       var u = getUser();
+      if (u.guest) return 'free';
       var t = (u.tier || 'free').toLowerCase();
       if (t === 'pro') {
         // Match the server's inclusive UTC calendar window, independently of
@@ -272,6 +316,11 @@
   async function requirePro() {
     var u = getUser();
     var token = getToken();
+    if (u.email === GUEST) {
+      // Keep the guest session; Pro needs a real account.
+      global.location.href = 'pricing.html';
+      return false;
+    }
     if (!u.email || !token) {
       clearSession();
       global.location.href = 'login.html';
@@ -359,6 +408,7 @@
   // flag. Used once on login entry; failed restore leaves the form usable.
   async function restoreSession() {
     var attempt = ++loginAttempt, owner = currentEmail(), token = getToken();
+    if (owner === GUEST) return false; // guest chose no account; sign-in stays explicit
     try {
       var res = await authFetch(SESSION_API, { method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'restore' }) });
@@ -393,6 +443,7 @@
     var u = getUser();
     var token = getToken();
     if (!u.email) return 'kick';
+    if (u.email === GUEST) return 'skip';
     try {
       if (!requestFetch) return 'skip';
       var res = await authFetch(VERIFY_API, {
@@ -430,6 +481,7 @@
     // server. Never falsely claim that an offline bearer token was revoked.
     try {
       var owner = currentEmail(), token = getToken();
+      if (owner === GUEST) { clearSession(); return true; } // nothing to revoke
       var res = await authFetch(SESSION_API, {
         method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
@@ -502,6 +554,7 @@
     getUser: getUser, getToken: getToken, setSession: setSession, clearSession: clearSession,
     getDataOwner: function(){return pageDataOwner;}, getSyncToken: getSyncToken,
     getUserTier: getUserTier, isPro: isPro, requirePro: requirePro,
+    isGuest: isGuest, startGuest: startGuest, hasGuestData: hasGuestData, adoptGuestData: adoptGuestData,
     startSession: startSession, restoreSession: restoreSession, cancelRestore: cancelRestore, reverify: reverify, gate: gate, logout: logout, exportPdf: exportPdf,
     wipeLocalData: wipeLocalData, enforceDataOwner: enforceDataOwner, DATA_KEYS: DATA_KEYS,
     get strict() { return STRICT; }

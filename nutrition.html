@@ -2664,6 +2664,8 @@ if(trainerDraft){
     if(!pool.length){
       el.innerHTML=rateLimited
         ? '<div class="food-empty">Search is busy. Try again shortly. You can still add food manually.</div>'
+        : searchUnavailable && window.DevFitAuth?.isGuest?.()
+          ? '<div class="food-empty">No built-in match. Sign in to search online food databases, or add food manually.</div>'
         : searchUnavailable
           ? '<div class="food-empty">Food search is temporarily unavailable. Please try again shortly, or add food manually.</div>'
         : anyResolved

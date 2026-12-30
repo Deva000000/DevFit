@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v4.104.0
+/* DevFit Service Worker — v4.104.1
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v4.104.0';
+const VERSION = 'devfit-v4.104.1';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -71,10 +71,10 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "ee7807b5a23e4d6833e9c3e97a978ce99294067c0f2cc6c2148d3f654f0fcd68",
   "./install.html": "99a875a7cb7acca9cd90b37efb90bc086b55bfc5546df325dc3662addbc6c9fb",
-  "./index.html": "2c95e889ab5dd7122c3d3714c82cfcc72841dcb470cc516ac377afc56a50f06e",
+  "./index.html": "421098c7880a4f73588b3b4fcb2f06f51616be04f334bb8482fa9ccf2e9b5936",
   "./nutrition.html": "1d2c14088a7e93f1169b03dacb899eeacbc9605527fed9d388ca9d01cf4ea8ef",
   "./workouts.html": "3e0313892493bd0182647cf13febeaf69a5316bce575c0c608b5155140bbc684",
-  "./settings.html": "b848c9979392cb422e271916d4130c6149a9a1f074b326314b37292c1e122306",
+  "./settings.html": "a7b8760106b6c5c1d25aa8b2baf7fb6761b79f394bdd0de7c211871248107a8e",
   "./coach.html": "6347302dd5dac66b7827004b3f7d885713c7c1c4e24a2c211b35483fd1c7919a",
   "./landing.html": "6c3b82006efb63f548148f1a6de84dadf0d21ab9465da3b9c43dbd8f5e41dc81",
   "./pricing.html": "490dff659ed4ee1c4be811a59a320b28281663f7aa910a1850e618309754cae0",
@@ -121,7 +121,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "fcc23ff18967ebbbb1232e4e98b853702ccf2a05434224dbac979e1467efbacb";
+const RELEASE_ID = "4dc294ca81753a0943c83926a2072815e0b837e7fa4abff44e42e51e01c85ce6";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

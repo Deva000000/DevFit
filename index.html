@@ -82,7 +82,6 @@
   .home-avatar{flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;text-decoration:none;
     color:#fff;background:linear-gradient(145deg,#e0242c,#6d0508);box-shadow:inset 0 1px 1px #ffffff55;font:700 16px/1 var(--app-font)}
   .home-heading{flex:1;min-width:0;color:var(--app-ink)}
-  .home-heading time{display:block;color:var(--app-muted);font-size:var(--app-caption);font-weight:600}
   .df-app .home-heading h1{font:700 clamp(21px,5.8vw,28px)/1.2 var(--app-font);margin:0;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .home-workout p,#home-log-note,#progress-intro p{color:var(--app-muted);font-size:14px;line-height:1.5}
   .home-today{display:grid;gap:10px;align-items:start}
@@ -165,10 +164,12 @@
     .df-app .home-today .card{display:flex;flex-direction:column;justify-content:center;padding:10px 14px}
   }
   @media(max-width:759px) and (max-height:700px){
-    #home-screen time{display:none}
     .home-today{gap:6px}
     .df-app .home-today .card{padding:6px 12px}
-    .home-goal-ring{flex-basis:64px!important}
+    .home-goal-ring{flex-basis:76px!important}
+    .home-ring-copy strong{font-size:17px}
+    .home-ring-copy small{font-size:8.5px}
+    .home-train-name{font-size:15px}
     .home-goal-main,.home-train-body,.home-fuel-row,.home-metrics,.home-macros{margin-top:4px}
     [data-home-metric]{min-height:58px;padding-block:3px}
     .home-bar{margin-top:4px}
@@ -192,7 +193,7 @@
   .home-goal-ring[data-level="high"] .home-ring-fill{stroke:var(--app-positive)}
   .home-ring-copy{display:grid;gap:1px;line-height:1.12}
   .home-ring-copy strong{font-size:19px;font-variant-numeric:tabular-nums}
-  .home-ring-copy small{font-size:10px;color:var(--app-muted)}
+  .home-ring-copy small{font-size:10px;color:var(--app-muted);max-width:8ch;justify-self:center;text-align:center}
   #program-goals-screen h2{font-size:var(--app-section-heading);margin:0}
   #program-goals-screen header{margin-bottom:12px}
   #program-goals-screen header p{color:var(--app-muted);margin:4px 0 0}
@@ -587,7 +588,6 @@ html.nosplash #devfit-splash{display:none!important}
       <header class="home-top">
         <a class="home-avatar" href="settings.html" aria-label="Your profile" data-avatar></a>
         <div class="home-heading">
-          <time id="ov-date"></time>
           <h1 id="home-title" tabindex="-1">Welcome to DevFit</h1>
         </div>
       </header>
@@ -631,8 +631,8 @@ html.nosplash #devfit-splash{display:none!important}
         <section class="card home-fuel" aria-labelledby="home-fuel-title">
           <header><h2 id="home-fuel-title">Calories</h2><span id="home-cal-note"></span><a class="df-flow-action" id="home-cal-target" href="nutrition.html#nutrition-targets" hidden>Set target</a></header>
           <div class="home-fuel-row">
-            <strong class="home-fuel-value"><span id="home-cal-value">0</span><small id="home-cal-unit">kcal eaten</small></strong>
-            <a class="home-primary" href="nutrition.html#meals-wrap" data-grow>Add food</a>
+            <strong class="home-fuel-value"><span id="home-cal-value">0</span><small id="home-cal-unit">kcal logged</small></strong>
+            <a class="home-primary" href="nutrition.html#meals-wrap" data-grow>Log food</a>
           </div>
           <div class="home-bar" id="home-cal-bar" aria-hidden="true"><i></i></div>
           <dl class="home-macros">
@@ -1808,7 +1808,7 @@ function renderHomeGoal(day){
   text('home-goal-target',g.target===null?'No target set':'Target '+DevFitDaily.formatMetric('bw',g.target)+' kg');
   text('home-goal-tag',g.reached?'Target reached':g.age>=7?'Weigh-in due':g.age===0?'Logged today':'');
   text('home-ring-value',g.percent===null?'—':g.percent+'%');
-  text('home-ring-label',g.percent!==null?'To target':g.latest===null?'No data yet':'No % yet');
+  text('home-ring-label',g.percent!==null?'of goal achieved':g.latest===null?'No data yet':'No % yet');
   const fill=document.getElementById('home-ring-fill');
   fill.setAttribute('stroke-dasharray',(g.percent||0)+' 100');
   fill.setAttribute('visibility',g.percent>0?'visible':'hidden');
@@ -1825,9 +1825,7 @@ function renderHomeGoal(day){
 function renderTodayOverview(){
   const m=todaySnapshot();
   renderHomeGoal(m.day);
-  const stamp=document.getElementById('ov-date');
-  stamp.dateTime=m.day;
-  stamp.textContent=new Date(m.day+'T12:00:00').toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('home-screen').dataset.day=m.day;
   const canLog=m.day>=ymd(programStartDate())&&m.day<=ymd(weekDayDate(totalWeeks-1,6));
   document.getElementById('home-log-note').hidden=canLog||loadFailed;
   const fmt=n=>n.toLocaleString('en-MY',{maximumFractionDigits:2});
@@ -1847,10 +1845,10 @@ function renderTodayOverview(){
     tile.toggleAttribute('data-met',met);
     tile.toggleAttribute('data-below',below);
     tile.querySelector('[data-home-target]').textContent=
-      key==='weight'?(present?'Logged':'Today'):met?'Goal reached':(below?'Below ':'Goal ')+fmt(goal)+unit;
+      key==='weight'?(present?'Logged':'Today'):met?'Goal reached':below?'Below your '+(key==='steps'?'step':'sleep')+' goal':'Goal '+fmt(goal)+unit;
     tile.disabled=!canLog||loadFailed;
   }
-  document.getElementById('home-checklist-count').textContent=logged+' of '+metrics.length+' logged';
+  document.getElementById('home-checklist-count').textContent=logged===metrics.length?'Check-in complete':logged+' of '+metrics.length+' logged';
   renderHomeFuel(m);
   renderHomeTraining(m.day);
 }
@@ -1865,8 +1863,8 @@ function renderHomeFuel(m){
   const eaten=m.calories||0,target=m.calorieTarget,left=target===null?null:Math.round(target-eaten);
   const text=(id,value)=>{document.getElementById(id).textContent=value;};
   text('home-cal-value',whole(left===null?eaten:Math.abs(left)));
-  text('home-cal-unit',left===null?'kcal eaten':left<0?'kcal over':'kcal left');
-  text('home-cal-note',left!==null?whole(eaten)+' of '+whole(target)+' eaten':m.calories===null?'Nothing logged yet':'');
+  text('home-cal-unit',left===null?'kcal logged':left<0?'kcal over':'kcal left');
+  text('home-cal-note',left!==null?whole(eaten)+' of '+whole(target)+' kcal logged':m.calories===null?'Nothing logged yet':'');
   document.querySelector('.home-fuel').toggleAttribute('data-over',left!==null&&left<0);
   document.getElementById('home-cal-target').hidden=target!==null;
   const bar=document.getElementById('home-cal-bar');
@@ -1893,16 +1891,18 @@ function renderHomeTraining(today){
   const assigned=window.DevFitCoach?.sameAccount()?window.DevFitCoachPlan?.forDay(homeCoachConnection,today):null;
   const lastDone=w=>sessions.filter(s=>s.workoutId===w.id).map(s=>s.date).sort().pop()||'';
   const next=assigned||plan.reduce((best,w)=>!best||lastDone(w)<lastDone(best)?w:best,null);
+  // "Day3 Push" reads as "Day 3 · Push" here; the saved plan name is not changed.
+  const title=value=>String(value||'Workout').replace(/^day\s*(\d+)\s*(?:[-–—:·|]\s*)?(?=[^\d\s])/i,'Day $1 · ');
   let tag='',name,note,action;
   if(done.length){
     tag='Done';
-    name=done.map(s=>s.workoutName||'Workout').join(', ');
+    name=done.map(s=>title(s.workoutName)).join(', ');
     note='Logged today. Nice work.';
     action='View session';
   }else if(next){
     const count=next.exercises?.length||0;
     tag=assigned?'From your coach':'Up next';
-    name=next.name||'Workout';
+    name=title(next.name);
     note=count?count+(count===1?' exercise':' exercises'):'No exercises added yet.';
     action='Start workout';
   }else{
@@ -2845,7 +2845,7 @@ window.addEventListener('storage',e=>{
   if(e.key==='devfitNutritionV2'||e.key==='devfitTrainingV1')renderTodayOverview();
 });
 setInterval(()=>{
-  if(!document.hidden&&document.getElementById('ov-date')?.dateTime!==DevFitDaily.localDay()){
+  if(!document.hidden&&document.getElementById('home-screen').dataset.day!==DevFitDaily.localDay()){
     renderTodayOverview();
   }
 },60_000);

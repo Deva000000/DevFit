@@ -414,9 +414,10 @@ html body.df-app .set-done{display:flex;align-items:center;justify-content:cente
 .set-done svg{width:22px;height:22px;fill:none;stroke:var(--app-muted);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
 html body.df-app .set-done[aria-pressed="true"]{background:var(--app-positive)}
 .set-done[aria-pressed="true"] svg{stroke:var(--app-canvas);opacity:1}
-.set-actions{display:flex;gap:8px;margin-top:8px}
-html body.df-app .set-actions button{flex:1;min-height:44px;margin:0;border:0;border-radius:10px;background:var(--app-field);font-size:14px}
-html body.df-app .set-actions .set-remove{color:var(--app-muted)}
+.set-actions{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+html body.df-app .set-actions button:not(#_){display:inline-flex;align-items:center;justify-content:center;width:120px!important;min-height:36px!important;height:36px;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:var(--app-field)!important;font-size:13px!important}
+html body.df-app .set-actions .add-btn:not(#_){color:var(--app-accent)!important}
+html body.df-app .set-actions .set-remove:not(#_){color:var(--app-muted)!important}
 html body.df-app .member-card[data-tier="free"]{aspect-ratio:auto;gap:14px}
 html body.df-app .member-card[data-tier="free"] .member-dates{display:none}
 html body.df-app .guide-title{margin:18px 4px 10px;font-size:15px;color:var(--app-muted)}

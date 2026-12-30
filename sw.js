@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v1.0.4
+/* DevFit Service Worker — v1.0.5
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v1.0.4';
+const VERSION = 'devfit-v1.0.5';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -77,7 +77,7 @@ const SHELL_HASHES = {
   "./index.html": "d545c59e0e2a7c0bbf448cc30ed283f97185ec97e30f53b2cc9ae8e21eab7992",
   "./nutrition.html": "7f87c0c3ce0dbe63eaf569a0904d1cf2c806be073d335ebf6b63e98d15aad47b",
   "./workouts.html": "ff7238807d6e31c35971c30ab6e1b345c4fefca8912d9d318543a9fb645a105f",
-  "./settings.html": "11d85f48291f56b2895279e3d11263002e5396ec46dd1e8b04c536d870863e34",
+  "./settings.html": "b0098c0428e71935b811e67bbd957cc4127f55e144db8d3024b9d8f2816c694a",
   "./coach.html": "a4a43c5bb7c726f6600d08c658acbe252dbe6aac7ba0d1e958f781fa5209842d",
   "./landing.html": "d258353c3567bcd69f6bc71725c4013ceb26ef0c99a70a451ae1a76e40bde43f",
   "./pricing.html": "947cb020799f19f70713daa92cac04dbd8683f7860634d42e18278bb10afa498",
@@ -114,7 +114,7 @@ const SHELL_HASHES = {
   "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
   "./theme.css": "62ed2aa224a4d24255b8791428a3fdcdbb7740571192086540d60ada7e7cd1ec",
-  "./apple.css": "01a6c475d7ce376f32933ff7d2c5943b50e1f3d7003e987ffd06a2414e7051c6",
+  "./apple.css": "c4b39bc9ef210a5739bdcb4c683b366459e9c5d8f774c7c86fa8483653955bf4",
   "./app-ui.js": "693a508e088d05f266c47abebf571778574d9090c296e6f78d47cb1fc20fff8f",
   "./app-motion.css": "eaa05f9c8f3aa238d10a4462ace3c64c283338048dd171135e1cd756fed2df48",
   "./app-motion.js": "60bfc67652ef0a7d7f631bc0011511ae8fa01be0a621daace8a210d0d7c0dc8d",
@@ -127,7 +127,7 @@ const SHELL_HASHES = {
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "a6efc47a0fe5db30c5d1ef74cd77c150d14637b073de8a744b3d2f7327964280";
+const RELEASE_ID = "1a51a49df1f04ae024c523c98cfede18026b2aaea16223ae8ce891d2246e9195";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

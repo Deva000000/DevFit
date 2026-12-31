@@ -23,8 +23,10 @@
 <script src="daily-view.js"></script>
 <script src="starter-plans.js"></script>
 <script src="app-charts.js"></script>
+<script src="food-data.js"></script>
 <script src="foods-local.js?v=4.57"></script>
 <script src="foods-bulk.js?v=4.57" defer></script>
+<script src="foods-dishes.js" defer></script>
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -2003,10 +2005,12 @@ if(trainerDraft){
   .food-item-per{color:#555;font-size:11px}
   .food-item-brand{color:#aaa;font-weight:600}
   .src-badge{font-size:9px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:5px;vertical-align:middle;margin-left:7px}
-  .src-usda{background:rgba(34,197,94,0.18);color:#4ade80}
-  .src-off{background:rgba(59,130,246,0.18);color:#60a5fa}
-  .src-local{background:rgba(204,0,0,0.20);color:#ff6b6b}
-  .src-kalori{background:rgba(255,165,0,0.20);color:#ffa500}
+  .trust-verified{background:rgba(52,199,89,0.16);color:var(--app-positive,#34c759)}
+  .trust-label{background:rgba(127,127,137,0.18);color:var(--app-muted,#a1a1aa)}
+  .trust-doubt{background:rgba(255,159,10,0.18);color:var(--app-warn,#ff9f0a)}
+  .trust-estimate{background:rgba(127,127,137,0.18);color:var(--app-muted,#a1a1aa)}
+  .serving-trust{font-size:13px;line-height:1.4;color:var(--app-muted,#a1a1aa);margin:4px 0 10px}
+  .food-credit{font-size:12px;color:var(--app-muted,#a1a1aa);text-align:center;padding:14px 12px}
   .src-recent{background:rgba(168,85,247,0.20);color:#c084fc}
   .food-loading,.food-empty{padding:28px 16px;text-align:center;font-family:'DM Sans',system-ui,sans-serif;font-size:13px;color:#aaa}
   .scanner-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:10100;display:none;align-items:center;justify-content:center;flex-direction:column;padding:1.2rem}
@@ -2111,6 +2115,7 @@ if(trainerDraft){
   <div class="serving-modal">
     <div class="serving-food-name" id="serving-name"></div>
     <div class="serving-per100" id="serving-per100"></div>
+    <div class="serving-trust" id="serving-trust" hidden></div>
     <div class="sv-size-lbl">Serving size</div>
     <div class="sv-chips" id="sv-chips"></div>
     <div class="sv-qty-row">
@@ -2183,22 +2188,8 @@ if(trainerDraft){
   }
 
   // Normalize both sources to one shape: {name,brand,cal100,p100,c100,f100,sq,serving_size,source}
-  function parseOFF(p){
-    const n=p.nutriments||{};
-    const kcal=n['energy-kcal_100g']??n['energy-kcal'];
-    const cal100=Math.max(0,kcal!=null?Number(kcal):Number(n['energy_100g']||0)/4.184);
-    return{
-      name:String(p.product_name||'').trim()||'Unknown',
-      brand:String(p.brands||'').split(',')[0].trim(),
-      cal100,
-      p100:Math.max(0,Number(n['proteins_100g']||0)),
-      c100:Math.max(0,Number(n['carbohydrates_100g']||0)),
-      f100:Math.max(0,Number(n['fat_100g']||0)),
-      sq:Number(p.serving_quantity)||100,
-      serving_size:p.serving_size||'',
-      source:'OFF'
-    };
-  }
+  // Returns null when a product has no usable numbers, so callers filter(Boolean).
+  const parseOFF=p=>DevFitFoodData.fromOpenFoodFacts(p);
   function parseUSDA(food){
     const m={};
     (food.foodNutrients||[]).forEach(fn=>{
@@ -2236,8 +2227,7 @@ if(trainerDraft){
     const j=await r.json();
     if(j.error) throw new Error(j.error==='food_search_busy'?'off 429':'off unavailable');
     return(j.products||[])
-      .filter(p=>p.product_name&&p.nutriments&&['energy-kcal_100g','energy-kcal','energy_100g'].some(k=>p.nutriments[k]!=null))
-      .map(parseOFF);
+      .filter(p=>p.product_name).map(parseOFF).filter(Boolean);
   }
 
   async function usdaSearch(q){
@@ -2246,7 +2236,7 @@ if(trainerDraft){
     if(!r.ok) throw new Error('usda '+r.status);
     const j=await r.json();
     if(j.error) throw new Error(j.error==='food_search_busy'?'usda 429':'usda unavailable');
-    return(j.foods||[]).map(parseUSDA).filter(f=>f.cal100>0);
+    return(j.foods||[]).map(parseUSDA).filter(f=>f.cal100>0&&DevFitFoodData.quality(f.cal100,f.p100,f.c100,f.f100)!=='bad');
   }
 
   function parseKalori(item){
@@ -2274,26 +2264,12 @@ if(trainerDraft){
     const r=await fetch(OFF_PRODUCT+encodeURIComponent(code)+'.json?fields=code,product_name,brands,nutriments,serving_size,serving_quantity',{signal:AbortSignal.timeout(8000)});
     if(!r.ok) throw new Error('barcode unavailable');
     const j=await r.json();
-    if(j.status===1&&j.product&&j.product.product_name) return parseOFF(j.product);
+    if(j.status===1&&j.product&&j.product.product_name) return parseOFF(j.product)||{noData:true,name:String(j.product.product_name).trim(),brand:String(j.product.brands||'').split(',')[0].trim()};
     return null;
   }
 
   // Curated offline DB (Malaysia-first) — synchronous, always available
-  function localSearch(q){
-    const list=window.DEVFIT_LOCAL_FOODS||[];
-    const ql=q.toLowerCase().trim();
-    if(!ql) return [];
-    const toks=ql.split(/\s+/).filter(Boolean);
-    return list.filter(f=>{
-      const hay=(f.name+' '+(f.tags||'')+' '+(f.brand||'')).toLowerCase();
-      return toks.every(t=>hay.includes(t));
-    }).map(f=>({
-      name:f.name, brand:f.brand||'',
-      cal100:f.cal, p100:f.p, c100:f.c, f100:f.f,
-      sq:f.serving||100, serving_size:(f.serving||100)+'g', source:'LOCAL',
-      servings:Array.isArray(f.servings)?f.servings:null   // carry human portions through
-    }));
-  }
+  const localSearch=q=>DevFitFoodData.search(q);
 
   // ── Recent foods ─────────────────────────────────────────────────────
   // Every food the user logs is remembered locally so it's ALWAYS findable
@@ -2308,7 +2284,10 @@ if(trainerDraft){
       if(!f||!f.name)return;
       const rec={name:f.name,brand:f.brand||'',cal100:f.cal100,p100:f.p100,c100:f.c100,f100:f.f100,
         sq:f.sq||100,serving_size:f.serving_size||((f.sq||100)+'g'),
-        servings:Array.isArray(f.servings)?f.servings:null};
+        servings:Array.isArray(f.servings)?f.servings:null,
+        trust:DevFitFoodData.trustOf(f)};
+      if(f.miss&&f.miss.length) rec.miss=f.miss;
+      if(f.code) rec.code=f.code;
       const key=(rec.name+'|'+rec.brand).toLowerCase();
       let list=getRecents().filter(x=>((x.name+'|'+(x.brand||'')).toLowerCase())!==key);
       list.unshift(rec);
@@ -2316,28 +2295,26 @@ if(trainerDraft){
     }catch(e){}
   }
   function recentSearch(q){
-    const ql=q.toLowerCase().trim();
-    const toks=ql.split(/\s+/).filter(Boolean);
-    if(!toks.length)return [];
+    const want=DevFitFoodData.words(q);
+    if(!want.length)return [];
     return getRecents().filter(f=>{
-      const hay=(f.name+' '+(f.brand||'')).toLowerCase();
-      return toks.every(t=>hay.includes(t));
+      const hay=' '+DevFitFoodData.words(f.name+' '+(f.brand||'')).join(' ');
+      return want.every(w=>hay.includes(' '+w)||(w.length>3&&hay.includes(w)));
     }).map(f=>({...f,source:'RECENT'}));
   }
+
+  // One label per food: how far the numbers can be trusted.
+  function trustBadge(f){
+    const t=DevFitFoodData.trustOf(f);
+    return t?'<span class="src-badge trust-'+t+'">'+DevFitFoodData.TRUST[t].label+'</span>':'<span class="src-badge src-recent">Recent</span>';
+  }
+  const macroText=(f,k,r)=>(f.miss&&f.miss.includes(k))?'–':Math.round(f[k+'100']*r)+'g';
 
   function renderResults(items){
     const el=document.getElementById('food-results');
     if(!items.length){el.innerHTML='<div class="food-empty">No results found. Try different keywords.</div>';return;}
     el.innerHTML=items.map((f,i)=>{
-      const badge=f.source==='RECENT'
-        ? '<span class="src-badge src-recent">Recent</span>'
-        : f.source==='LOCAL'
-        ? '<span class="src-badge src-local">DevFit</span>'
-        : f.source==='KALORI'
-          ? '<span class="src-badge src-kalori">MY</span>'
-          : f.source==='USDA'
-            ? '<span class="src-badge src-usda">USDA</span>'
-            : '<span class="src-badge src-off">Branded</span>';
+      const badge=trustBadge(f);
       const brand=f.brand?('<span class="food-item-brand">'+esc(f.brand)+'</span> &middot; '):'';
       // Show the food's DEFAULT portion (matches what the serving picker opens
       // at) so the card and the next screen agree — not raw per-100g.
@@ -2352,9 +2329,9 @@ if(trainerDraft){
       const perTxt=(svLabel==='per 100g')?'per 100g':('per '+esc(svLabel));
       return '<div class="food-item" data-idx="'+i+'" tabindex="0">'+
         '<div class="food-item-name">'+esc(f.name)+badge+'</div>'+
-        '<div class="food-item-macros">'+brand+Math.round(f.cal100*r)+' kcal &middot; P:'+Math.round(f.p100*r)+'g &middot; C:'+Math.round(f.c100*r)+'g &middot; F:'+Math.round(f.f100*r)+'g <span class="food-item-per">'+perTxt+'</span></div>'+
+        '<div class="food-item-macros">'+brand+Math.round(f.cal100*r)+' kcal &middot; P:'+macroText(f,'p',r)+' &middot; C:'+macroText(f,'c',r)+' &middot; F:'+macroText(f,'f',r)+' <span class="food-item-per">'+perTxt+'</span></div>'+
         '</div>';
-    }).join('');
+    }).join('')+(items.some(f=>f.source==='PACK'||f.source==='OFF')?'<div class="food-credit">Packaged food data: Open Food Facts (ODbL)</div>':'');
     el.querySelectorAll('.food-item').forEach((el2,i)=>{
       el2.addEventListener('click',()=>openServing(items[i]));
       el2.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openServing(items[i]);});
@@ -2397,7 +2374,10 @@ if(trainerDraft){
     document.getElementById('food-overlay').classList.remove('show');
     document.getElementById('serving-name').textContent=food.name+(food.brand?' · '+food.brand:'');
     document.getElementById('serving-per100').textContent=
-      Math.round(food.cal100)+' kcal · P '+Math.round(food.p100)+'g · C '+Math.round(food.c100)+'g · F '+Math.round(food.f100)+'g  (per 100g)';
+      Math.round(food.cal100)+' kcal · P '+macroText(food,'p',1)+' · C '+macroText(food,'c',1)+' · F '+macroText(food,'f',1)+'  (per 100g)';
+    const noteEl=document.getElementById('serving-trust');
+    noteEl.textContent=DevFitFoodData.trustNote(food);
+    noteEl.hidden=!noteEl.textContent;
 
     _svChips=(food.servings&&food.servings.length)?food.servings:buildDefaultServings(food);
 
@@ -2610,16 +2590,19 @@ if(trainerDraft){
 
   let _searchToken=0;
   function rankFoods(items,q){
-    const ql=q.toLowerCase().trim();
-    const toks=ql.split(/\s+/).filter(Boolean);
+    const toks=DevFitFoodData.words(q), ql=toks.join(' ');
     function score(f){
-      const n=f.name.toLowerCase();
-      const hay=(f.name+' '+(f.brand||'')).toLowerCase();
+      const n=DevFitFoodData.words(f.name).join(' '), b=DevFitFoodData.words(f.brand||'').join(' ');
+      const hay=n+' '+b;
       let s=0;
       // Source trust (things you've saved / curated / local come first).
       if(f.source==='RECENT')s+=70;
-      if(f.source==='LOCAL')s+=50;
-      if(f.source==='KALORI')s+=30;
+      if(f.source==='LOCAL')s+=75;
+      if(f.source==='PACK')s+=10;
+      const t=DevFitFoodData.trustOf(f);
+      if(t==='verified')s+=12;
+      if(t==='doubt')s-=60;
+      if(f.miss&&f.miss.length)s-=25;
       // Relevance to the actual query — scored PER WORD, so multi-word searches
       // ("myprotein impact") rank on how many of their words are present, not on
       // whether the whole phrase appears verbatim (it almost never does).
@@ -2629,7 +2612,7 @@ if(trainerDraft){
       let hitsName=0,hitsBrand=0;
       toks.forEach(t=>{
         if(n.includes(t)){s+=14;hitsName++;}
-        else if((f.brand||'').toLowerCase().includes(t)){s+=6;hitsBrand++;}
+        else if(b.includes(t)){s+=6;hitsBrand++;}
       });
       // Reward matching MORE of the query — full coverage beats a lone token.
       if(toks.length>1&&hitsName+hitsBrand===toks.length)s+=25;
@@ -2639,14 +2622,15 @@ if(trainerDraft){
     }
     const seen=new Set();
     const scored=items.filter(f=>{
-      const key=f.name.toLowerCase()+'|'+Math.round(f.cal100);
-      if(seen.has(key))return false; seen.add(key); return true;
+      const key=f.name.toLowerCase()+'|'+Math.round(f.cal100), code=f.code&&('#'+f.code);
+      if(seen.has(key)||(code&&seen.has(code)))return false;
+      seen.add(key); if(code)seen.add(code); return true;
     }).map(f=>({f,sc:score(f)}));
     // Relevance floor: if the query has real words, drop network results that
     // match NONE of them (this is what killed "Onion Bread Rolls" for a whey
     // search). Recents/local/curated are always kept — they're already yours.
     const filtered=scored.filter(x=>{
-      if(x.f.source==='RECENT'||x.f.source==='LOCAL')return true;
+      if(x.f.source==='RECENT'||x.f.source==='LOCAL'||x.f.source==='PACK')return true;
       return !toks.length || x.sc.hitsName>0 || x.sc.hitsBrand>0;
     });
     return filtered.sort((a,b)=>b.sc.s-a.sc.s).slice(0,60).map(x=>x.f);
@@ -2654,15 +2638,38 @@ if(trainerDraft){
 
   // Instant offline results (recents + curated local) — synchronous, sub-ms
   function renderInstant(q,el){
+    // Barcode numbers can be typed too, for packs the camera cannot read.
+    const typed=/^\d{7,14}$/.test(q)&&localBarcodeSearch(q);
+    if(typed){ renderResults([typed]); return [typed]; }
     const instant=recentSearch(q).concat(localSearch(q));
     if(instant.length) renderResults(rankFoods(instant,q));
     return instant;
   }
 
+  // The packaged list arrives just after the page. If someone types first, show
+  // what is ready now and refresh the same search once when the list lands.
+  let _packed=false;
+  const packedReady=DevFitFoodData.ready.bind(DevFitFoodData);
+  function warmFoods(){
+    DevFitFoodData.warm().then(ok=>{
+      if(!ok||_packed)return; _packed=true;
+      const q=(document.getElementById('food-search-input').value||'').trim();
+      if(q&&!/^\d{7,}$/.test(q)&&document.getElementById('food-overlay').classList.contains('show')&&!_netBusy) renderInstant(q,document.getElementById('food-results'));
+    });
+  }
+  let _netBusy=false;
+  if(document.readyState==='complete') setTimeout(warmFoods,300);
+  else window.addEventListener('load',()=>setTimeout(warmFoods,300),{once:true});
+
   async function doSearch(){
+    _netBusy=true;
+    try{ await packedReady(); await runSearch(); } finally{ _netBusy=false; }
+  }
+  async function runSearch(){
     const q=(document.getElementById('food-search-input').value||'').trim();
     const el=document.getElementById('food-results');
     if(!q){ el.innerHTML=''; return; }
+    if(/^\d{7,14}$/.test(q)){ ++_searchToken; return handleBarcode(q); }
     const token=++_searchToken;
 
     // 1. INSTANT: recents + curated local render immediately, no waiting on network
@@ -2704,7 +2711,7 @@ if(trainerDraft){
   }
 
   // ── Search-as-you-type ───────────────────────────────────────────────
-  // Two tiers: instant local/recent results render almost immediately (110ms),
+  // Two tiers: instant local/recent results render almost immediately (40ms),
   // then Search/Enter queries online sources within their published limits.
   let _liveTimer=null,_netTimer=null;
   function onTypeSearch(){
@@ -2716,7 +2723,7 @@ if(trainerDraft){
     _liveTimer=setTimeout(()=>{
       const instant=renderInstant(q,el);
       if(!instant.length) el.innerHTML='<div class="food-empty" role="status">Press Search or Enter to search online.</div>';
-    },110);
+    },40);
     // Local matches stay instant. Online providers are queried on Search/Enter;
     // OFF explicitly disallows search-as-you-type on its public search API.
   }
@@ -2817,11 +2824,9 @@ if(trainerDraft){
   }
 
   function localBarcodeSearch(code){
-    const list=window.DEVFIT_LOCAL_FOODS||[];
-    const hit=list.find(f=>f.barcode===code||(Array.isArray(f.barcodes)&&f.barcodes.includes(code)));
-    if(!hit) return null;
-    return{name:hit.name,brand:hit.brand||'',cal100:hit.cal,p100:hit.p,c100:hit.c,f100:hit.f,
-      sq:hit.serving||100,serving_size:(hit.serving||100)+'g',source:'LOCAL'};
+    const c=DevFitFoodData.cleanCode(code);
+    const mine=c&&getRecents().find(f=>f.code===c);
+    return mine?{...mine,source:'RECENT'}:DevFitFoodData.barcode(c);
   }
 
   function openQuickAddFromBarcode(productName){
@@ -2845,6 +2850,7 @@ if(trainerDraft){
     document.getElementById('food-overlay').classList.add('show');
 
     // 1. Check curated local DB first (instant, offline, always accurate)
+    await packedReady();
     const localHit=localBarcodeSearch(code);
     if(localHit){ openServing(localHit); return; }
 
@@ -2852,10 +2858,10 @@ if(trainerDraft){
     try{
       const p=await offBarcode(code);
       if(p){
-        const hasData=p.cal100>0||p.p100>0||p.c100>0||p.f100>0;
+        const hasData=!p.noData;
         if(hasData){
           // Good data from OFF — show normally
-          renderResults([p]);
+          openServing(p);
         } else {
           // OFF has the product but nutrition is empty — try a name search across all 3 DBs
           const productLabel=(p.brand?p.brand+' ':'')+p.name;
@@ -2869,14 +2875,14 @@ if(trainerDraft){
               tFetch(OFF_PROXY+'?query='+encodeURIComponent(q)+'&pageSize=8',9000).then(r=>r.json())
             ]);
             if(ur.status==='fulfilled'&&ur.value.foods) u2=ur.value.foods.filter(f=>f.foodNutrients&&f.foodNutrients.length).map(parseUSDA);
-            if(or.status==='fulfilled'&&or.value.products) o2=or.value.products.filter(f=>f.nutriments).map(parseOFF).filter(f=>f.cal100>0||f.p100>0);
+            if(or.status==='fulfilled'&&or.value.products) o2=or.value.products.map(parseOFF).filter(Boolean);
           }catch(_){}
           const combined=local2.concat(u2).concat(o2);
           if(combined.length){
             el.innerHTML='<div style="padding:8px 12px;font-size:12px;color:#c6902f;">No data for that barcode — showing similar matches for "'+esc(q)+'"</div>';
             const frag=document.createElement('div');
             frag.innerHTML=combined.slice(0,20).map((f,i)=>{
-              const badge=f.source==='LOCAL'?'<span class="src-badge src-local">DevFit</span>':f.source==='USDA'?'<span class="src-badge src-usda">USDA</span>':'<span class="src-badge src-off">Branded</span>';
+              const badge=trustBadge(f);
               const brand=f.brand?('<span class="food-item-brand">'+esc(f.brand)+'</span> &middot; '):'';
               return '<div class="food-item" data-idx2="'+i+'" tabindex="0">'+
                 '<div class="food-item-name">'+esc(f.name)+badge+'</div>'+
@@ -2893,10 +2899,10 @@ if(trainerDraft){
           }
         }
       } else {
-        el.innerHTML='<div class="food-empty">Product not found for barcode <strong style="color:#ccc">'+esc(code)+'</strong>.<br>Try searching by name instead.</div>';
+        el.innerHTML='<div class="food-empty">Product not found for barcode <strong style="color:#ccc">'+esc(code)+'</strong>.<br>Search by name, or tap Quick Add and copy the numbers from the pack.</div>';
       }
     }catch(e){
-      el.innerHTML='<div class="food-empty">Lookup failed. Check your connection.</div>';
+      el.innerHTML='<div class="food-empty">This product is not in the built-in list, and the online lookup did not answer. Search by name, or tap Quick Add and copy the numbers from the pack.</div>';
     }
   }
 

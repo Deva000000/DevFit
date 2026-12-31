@@ -20,6 +20,7 @@ import { cachedFood } from './_food-cache.js';
 
 const UA = 'DevFit/1.0 (devfitportal.vercel.app)';
 
+// Plain "energy-kcal" is per serving on many products, so it is never passed on.
 // Keep only products that actually have a name and an energy value — anything
 // else can't be logged. brands is coerced to a string (search-a-licious returns
 // an array, legacy returns a string).
@@ -30,11 +31,11 @@ function normalise(products) {
     brands: Array.isArray(p.brands) ? p.brands.join(', ') : (p.brands || ''),
     serving_size: p.serving_size || '',
     serving_quantity: p.serving_quantity || '',
-    nutriments: Object.fromEntries(['energy-kcal_100g','energy-kcal','energy_100g','proteins_100g','carbohydrates_100g','fat_100g']
+    nutriments: Object.fromEntries(['energy-kcal_100g','energy-kj_100g','energy_100g','proteins_100g','carbohydrates_100g','fat_100g']
       .filter(k=>p.nutriments&&p.nutriments[k]!=null&&Number.isFinite(Number(p.nutriments[k])))
       .map(k=>[k,Number(p.nutriments[k])]))
   })).filter((p) => p.product_name && p.nutriments &&
-    ['energy-kcal_100g','energy-kcal','energy_100g'].some(k=>p.nutriments[k]!=null));
+    ['energy-kcal_100g','energy-kj_100g','energy_100g'].some(k=>p.nutriments[k]!=null));
 }
 
 // Modern engine (search-a-licious). Returns [] on any failure so the caller

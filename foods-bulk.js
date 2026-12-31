@@ -213,7 +213,7 @@
   a('Tosai / Dosa (plain)', 100, 168, 4.7, 33.7, 2.1, 'tosai dosa indian pancake fermented rice lentil breakfast');
   a('Tosai / Dosa (egg)', 150, 190, 7.5, 32, 4, 'tosai dosa egg indian breakfast');
   a('Idli (steam)', 60, 154, 4.7, 30, 1.5, 'idli idly steam rice cake south indian breakfast');
-  a('Vadai / Papadam', 50, 442, 19.6, 63.7, 16.5, 'vadai papadam lentil fritter south indian snack breakfast');
+  a('Vadai / Papadam', 50, 300, 10, 34, 14, 'vadai papadam lentil fritter south indian snack breakfast');
   a('Thosai Masala', 200, 185, 6, 30, 5.8, 'thosai masala potato filling dosa indian');
   a('Naan (plain)', 130, 262, 8.7, 47.4, 5, 'naan flatbread indian tandoor plain breakfast');
   a('Tandoori Chicken (half)', 250, 158, 28.5, 1.5, 4.5, 'tandoori chicken ayam half masak spiced grilled indian');
@@ -256,8 +256,8 @@
   a('Rojak Buah (fruit rojak)', 300, 95, 2, 22, 1.5, 'rojak buah fruit salad shrimp paste sauce hae ko sweet');
   a('Pisang Goreng (banana fritter)', 80, 225, 2.5, 40, 7, 'pisang goreng banana fritter fried snack jajan goreng pisang');
   a('Ubi Goreng (cassava fries)', 100, 210, 1.5, 42, 5, 'ubi goreng cassava fries tapioca fried snack');
-  a('Cendol', 350, 155, 1.5, 38, 2, 'cendol pandan jelly coconut milk gula melaka shaved ice dessert');
-  a('ABC / Ais Batu Campur', 350, 148, 2, 36, 2, 'abc ais batu campur ice kacang shaved ice red bean corn jelly');
+  a('Cendol', 350, 110, 1.1, 18, 3.7, 'cendol pandan jelly coconut milk gula melaka shaved ice dessert');
+  a('ABC / Ais Batu Campur', 350, 85, 1.6, 17.5, 0.9, 'abc ais batu campur ice kacang shaved ice red bean corn jelly');
   a('Durian Crepe', 120, 260, 4.5, 34, 12, 'durian crepe crepe cake layered');
   a('Durian Ice Cream', 100, 215, 3, 27, 11, 'durian ice cream ais krim durian');
   a('Pulut Durian', 200, 285, 4, 48, 9.5, 'pulut durian glutinous rice sticky rice durian coconut milk');
@@ -267,7 +267,7 @@
   a('Congee / Bubur Nasi (plain)', 400, 60, 1.8, 13.2, 0.3, 'bubur nasi congee plain porridge rice');
   a('Chicken Congee / Bubur Ayam', 400, 85, 5.5, 14.5, 1.5, 'bubur ayam chicken congee porridge breakfast dim sum');
   a('Fish Congee / Bubur Ikan', 400, 80, 7, 13, 1, 'bubur ikan fish congee porridge');
-  a('Chendol Ais', 350, 155, 1.5, 38, 2, 'chendol cendol pandan jelly ais gula melaka shaved ice');
+  a('Chendol Ais', 350, 110, 1.1, 18, 3.7, 'chendol cendol pandan jelly ais gula melaka shaved ice');
 
   // ── STATE SPECIALTY DISHES ───────────────────────────────────────────
   a('Beef Rendang (Negeri Sembilan)', 150, 193, 21.5, 3.5, 10.5, 'rendang daging beef rendang negeri sembilan dry');
@@ -323,27 +323,27 @@
   a('Teh O Ais (iced black tea)', 350, 35, 0.3, 8.5, 0, 'teh o ais iced black tea sweet kopitiam');
   a('Teh C (evaporated milk tea)', 300, 60, 2.5, 9, 2, 'teh c evaporated milk tea kopitiam kaw');
   a('Kopi O (black coffee)', 250, 10, 0.3, 2, 0.1, 'kopi o black coffee kopitiam plain sugar optional');
-  a('Kopi (white coffee with condensed milk)', 250, 95, 2, 16, 3, 'kopi white coffee condensed milk kopitiam sweet');
+  a('Kopi (white coffee with condensed milk)', 250, 70, 1.5, 11.5, 2, 'kopi white coffee condensed milk kopitiam sweet');
   a('Kopi C (evaporated milk coffee)', 250, 55, 2.5, 7, 2.2, 'kopi c evaporated milk coffee kopitiam');
-  a('Kopi Ais (iced white coffee)', 350, 95, 2, 16, 3, 'kopi ais iced white coffee condensed milk kopitiam sweet');
-  a('Old Town White Coffee (hot)', 220, 88, 2, 16, 2.5, 'old town white coffee hot kopitiam cafe');
-  a('Milo O Ais (less sweet)', 350, 60, 1.8, 12.5, 0.8, 'milo o ais kurang manis less sweet iced milo');
-  a('Milo Dinosaur (thick)', 350, 155, 4.5, 28, 3.5, 'milo dinosaur thick milo iced extra powder top');
-  a('Milo Godzilla', 400, 170, 5, 31, 4, 'milo godzilla extra thick iced cream');
-  a('Horlicks Ais', 350, 140, 4, 26, 3, 'horlicks ais iced malt drink');
-  a('Nestlo Ais', 350, 130, 3.5, 24, 3, 'nestlo nestle ais iced milk drink');
-  a('Bandung (rose syrup milk)', 300, 110, 2, 22, 2, 'bandung rose syrup condensed milk pink drink sweet');
-  a('Air Sirap (syrup water)', 250, 90, 0, 22, 0, 'air sirap rose syrup cordial iced drink sweet');
+  a('Kopi Ais (iced white coffee)', 350, 50, 1.2, 8.5, 1.2, 'kopi ais iced white coffee condensed milk kopitiam sweet');
+  a('Old Town White Coffee (hot)', 220, 76, 1, 13, 2.2, 'old town white coffee hot kopitiam cafe');
+  a('Milo O Ais (less sweet)', 350, 40, 1, 7.6, 0.6, 'milo o ais kurang manis less sweet iced milo');
+  a('Milo Dinosaur (thick)', 350, 94, 2.7, 16.5, 1.9, 'milo dinosaur thick milo iced extra powder top');
+  a('Milo Godzilla', 400, 105, 2.9, 17, 2.8, 'milo godzilla extra thick iced cream');
+  a('Horlicks Ais', 350, 62, 1.7, 11.3, 1.1, 'horlicks ais iced malt drink');
+  a('Nestlo Ais', 350, 62, 1.7, 11.3, 1.1, 'nestlo nestle ais iced milk drink');
+  a('Bandung (rose syrup milk)', 300, 77, 1.4, 15.5, 1.1, 'bandung rose syrup condensed milk pink drink sweet');
+  a('Air Sirap (syrup water)', 250, 50, 0, 12.5, 0, 'air sirap rose syrup cordial iced drink sweet');
   a('Air Barli (barley water)', 300, 70, 0.5, 17, 0.1, 'air barli barley water iced drink sweet');
   a('Air Tebu (sugarcane juice)', 300, 74, 0.5, 19, 0.1, 'air tebu sugarcane juice segar fresh drink');
   a('Air Kelapa Muda (fresh coconut water)', 300, 19, 0.7, 3.7, 0.2, 'air kelapa muda fresh coconut water young coconut');
   a('Limau Ais (lime juice iced)', 350, 40, 0.3, 10, 0.1, 'limau ais lime juice iced drink segar fresh');
   a('Iced Lemon Tea', 350, 55, 0.2, 14, 0, 'iced lemon tea lemon tea iced drink');
-  a('Cham (coffee + tea mix)', 300, 70, 2, 12, 2, 'cham coffee tea mixed kopitiam unique');
+  a('Cham (coffee + tea mix)', 300, 60, 1.5, 10, 1.6, 'cham coffee tea mixed kopitiam unique');
   a('Cincau Ais (grass jelly)', 350, 55, 0.5, 13.5, 0.1, 'cincau grass jelly iced cold drink black jelly');
-  a('Coconut Shake', 400, 210, 2.5, 30, 9.5, 'coconut shake ice cream coconut blended drink');
+  a('Coconut Shake', 400, 85, 1, 12.5, 3.4, 'coconut shake ice cream coconut blended drink');
   a('Carrot Ginger Juice', 300, 55, 1.2, 12.5, 0.3, 'carrot ginger juice fresh healthy vegetable juice');
-  a('ABC Sirap (shaved ice)', 300, 120, 1.5, 28, 1.5, 'abc sirap shaved ice kacang red bean sweet corn corn pandan');
+  a('ABC Sirap (shaved ice)', 300, 85, 1.2, 18.5, 0.7, 'abc sirap shaved ice kacang red bean sweet corn corn pandan');
   a('Red Bull (250ml)', 250, 45, 0.4, 11, 0, 'red bull energy drink 250ml tin');
   a('100 Plus (330ml)', 330, 23, 0, 5.9, 0, '100 plus isotonic drink soda 330ml f&n');
   a('Pokka Green Tea (500ml)', 500, 18, 0, 4.5, 0, 'pokka green tea bottle drink 500ml');
@@ -354,20 +354,20 @@
   a('Dutch Lady Chocolate Milk (200ml)', 200, 80, 3.2, 12, 2, 'dutch lady chocolate milk drink box 200ml');
 
   // ── BUBBLE TEA CHAINS ─────────────────────────────────────────────────
-  a('Chatime Pearl Milk Tea (M)', 500, 110, 1.5, 25, 2, 'chatime pearl milk tea boba tapioca medium bubble tea');
-  a('Chatime Roasted Milk Tea', 500, 100, 1.5, 23, 1.8, 'chatime roasted milk tea boba bubble tea');
-  a('Tealive Classic Milk Tea (M)', 500, 105, 1.5, 24, 2, 'tealive classic milk tea boba bubble tea medium');
-  a('Tealive Milo Dinosaur (bubble tea)', 500, 165, 3.5, 32, 3.5, 'tealive milo dinosaur bubble tea');
-  a('Gong Cha Milk Tea with Pearls (M)', 500, 115, 1.8, 26, 2.2, 'gong cha milk tea pearls boba medium bubble tea');
-  a('Gong Cha Matcha Latte (M)', 500, 120, 2, 25, 2.5, 'gong cha matcha latte green tea bubble tea');
-  a('KOI The Milk Tea with Pearls (M)', 500, 120, 1.8, 27, 2, 'koi the bubble tea milk tea pearls medium');
-  a('Xing Fu Tang Brown Sugar Milk Tea', 500, 130, 2, 28, 3, 'xing fu tang brown sugar milk tea tiger boba');
-  a('Tiger Sugar Bubble Tea', 500, 135, 2, 29, 3, 'tiger sugar brown sugar milk tea boba pearls');
+  a('Chatime Pearl Milk Tea (M)', 500, 75, 0.8, 14.5, 1.5, 'chatime pearl milk tea boba tapioca medium bubble tea');
+  a('Chatime Roasted Milk Tea', 500, 60, 0.8, 11, 1.4, 'chatime roasted milk tea boba bubble tea');
+  a('Tealive Classic Milk Tea (M)', 500, 65, 0.8, 12.1, 1.5, 'tealive classic milk tea boba bubble tea medium');
+  a('Tealive Milo Dinosaur (bubble tea)', 500, 84, 1.5, 15, 2, 'tealive milo dinosaur bubble tea');
+  a('Gong Cha Milk Tea with Pearls (M)', 500, 75, 0.8, 14.5, 1.5, 'gong cha milk tea pearls boba medium bubble tea');
+  a('Gong Cha Matcha Latte (M)', 500, 75, 0.8, 14.5, 1.5, 'gong cha matcha latte green tea bubble tea');
+  a('KOI The Milk Tea with Pearls (M)', 500, 75, 0.8, 14.5, 1.5, 'koi the bubble tea milk tea pearls medium');
+  a('Xing Fu Tang Brown Sugar Milk Tea', 500, 80, 1.6, 14, 2, 'xing fu tang brown sugar milk tea tiger boba');
+  a('Tiger Sugar Bubble Tea', 500, 80, 1.6, 14, 2, 'tiger sugar brown sugar milk tea boba pearls');
   a('Boost Juice Mango Passionfruit (M)', 450, 88, 1.5, 21, 0.3, 'boost juice mango passionfruit smoothie medium');
   a('Boost Juice Strawberry Squeeze (M)', 450, 80, 1.3, 19, 0.2, 'boost juice strawberry smoothie medium fresh');
-  a('Taro Milk Tea with Pearls', 500, 120, 1.8, 27, 2, 'taro milk tea purple yam boba pearls bubble tea');
-  a('Matcha Milk Tea with Pearls', 500, 120, 2, 25, 2.5, 'matcha milk tea green tea boba pearls bubble tea');
-  a('Brown Sugar Boba Milk', 500, 140, 2.5, 30, 3, 'brown sugar boba milk pearls bubble tea gula melaka');
+  a('Taro Milk Tea with Pearls', 500, 80, 1, 15, 1.8, 'taro milk tea purple yam boba pearls bubble tea');
+  a('Matcha Milk Tea with Pearls', 500, 75, 0.8, 14.5, 1.5, 'matcha milk tea green tea boba pearls bubble tea');
+  a('Brown Sugar Boba Milk', 500, 80, 1.6, 14, 2, 'brown sugar boba milk pearls bubble tea gula melaka');
   a('Yakult Drink (65ml)', 65, 71, 1.2, 16, 0, 'yakult probiotic drink small bottle fermented milk');
 
   // ── McDONALD\'S MALAYSIA ───────────────────────────────────────────────
@@ -393,7 +393,7 @@
 
   // ── KFC MALAYSIA ──────────────────────────────────────────────────────
   a('KFC Original Chicken (per pc)', 130, 234, 21, 9.5, 13, 'kfc original chicken fried piece drumstick thigh');
-  a('KFC Zinger Burger', 200, 258, 18, 32, 10, 'kfc zinger burger spicy chicken crispy');
+  a('KFC Zinger Burger', 200, 242, 12.5, 21, 12, 'kfc zinger burger spicy chicken crispy');
   a('KFC Zinger Double Down', 210, 390, 30, 18, 25, 'kfc zinger double down chicken bun');
   a('KFC Chicken Snack Plate', 390, 175, 12, 25, 5, 'kfc snack plate rice mashed potato gravy chicken');
   a('KFC Whipped Potato (regular)', 100, 80, 2, 15, 2, 'kfc whipped mashed potato regular gravy');
@@ -429,20 +429,20 @@
   a('Sushi King Salmon Sushi (per pc)', 30, 135, 5, 22, 3, 'sushi king salmon sushi piece nigiri rice');
   a('The Chicken Rice Shop (full set)', 400, 200, 14, 28, 5.5, 'chicken rice shop full set hainanese rice soy');
   a('PappaRich Char Siu Rice', 350, 210, 13, 29, 6, 'papparich char siu rice bbq pork soy sauce');
-  a('OldTown White Coffee (Ice, M)', 350, 145, 2.5, 28, 3.5, 'oldtown old town white coffee iced medium cafe');
-  a('Starbucks Caramel Frappuccino (Tall)', 354, 126, 2, 27, 4, 'starbucks caramel frappuccino tall blended coffee sweet');
-  a('Starbucks Vanilla Latte (Tall)', 354, 100, 4.5, 15, 3.5, 'starbucks vanilla latte tall coffee milk');
-  a('Starbucks Java Chip Frappuccino (Tall)', 354, 146, 3, 29, 4.5, 'starbucks java chip frappuccino tall blended');
+  a('OldTown White Coffee (Ice, M)', 350, 60, 0.9, 10, 1.8, 'oldtown old town white coffee iced medium cafe');
+  a('Starbucks Caramel Frappuccino (Tall)', 354, 78, 0.9, 12.5, 2.7, 'starbucks caramel frappuccino tall blended coffee sweet');
+  a('Starbucks Vanilla Latte (Tall)', 354, 55, 2.3, 7.8, 1.6, 'starbucks vanilla latte tall coffee milk');
+  a('Starbucks Java Chip Frappuccino (Tall)', 354, 97, 1.4, 14.6, 3.7, 'starbucks java chip frappuccino tall blended');
 
   // ── GROCERY / PACKAGED FOODS (LOCAL BRANDS) ─────────────────────────
-  a('Maggi Mee Goreng (1 pack cooked)', 100, 490, 13, 71, 18, 'maggi mee goreng instant noodle fried one pack dry cook', 'Maggi');
+  a('Maggi Mee Goreng (1 pack cooked)', 190, 195, 4.6, 27, 7.6, 'maggi mee goreng instant noodle fried one pack dry cook', 'Maggi');
   a('Maggi Mee Tomyam (1 pack cooked)', 300, 115, 4.5, 20, 2.5, 'maggi tomyam instant noodle soup cooked cook', 'Maggi');
   a('Maggi Mee Ayam (1 pack cooked)', 300, 110, 4.5, 19, 2.2, 'maggi instant noodle chicken ayam soup cooked', 'Maggi');
   a('Maggi Mee Kari (1 pack cooked)', 300, 120, 5, 20, 3.5, 'maggi kari curry instant noodle soup cooked', 'Maggi');
   a('Mamee Monster Noodle Snack (1 pack)', 25, 480, 9, 60, 22, 'mamee monster noodle snack dry crunch eat raw bag', 'Mamee');
-  a('Mamee Daebak Ghost Pepper Noodle (cooked)', 90, 490, 12, 70, 20, 'mamee daebak ghost pepper noodle hot spicy instant', 'Mamee');
+  a('Mamee Daebak Ghost Pepper Noodle (cooked)', 210, 205, 5, 29.5, 7.4, 'mamee daebak ghost pepper noodle hot spicy instant', 'Mamee');
   a('Ibumie Penang Hokkien Mee (cooked)', 300, 110, 5, 20, 2, 'ibumie penang hokkien mee instant noodle soup prawn', 'IbuMie');
-  a('Myojo Char Mee (cooked)', 100, 460, 11, 66, 17, 'myojo char mee instant fried noodle dry dark soy', 'Myojo');
+  a('Myojo Char Mee (cooked)', 210, 190, 4.6, 27.2, 7, 'myojo char mee instant fried noodle dry dark soy', 'Myojo');
   a('Cintan Chicken Noodle (cooked)', 300, 100, 4, 18.5, 2, 'cintan chicken ayam instant noodle soup cooked', 'Cintan');
   a('Gardenia White Bread (1 slice)', 35, 268, 8.5, 50, 3.8, 'gardenia white bread slice loaf sandwich', 'Gardenia');
   a('Gardenia Butterscotch Bread (1 slice)', 35, 295, 8, 54, 5.5, 'gardenia butterscotch bread slice loaf sweet', 'Gardenia');
@@ -462,7 +462,7 @@
   a('Twisties Chicken (1 pack, 60g)', 60, 525, 5.5, 58, 30, 'twisties chicken corn puff snack 1 pack', 'Twisties');
   a('Pringles Original (per 100g)', 100, 534, 6.7, 55, 34, 'pringles original chips potato crisps can', 'Pringles');
   a('Jack \'n Jill Potato Chips (1 pack)', 55, 540, 6, 56, 33, 'jack jill potato chips crispy snack pack', 'Jack n Jill');
-  a('Milo (3 tsp in milk, ready)', 250, 130, 6, 21, 3, 'milo chocolate malt drink milk hot cold powder nestle', 'Milo');
+  a('Milo (3 tsp in milk, ready)', 250, 80, 3.4, 9.4, 3.2, 'milo chocolate malt drink milk hot cold powder nestle', 'Milo');
   a('Nescafe Classic 2-in-1 (1 sachet)', 200, 55, 1, 10.5, 1, 'nescafe 2 in 1 instant coffee sachet', 'Nescafe');
   a('Nescafe 3-in-1 Classic (1 sachet)', 200, 100, 1.5, 18, 2.5, 'nescafe 3 in 1 instant coffee sachet milk sugar', 'Nescafe');
   a('Brahim\'s Rendang Daging (pack)', 180, 165, 17, 4.5, 9.5, 'brahims rendang daging ready meal pack masak', 'Brahim\'s');
@@ -519,14 +519,14 @@
   a('Japanese Egg Pudding / Purin', 80, 115, 3.5, 17, 3.8, 'purin japanese egg pudding custard caramel dessert');
 
   // ── KOREAN FOODS ─────────────────────────────────────────────────────
-  a('Bibimbap (with egg)', 550, 165, 8, 28, 4, 'bibimbap korean rice bowl mixed vegetables egg sesame');
+  a('Bibimbap (with egg)', 550, 120, 5.5, 17, 3.3, 'bibimbap korean rice bowl mixed vegetables egg sesame');
   a('Korean Fried Chicken (2 pcs)', 180, 315, 22, 18, 18, 'korean fried chicken crispy 2pcs dakgangjeong sweet spicy');
   a('Korean Chicken (soy garlic)', 180, 305, 22, 17, 17, 'korean fried chicken soy garlic 2pcs');
   a('Tteokbokki (rice cake)', 250, 150, 4.5, 30, 2, 'tteokbokki rice cake spicy gochujang korean street food');
   a('Kimbap / Gimbap (per roll cut piece)', 40, 140, 4.5, 25, 2.5, 'kimbap gimbap korean seaweed rice roll 1 slice');
   a('Ramyeon / Korean Instant Noodle (cooked)', 300, 130, 5.5, 22, 4, 'ramyeon korean instant noodle shin ramyun spicy soup cooked');
   a('Shin Ramyun (cooked)', 300, 135, 6, 22, 4.5, 'shin ramyun korean ramen noodle spicy instant cook', 'Nongshim');
-  a('Samyang Hot Chicken 2x Spicy (cooked)', 130, 509, 14, 71, 20, 'samyang hot chicken spicy ramen noodle 2x fire cook dry', 'Samyang');
+  a('Samyang Hot Chicken 2x Spicy (cooked)', 250, 212, 4.9, 33.5, 6.5, 'samyang hot chicken spicy ramen noodle 2x fire cook dry', 'Samyang');
   a('Bulgogi Beef (BBQ beef)', 150, 215, 19, 12, 10, 'bulgogi korean bbq beef marinated barbecue grilled');
   a('Korean BBQ Samgyeopsal (pork belly)', 150, 360, 17, 0, 32, 'samgyeopsal korean bbq pork belly grilled');
   a('Sundubu Jjigae (soft tofu stew)', 400, 75, 5.5, 5.5, 3, 'sundubu jjigae soft tofu stew spicy korean soup');
@@ -544,15 +544,15 @@
   a('Mango Sticky Rice (Thai dessert)', 250, 210, 3, 46, 4, 'mango sticky rice khao niao mamuang thai dessert sweet');
   a('Som Tam (green papaya salad)', 200, 80, 2, 17, 1.5, 'som tam green papaya salad thai spicy sour lime');
   a('Satay Thai (per skewer)', 30, 155, 17, 4.5, 8, 'satay thai grilled chicken pork peanut sauce skewer');
-  a('Thai Milk Tea (iced)', 350, 110, 2, 24, 2, 'thai milk tea iced orange tea condensed milk sweet');
-  a('Thai Iced Coffee', 350, 100, 2, 22, 2, 'thai iced coffee nam oliang sweet cold iced');
+  a('Thai Milk Tea (iced)', 350, 80, 1.6, 14, 1.9, 'thai milk tea iced orange tea condensed milk sweet');
+  a('Thai Iced Coffee', 350, 75, 1.5, 13, 1.9, 'thai iced coffee nam oliang sweet cold iced');
 
   // ── INDONESIAN FOODS ──────────────────────────────────────────────────
   a('Gado-Gado (peanut vegetable salad)', 350, 155, 8, 18, 7, 'gado gado indonesian vegetable peanut sauce salad');
   a('Ayam Penyet (Indonesian fried chicken)', 200, 225, 22, 8, 12, 'ayam penyet indonesian smashed fried chicken sambal');
   a('Nasi Padang (mixed rice plate)', 400, 200, 13, 27, 6, 'nasi padang indonesian mixed rice lauk assorted rendang');
-  a('Indomie Goreng (dry, cooked)', 100, 491, 10, 69, 19, 'indomie goreng dry fried instant noodle indonesian cooked', 'Indomie');
-  a('Indomie Mi Goreng (cooked)', 100, 491, 10, 69, 19, 'indomie mi goreng dry instant noodle indonesian', 'Indomie');
+  a('Indomie Goreng (dry, cooked)', 190, 205, 4.2, 28.6, 8.2, 'indomie goreng dry fried instant noodle indonesian cooked', 'Indomie');
+  a('Indomie Mi Goreng (cooked)', 190, 205, 4.2, 28.6, 8.2, 'indomie mi goreng dry instant noodle indonesian', 'Indomie');
   a('Tempe / Tempeh (fried)', 100, 230, 19.5, 12, 11.5, 'tempe tempeh fried goreng soy fermented indonesian protein');
   a('Tempeh Bacem (sweet-braised)', 100, 220, 18.5, 14, 10.5, 'tempeh bacem braised sweet soy java indonesian');
   a('Pecel (Javanese peanut sauce veg)', 250, 130, 6.5, 18, 5, 'pecel javanese peanut sauce vegetables indonesian');
@@ -590,9 +590,9 @@
   a('Mee Goreng Indian (plain)', 350, 168, 6.5, 28, 4.5, 'mee goreng indian plain mamak fried noodle');
 
   // ── WESTERN & CAFÉ FOODS ─────────────────────────────────────────────
-  a('Aglio e Olio Pasta (chicken)', 350, 280, 16, 40, 8, 'aglio olio pasta chicken garlic olive oil italian western cafe');
-  a('Carbonara Pasta', 350, 310, 16, 42, 10, 'carbonara pasta cream cheese egg bacon western cafe');
-  a('Bolognese Pasta', 350, 280, 16, 40, 8, 'bolognese pasta meat sauce beef italian western');
+  a('Aglio e Olio Pasta (chicken)', 350, 200, 9, 23, 8, 'aglio olio pasta chicken garlic olive oil italian western cafe');
+  a('Carbonara Pasta', 350, 237, 9, 21, 13, 'carbonara pasta cream cheese egg bacon western cafe');
+  a('Bolognese Pasta', 350, 158, 8, 18, 6, 'bolognese pasta meat sauce beef italian western');
   a('Lasagne (beef)', 300, 220, 13, 22, 9.5, 'lasagne beef cheese layered pasta baked western');
   a('Caesar Salad (no croutons)', 200, 135, 6, 7, 10, 'caesar salad dressing parmesan chicken western cafe');
   a('Greek Salad', 200, 100, 4, 10, 6, 'greek salad feta olive cucumber tomato western');
@@ -657,7 +657,7 @@
 
   // ── HEALTH & PROTEIN FOODS ────────────────────────────────────────────
   a('Protein Bar (generic ~60g)', 60, 375, 25, 42, 8, 'protein bar snack high protein bar generic workout gym');
-  a('Protein Shake (whey, 1 scoop 30g in water)', 330, 105, 24, 3, 1.5, 'whey protein shake 1 scoop powder water supplement gym');
+  a('Protein Shake (whey, 1 scoop 30g in water)', 330, 37, 7.3, 0.9, 0.5, 'whey protein shake 1 scoop powder water supplement gym');
   a('Chia Seed (1 tbsp)', 12, 486, 16.5, 42.1, 30.7, 'chia seed 1 tbsp tablespoon superfood omega');
   a('Flaxseed / Biji Rami (1 tbsp)', 10, 534, 18.3, 28.9, 42.2, 'flaxseed biji rami 1 tbsp omega healthy fat');
   a('Pumpkin Seeds / Biji Labu (per 30g)', 30, 570, 30, 11, 49, 'pumpkin seeds biji labu 30g snack healthy protein omega');
@@ -693,8 +693,8 @@
   m('Oat Milk (barista)', 59, 1, 9, 1.5, 'oat milk barista plant based susu oat', '');
   m('Almond Milk (unsweetened)', 15, 0.5, 0.6, 1.2, 'almond milk unsweetened plant based susu badam', '');
   m('Fresh Milk (Greenfields)', 61, 3.2, 4.6, 3.3, 'greenfields fresh milk full cream susu', 'Greenfields');
-  m('Evaporated Milk (F&N, per 100ml)', 134, 6.7, 10, 7.6, 'evaporated milk susu cair f&n carnation teh tarik', 'F&N');
-  m('Condensed Milk (sweetened, per 100ml)', 321, 7.9, 54, 8.7, 'condensed milk susu pekat manis sweetened teh tarik kopi', '');
+  a('Evaporated Milk (F&N, 2 tbsp)', 30, 134, 6.7, 10, 7.6, 'evaporated milk susu cair f&n carnation teh tarik', 'F&N');
+  a('Condensed Milk (sweetened, 1 tbsp)', 20, 321, 7.9, 54, 8.7, 'condensed milk susu pekat manis sweetened teh tarik kopi', '');
 
   // ── SPORTS SUPPLEMENTS (widely sold in Malaysia: Guardian, Watsons, GNC,
   //    pharmacies, Shopee/Lazada, gym stores) ───────────────────────────────

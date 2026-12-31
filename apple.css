@@ -414,3 +414,21 @@ html body.df-app .set-actions .set-remove:not(#_){color:var(--app-muted)!importa
 html body.df-app .member-card[data-tier="free"]{aspect-ratio:auto;gap:14px}
 html body.df-app .member-card[data-tier="free"] .member-dates{display:none}
 html body.df-app .guide-title{margin:18px 4px 10px;font-size:15px;color:var(--app-muted)}
+
+/* Food results and serving picker: same colours as the rest of the app in both themes. */
+html body.df-app .food-item:not(#_){background:var(--app-field)!important;border-color:var(--app-line)!important}
+html body.df-app .food-item:not(#_):focus-visible{outline:2px solid var(--app-accent);outline-offset:1px}
+@media (hover:hover){html body.df-app .food-item:not(#_):hover{background:var(--app-raised)!important}}
+html body.df-app .food-item:not(#_) .food-item-name{color:var(--app-ink)!important;font-size:15px}
+html body.df-app .food-item:not(#_) :is(.food-item-macros,.food-item-brand,.food-item-per){color:var(--app-muted)!important;font-size:13px}
+html body.df-app .food-item:not(#_) .src-badge{font-size:11px;font-weight:600;letter-spacing:0;white-space:nowrap}
+html body.df-app .food-item:not(#_) .trust-verified{background:color-mix(in srgb,var(--app-positive) 16%,transparent);color:var(--app-positive)!important}
+html body.df-app .food-item:not(#_) .trust-doubt{background:color-mix(in srgb,var(--app-warn) 18%,transparent);color:var(--app-warn)!important}
+html body.df-app .food-item:not(#_) :is(.trust-label,.trust-estimate,.src-recent){background:var(--app-raised);color:var(--app-muted)!important}
+html body.df-app .serving-modal:not(#_) .sv-chip{background:var(--app-field)!important;border-color:var(--app-line)!important;color:var(--app-ink)!important}
+html body.df-app .serving-modal:not(#_) .sv-chip.active{background:color-mix(in srgb,var(--app-positive) 16%,transparent)!important;border-color:var(--app-positive)!important;color:var(--app-positive)!important}
+html body.df-app #sv-qty:not(#_){background:var(--app-field)!important;border-color:var(--app-field-line)!important;color:var(--app-ink)!important}
+html body.df-app #serving-grams:not(#_){color:var(--app-ink)!important}
+html body.df-app #serving-preview:not(#_){background:var(--app-field)!important;border-color:var(--app-line)!important;color:var(--app-muted)!important}
+html body.df-app #serving-preview:not(#_) strong{color:var(--app-ink)!important}
+html body.df-app #serving-preview:not(#_) span{color:var(--app-positive)!important}

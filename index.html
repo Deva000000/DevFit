@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-oi0mr/oScK8fHoJwT0VP48sUyDKpuNw04k1r3p/6ApI=' 'sha256-lM7Ya6o7ht2D+UlTIX6gKi+OoJ+b5VxuWzBudA5kYY4=' 'sha256-bkuMK0zVata5Gj8zMylfVNNEdsyYlAf54V8Y62c/5ng=' 'sha256-2uMwco3XMPy8x5gXFKc1N2ReiVrxA2+5Vz+UBwJDaKw=' 'sha256-jt0aZwqtowbINnj3Auq9MV2plwV6bII59+Ywo9um/50=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <!-- Canonical-host guard: bounce legacy hosts (old Netlify 404 / stale GitHub Pages
      installs) to the live Vercel app so no client is ever stranded on an old build. -->
 <script>
@@ -16,7 +17,8 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Home</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print">
+<script>document.currentScript.previousElementSibling.onload=function(){this.media='all';};</script>
 <link rel="stylesheet" href="app-motion.css">
 <link rel="expect" blocking="render" href="#df-ready">
 <script src="app-motion.js"></script>
@@ -536,7 +538,7 @@
   <!-- HEADER -->
   <div class="df-masthead">
   <div class="header">
-    <img src="logo-header.png" alt="DevFit" class="header-logo" onerror="this.style.display='none'">
+    <img src="logo-header.png" alt="DevFit" class="header-logo">
     <div>
       <div class="app-title"><span style="font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;letter-spacing:.005em;"><span style="color:#fff;">DEV</span><span style="color:#cc0000;">FIT</span></span> <span id="index-shell-title" style="color:#fff;">Home</span></div>
       <div class="app-sub">Dominance Through Discipline</div>
@@ -589,7 +591,7 @@
       <a class="card home-review" id="home-coach" href="coach.html?view=client" hidden>
         <span><strong id="home-coach-title"></strong><small id="home-coach-note"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
-      <button type="button" class="card home-review" id="home-review" onclick="openReview()" hidden>
+      <button type="button" class="card home-review" id="home-review" data-do="openReview" hidden>
         <span><strong id="home-review-title"></strong><small id="home-review-note"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <div class="home-today">
@@ -616,9 +618,9 @@
         <section class="card home-checklist" aria-labelledby="home-checklist-title">
           <header><h2 id="home-checklist-title">Daily check-in</h2><span id="home-checklist-count" role="status"></span></header>
           <ul class="home-metrics">
-            <li><button type="button" data-home-metric="weight" onclick="logTodayMetric('bw',this)"><span class="home-metric-name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0L12 13"/></svg><strong>Weight</strong></span><span data-home-value>Add</span><small data-home-target></small></button></li>
-            <li><button type="button" data-home-metric="steps" onclick="logTodayMetric('steps',this)"><span class="home-metric-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><strong>Steps</strong></span><span data-home-value>Add</span><small data-home-target></small></button></li>
-            <li><button type="button" data-home-metric="sleep" onclick="logTodayMetric('sleep',this)"><span class="home-metric-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><strong>Sleep</strong></span><span data-home-value>Add</span><small data-home-target></small></button></li>
+            <li><button type="button" data-home-metric="weight" data-do="logTodayMetric" data-arg="bw"><span class="home-metric-name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0L12 13"/></svg><strong>Weight</strong></span><span data-home-value>Add</span><small data-home-target></small></button></li>
+            <li><button type="button" data-home-metric="steps" data-do="logTodayMetric" data-arg="steps"><span class="home-metric-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><strong>Steps</strong></span><span data-home-value>Add</span><small data-home-target></small></button></li>
+            <li><button type="button" data-home-metric="sleep" data-do="logTodayMetric" data-arg="sleep"><span class="home-metric-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><strong>Sleep</strong></span><span data-home-value>Add</span><small data-home-target></small></button></li>
           </ul>
           <p id="home-log-note" hidden>Today is outside your program dates. <a href="settings.html#program-settings-title">Check your program settings</a>.</p>
         </section>
@@ -653,9 +655,9 @@
       <fieldset>
         <legend>Your goal</legend>
         <div class="plan-goals">
-          <button type="button" class="goal-btn" id="goal-loss" onclick="setGoal('loss')">Lose fat</button>
-          <button type="button" class="goal-btn" id="goal-gain" onclick="setGoal('gain')">Build muscle</button>
-          <button type="button" class="goal-btn" id="goal-maintain" onclick="setGoal('maintain')">Maintain</button>
+          <button type="button" class="goal-btn" id="goal-loss" data-do="setGoal" data-arg="loss">Lose fat</button>
+          <button type="button" class="goal-btn" id="goal-gain" data-do="setGoal" data-arg="gain">Build muscle</button>
+          <button type="button" class="goal-btn" id="goal-maintain" data-do="setGoal" data-arg="maintain">Maintain</button>
         </div>
         <div class="plan-grid">
           <label for="startWeight">Start weight (kg)<input id="startWeight" type="number" step="0.1" inputmode="decimal" placeholder="80"></label>
@@ -704,15 +706,15 @@
     </nav>
   </header>
   <nav class="prog-subnav" id="prog-subnav" aria-label="Progress views">
-    <button type="button" data-sec="weekly" aria-pressed="false" onclick="showProgSection('weekly')">Weekly summary</button>
-    <button type="button" data-sec="analytics" aria-pressed="false" onclick="showProgSection('analytics')">Trends</button>
+    <button type="button" data-sec="weekly" aria-pressed="false" data-do="showProgSection" data-arg="weekly">Weekly summary</button>
+    <button type="button" data-sec="analytics" aria-pressed="false" data-do="showProgSection" data-arg="analytics">Trends</button>
   </nav>
   <div id="progress-loading" class="card" role="status" aria-label="Loading your progress" hidden><i></i><i></i><i></i></div>
   <section id="progress-intro" class="card" hidden>
     <h2>Weekly summaries and trends</h2>
     <p>See how your weight, food and workouts change over time. This is part of DevFit Pro. Everything you log is still free in Daily Log.</p>
     <a class="home-primary" href="pricing.html">See what’s in Pro</a>
-    <button type="button" class="df-flow-action" data-review-open onclick="openReview()" hidden>Open last week’s review</button>
+    <button type="button" class="df-flow-action" data-review-open data-do="openReview" hidden>Open last week’s review</button>
   </section>
 
   <!-- One week control; Free accounts keep the date caption without navigation. -->
@@ -751,7 +753,7 @@
     <div class="direction-path" id="direction-path" hidden><div class="direction-bar"><i id="direction-fill"></i></div>
       <div class="direction-ends"><span id="direction-start"></span><span id="direction-now"></span><span id="direction-target"></span></div></div>
     <p class="direction-next" id="direction-next"></p>
-    <div class="direction-links"><a class="df-flow-action" href="#program-goals">Change goal or plan</a><button type="button" class="df-flow-action" data-review-open onclick="openReview()" hidden>Last week’s review</button></div>
+    <div class="direction-links"><a class="df-flow-action" href="#program-goals">Change goal or plan</a><button type="button" class="df-flow-action" data-review-open data-do="openReview" hidden>Last week’s review</button></div>
   </section>
 
   <section class="card advice" id="progress-advice" aria-label="Calorie target" hidden></section>
@@ -786,7 +788,7 @@
     <div class="checkin-grid">
       <div>
         <div style="font-size:12px;font-weight:600;color:#ffffff;margin-bottom:6px;">Progressive overload</div>
-        <select id="overload-select" onchange="setOverload(this.value)"
+        <select id="overload-select"
           style="width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:var(--radius);background:#ffffff;color:#333333;outline:none;cursor:pointer;">
           <option value="">— Select —</option>
           <option value="improved">Weight or reps increased</option>
@@ -796,7 +798,7 @@
         </select>
         <div style="margin-top:12px;">
           <div style="font-size:12px;font-weight:600;color:#ffffff;margin-bottom:6px;">Diet compliance</div>
-          <select id="diet-select" onchange="appData.weeklyCheckin[currentWeek].diet=this.value;save();render()"
+          <select id="diet-select"
             style="width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:var(--radius);background:#ffffff;color:#333333;outline:none;cursor:pointer;">
             <option value="">— Select —</option>
             <option value="met">Met daily requirement every day</option>
@@ -806,7 +808,7 @@
         </div>
         <div style="margin-top:10px;">
           <div style="font-size:12px;font-weight:600;color:#ffffff;margin-bottom:6px;">Stress level</div>
-          <select id="stress-select" onchange="appData.weeklyCheckin[currentWeek].stress=this.value;save();render()"
+          <select id="stress-select"
             style="width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:var(--radius);background:#ffffff;color:#333333;outline:none;cursor:pointer;">
             <option value="">— Select —</option>
             <option value="low">Low</option>
@@ -819,10 +821,10 @@
         <div style="font-size:12px;font-weight:600;color:#ffffff;margin-bottom:8px;">Body fat direction <span style="font-size:10px;color:#aaaaaa;font-weight:400;">(optional)</span></div>
         <div class="bf-row">
           <input class="bf-input" id="bf-input" type="number" placeholder="%" step="0.1" inputmode="decimal"
-            onblur="appData.weeklyCheckin[currentWeek].bf=this.value;save();render()">
+            data-checkin-bf>
           <span style="font-size:12px;color:#aaaaaa;">%</span>
         </div>
-        <select id="bf-select" onchange="setBF(this.value)"
+        <select id="bf-select"
           style="width:100%;margin-top:8px;font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:var(--radius);background:#ffffff;color:#333333;outline:none;cursor:pointer;">
           <option value="">— Direction —</option>
           <option value="drop_clear">↓↓ Clearly dropped</option>
@@ -910,7 +912,7 @@
   <div class="pro-gate card trend-card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
       <div style="font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:700;color:#111111;">Bodyweight (kg)</div>
-      <select id="bw-chart-range" onchange="updateChart()" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 10px;border:1px solid #d1d5db;border-radius:20px;background:#f8fafc;color:#333;cursor:pointer;outline:none;"></select>
+      <select id="bw-chart-range" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 10px;border:1px solid #d1d5db;border-radius:20px;background:#f8fafc;color:#333;cursor:pointer;outline:none;"></select>
     </div>
     <div id="trend-summary" style="font-size:12px;color:#666666;margin-bottom:10px;min-height:16px;"></div>
     <div id="bw-canvas-wrap" style="position:relative;height:200px;"><canvas id="trendChart"></canvas></div>
@@ -949,7 +951,7 @@
   <header><h2 id="review-title" tabindex="-1"></h2><p id="review-range"></p></header>
   <div id="review-body"></div>
   <div class="advice" id="review-advice" hidden></div>
-  <button type="button" class="daily-editor-done" onclick="document.getElementById('review-sheet').close()">Done</button>
+  <button type="button" class="daily-editor-done" data-do="closeReview">Done</button>
 </dialog>
 <dialog class="daily-editor" id="daily-editor" aria-labelledby="daily-editor-title" aria-describedby="daily-editor-note">
   <form method="dialog">
@@ -968,7 +970,7 @@
     <div class="welcome-name" id="welcome-name">Welcome!</div>
     <div class="welcome-detail" id="welcome-detail">Your program is ready. Start logging daily to track your progress.</div>
     <div id="welcome-stats"></div>
-    <button class="welcome-btn" onclick="dismissWelcome()">Let's Go!</button>
+    <button class="welcome-btn" data-do="dismissWelcome">Let's Go!</button>
   </div>
 </div>
 
@@ -976,14 +978,14 @@
 <div class="onb-overlay" id="restore-overlay" role="status" aria-live="polite" aria-label="Restoring your DevFit account">
   <div class="onb-card">
     <div class="onb-top">
-      <img class="onb-logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
+      <img class="onb-logo" src="icon-192.png" alt="">
       <div class="onb-brand"><span class="d">DEV</span><span class="f">FIT</span></div>
     </div>
     <div class="restore-spinner" aria-hidden="true"></div>
     <div class="onb-eyebrow">Your account</div>
     <div class="onb-h">Restoring your records</div>
     <div class="onb-p restore-status" id="restore-status">Checking for your saved program and history. Keep DevFit open for a moment.</div>
-    <button class="onb-btn primary" id="restore-retry" type="button" onclick="startFirstRun(true)">Try again</button>
+    <button class="onb-btn primary" id="restore-retry" type="button" data-do="startFirstRun">Try again</button>
   </div>
 </div>
 
@@ -991,7 +993,7 @@
 <div class="onb-overlay" id="onb-overlay">
   <div class="onb-card" role="dialog" aria-modal="true" aria-label="DevFit setup">
     <div class="onb-top">
-      <img class="onb-logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
+      <img class="onb-logo" src="icon-192.png" alt="">
       <div class="onb-brand"><span class="d">DEV</span><span class="f">FIT</span></div>
       <span class="onb-count" id="onb-count"></span>
       <div class="onb-dots" id="onb-dots" aria-hidden="true"></div>
@@ -1000,7 +1002,7 @@
     <div class="onb-step active" data-step="0">
       <h2 class="onb-h" id="onb-name-title" tabindex="-1">What should we call you?</h2>
       <p class="onb-p">We’ll use this name to greet you on Home.</p>
-      <form id="onb-name-form" onsubmit="onbSaveName(event)">
+      <form id="onb-name-form">
         <div class="onb-field">
           <label class="onb-label" for="onb-name">Your first name or nickname</label>
           <input class="onb-input" id="onb-name" type="text" autocomplete="given-name" maxlength="40" required>
@@ -1013,16 +1015,16 @@
       <h2 class="onb-h" id="onb-welcome-h" tabindex="-1">What’s your goal?</h2>
       <p class="onb-p">Choose one. You can change it later.</p>
       <div class="onb-goals" id="onb-goals">
-        <button type="button" class="onb-goal" data-goal="loss" onclick="onbPickGoal('loss')">
+        <button type="button" class="onb-goal" data-goal="loss" data-do="onbPickGoal" data-arg="loss">
           <span class="gi">&#128293;</span><span><span class="gt">Lose fat</span><span class="gs">Drop weight while holding onto muscle</span></span></button>
-        <button type="button" class="onb-goal" data-goal="gain" onclick="onbPickGoal('gain')">
+        <button type="button" class="onb-goal" data-goal="gain" data-do="onbPickGoal" data-arg="gain">
           <span class="gi">&#128170;</span><span><span class="gt">Build muscle</span><span class="gs">Lean gains with minimal fat</span></span></button>
-        <button type="button" class="onb-goal" data-goal="maintain" onclick="onbPickGoal('maintain')">
+        <button type="button" class="onb-goal" data-goal="maintain" data-do="onbPickGoal" data-arg="maintain">
           <span class="gi">&#9878;</span><span><span class="gt">Maintain</span><span class="gs">Hold your weight, get stronger</span></span></button>
       </div>
       <div class="onb-nav">
-        <button type="button" class="onb-btn ghost" onclick="onbExplore()">Explore first</button>
-        <button type="button" class="onb-btn primary" id="onb-goal-next" onclick="onbNext()" disabled>Continue</button>
+        <button type="button" class="onb-btn ghost" data-do="onbExplore">Explore first</button>
+        <button type="button" class="onb-btn primary" id="onb-goal-next" data-do="onbNext" disabled>Continue</button>
       </div>
     </div>
 
@@ -1066,8 +1068,8 @@
       </div>
       <div class="onb-err" id="onb-w-err" role="alert"></div>
       <div class="onb-nav">
-        <button type="button" class="onb-btn ghost" onclick="onbBack()">Back</button>
-        <button type="button" class="onb-btn primary" id="onb-finish" onclick="onbFinish()">Start tracking</button>
+        <button type="button" class="onb-btn ghost" data-do="onbBack">Back</button>
+        <button type="button" class="onb-btn primary" id="onb-finish" data-do="onbFinish">Start tracking</button>
       </div>
     </div>
   </div>
@@ -3130,5 +3132,23 @@ window.DevFitCoach?.watchAssignment((connection,invites=[])=>{homeCoachConnectio
 <script src="notifications.js"></script>
 <div id="df-ready" hidden></div>
 <script src="app-ui.js"></script>
+<script>
+// Buttons name their action in data-do. Code inside HTML attributes is blocked by
+// this page's security policy, so text that slips into the page can never run.
+(()=>{
+  const actions={openReview,closeReview:()=>document.getElementById('review-sheet').close(),logTodayMetric,setGoal,showProgSection,dismissWelcome,
+    startFirstRun:()=>startFirstRun(true),onbPickGoal,onbExplore:()=>onbExplore(),onbNext:()=>onbNext(),onbBack:()=>onbBack(),onbFinish:()=>onbFinish()};
+  document.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=>b.dataset.arg?actions[b.dataset.do](b.dataset.arg,b):actions[b.dataset.do]()));
+  const on=(id,event,fn)=>document.getElementById(id).addEventListener(event,fn);
+  const checkin=(key,value)=>{appData.weeklyCheckin[currentWeek][key]=value;save();render();};
+  on('overload-select','change',e=>setOverload(e.target.value));
+  on('diet-select','change',e=>checkin('diet',e.target.value));
+  on('stress-select','change',e=>checkin('stress',e.target.value));
+  on('bf-select','change',e=>setBF(e.target.value));
+  on('bw-chart-range','change',()=>updateChart());
+  on('onb-name-form','submit',e=>onbSaveName(e));
+  document.querySelector('[data-checkin-bf]').addEventListener('blur',e=>checkin('bf',e.target.value));
+})();
+</script>
 </body>
 </html>

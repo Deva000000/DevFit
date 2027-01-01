@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {domainHandler,sessionClaims} from './session-fixture.mjs';
+import {domainHandler,ownerHandler,sessionClaims} from './session-fixture.mjs';
 
 process.env.SUPABASE_SERVICE_KEY='synthetic-coach-service';
 process.env.DEVFIT_JWT_SECRET='synthetic-coach-jwt';
 process.env.DEVFIT_ADMIN_PASSWORD='synthetic-owner-only';
-const {signToken,signAdminSession}=await import('../api/_lib.js');
+const {signToken}=await import('../api/_lib.js');
 const data=domainHandler((await import('../api/data.js')).default);
 const admin=(await import('../api/admin.js')).default;
 const {coachPlan,normalizeCoachPhone}=await import('../api/_coach.js');
 const client='coach-client@example.invalid';
 const validId='c3c5014a-de80-48c4-8809-333f3accd6ae';
-const res=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;}});
+const res=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(v){this.body=v;},send(v){this.body=v;}});
 const request=(body,signed=true)=>({method:'POST',headers:{host:'devfit.test',origin:'https://devfit.test',
   ...(signed?{authorization:'Bearer '+signToken(sessionClaims({email:client}))}:{})},body});
 const mock=v=>new Response(JSON.stringify(v));
@@ -38,7 +38,7 @@ test('unsigned, invalid, and owner-only coaching requests are rejected before th
     const cases=[[{action:'home'},false,401],[{action:'setCoachRole',enabled:true},true,400],
       [{action:'day',id:validId,day:'2026-02-30'},true,400],[{action:'sharing',id:validId,workouts:'true'},true,400]];
     for(const [b,s,expected] of cases){const r=res();await data(request({op:'coach',...b},s),r);assert.equal(r.code,expected);}
-    const r=res();await admin(request({action:'setCoachRole',email:client,enabled:true,seats:2}),r);assert.equal(r.code,401);
+    const r=res();await admin(request({action:'setCoachRole',email:client,enabled:true,seats:2}),r);assert.equal(r.code,404);
     assert.equal(calls,0);
   }finally{globalThis.fetch=saved;}
 });
@@ -87,8 +87,7 @@ test('owner cookie is the only path to trainer-role writes',async()=>{
       ['coachRole',null,200,2],['setCoachRole',51,400],['setCoachRole',10,200,10],['coachRole',null,200,10]
     ]){
       const r=res(),req=request({action,email:client.toUpperCase(),enabled:true,seats},false);
-      req.headers.cookie='devfit_admin_session='+signAdminSession();
-      await admin(req,r);assert.equal(r.code,status);
+      await ownerHandler(admin)(req,r);assert.equal(r.code,status);
       if(status===200){assert.equal(r.body.enabled,true);assert.equal(r.body.seats,expected);}
     }
   }finally{globalThis.fetch=saved;}

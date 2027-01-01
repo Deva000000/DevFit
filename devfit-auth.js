@@ -51,15 +51,14 @@
     try { return JSON.parse(localStorage.getItem('devfit_user') || '{}'); } catch (e) { return {}; }
   }
   function getToken() { try { return localStorage.getItem('devfit_token') || ''; } catch (e) { return ''; } }
-  function tokenOwner(token) {
+  function tokenClaims(token) {
     // Consistency check only. The API still verifies the signature and session.
     try {
       var parts=String(token||'').split('.');
-      if(parts.length!==3)return '';
-      var payload=JSON.parse(global.atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
-      return String(payload.email||'').trim().toLowerCase();
-    }catch(_){return '';}
+      return parts.length===3?JSON.parse(global.atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')))||{}:{};
+    }catch(_){return {};}
   }
+  function tokenOwner(token) { return String(tokenClaims(token).email||'').trim().toLowerCase(); }
   function getSyncToken() {
     if(!storageScoped||!pageDataOwner||currentEmail()!==pageDataOwner)return '';
     var token=getToken();
@@ -309,12 +308,20 @@
     try {
       var u = getUser();
       if (u.guest) return 'free';
+      // The server signs the plan into the session token. Editing the saved profile
+      // changes nothing, and editing the token ends the session.
+      var signed = tokenClaims(getToken());
       var t = (u.tier || 'free').toLowerCase();
+      if (signed.tier) {
+        if (String(signed.tier).toLowerCase() !== 'pro') t = 'free';
+        u = { startDate: signed.startDate, expiry: signed.expiry };
+      }
       if (t === 'pro') {
         // Match the server's inclusive UTC calendar window, independently of
         // the phone's timezone and daylight-saving changes.
-        var today=new Date().toISOString().slice(0,10);
-        if(u.startDate&&String(u.startDate).slice(0,10)>today)t='free';
+        // Same days as computeTier() on the server: starts on the Malaysian day.
+        var today=new Date().toISOString().slice(0,10),started=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+        if(u.startDate&&String(u.startDate).slice(0,10)>started)t='free';
         if(u.expiry&&String(u.expiry).slice(0,10)<today)t='free';
       }
       return t==='pro'?'pro':'free';
@@ -478,6 +485,7 @@
         if (data.startDate) u.startDate = data.startDate;
         if (data.plan) u.plan = data.plan;
         if (data.name) u.name = data.name;
+        if (data.links) u.links = data.links; else delete u.links;
         setSession(u, data.token);
         rememberBrowserContext(data.browserContext);
         return (oldTier && oldTier !== newTier) ? 'reload' : 'ok';

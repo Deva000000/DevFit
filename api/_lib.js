@@ -22,6 +22,11 @@ export function haveServerConfig() {
   return Boolean(SB_SERVICE && JWT_SECRET);
 }
 
+// Shown to the owner only, as yes/no. Never log or return a secret's value.
+export function haveStrongSecrets() {
+  return JWT_SECRET.length >= 32;
+}
+
 export function bearerToken(req) {
   const raw = String((req && req.headers && req.headers.authorization) || '');
   const match = raw.match(/^Bearer\s+(.+)$/i);
@@ -233,16 +238,19 @@ export async function sbInsertIgnore(table, row, onConflict) {
 // Admin credentials are exchanged once for a short-lived, HttpOnly cookie.
 // Keeping the password out of page-level JavaScript prevents an unrelated UI
 // bug or browser extension from reading and replaying the owner password.
-export function signAdminSession() {
-  return signToken({ kind: 'devfit_admin' }, 12 * 60 * 60);
+// The cookie is tied to the owner's current sign-in: signing out of DevFit, or
+// resetting devices, also ends the panel session.
+const ADMIN_SECONDS = 12 * 60 * 60;
+export function signAdminSession(sid) {
+  return signToken({ kind: 'devfit_admin', owner: sha256Hex('admin|' + sid) }, ADMIN_SECONDS);
 }
 
-export function verifyAdminSession(token) {
+export function verifyAdminSession(token, sid) {
   const payload = verifyToken(token);
   const now = Math.floor(Date.now() / 1000);
-  if (!payload || payload.kind !== 'devfit_admin') return null;
+  if (!payload || !sid || payload.kind !== 'devfit_admin' || payload.owner !== sha256Hex('admin|' + sid)) return null;
   if (!Number.isFinite(payload.exp) || payload.exp <= now) return null;
-  if (payload.exp - payload.iat > 12 * 60 * 60) return null;
+  if (payload.exp - payload.iat > ADMIN_SECONDS) return null;
   return payload;
 }
 
@@ -389,8 +397,10 @@ export function computeTier(sub) {
   if (!sub || !sub.approved) return 'free';
   const t = String(sub.tier || 'free').toLowerCase();
   if (t !== 'pro') return 'free';
-  const today=new Date().toISOString().slice(0,10);
-  if(sub.start_date&&String(sub.start_date).slice(0,10)>today)return 'free';
+  // Access starts on the Malaysian day it was bought (UTC would keep a person who
+  // paid after midnight on Free until 8 am) and the last day runs to 8 am after it.
+  const today=new Date().toISOString().slice(0,10),started=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+  if(sub.start_date&&String(sub.start_date).slice(0,10)>started)return 'free';
   if(sub.expiry&&String(sub.expiry).slice(0,10)<today)return 'free';
   return 'pro';
 }
@@ -416,11 +426,6 @@ export async function recordLogin(email, deviceId, userAgent, isLogin = true) {
     };
     await sbUpsert('devfit_logins', row, 'email,device_id');
   } catch (e) { /* tracking is best-effort */ }
-}
-
-export async function listLogins() {
-  const rows = await sbSelect('devfit_logins', 'select=email,device_id,user_agent,first_seen,last_seen,login_count&order=last_seen.desc');
-  return rows || [];
 }
 
 // ── Account / device security ───────────────────────────────────────────────
@@ -604,7 +609,7 @@ export function sameSiteOnly(req) {
     const ref = String((req.headers && (req.headers['referer'] || req.headers['origin'])) || '').toLowerCase();
     if (!ref || !host) return false;
     const refHost = new URL(ref).host.toLowerCase();
-    return refHost === host || refHost === 'localhost' || refHost.startsWith('localhost:');
+    return refHost === host;
   } catch (e) { return false; }
 }
 

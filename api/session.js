@@ -18,6 +18,7 @@ import {
   guardInvalidAuth, verifyToken, bearerToken, tokenDeviceMatches, sbRpc, sha256Hex, authorizeSession, denySession
 } from './_lib.js';
 import { setBrowserSession, readBrowserSession, clearBrowserSession } from './_browser-session.js';
+import { ownerLinks } from './_owner.js';
 
 export default async function handler(req, res) {
   setApiSecurityHeaders(res);
@@ -43,7 +44,7 @@ export default async function handler(req, res) {
     const browserContext = setBrowserSession(res, payload, session.deviceId);
     res.status(200).json({ approved: true, email: session.email, name: sub.name || session.email.split('@')[0],
       tier, expiry: sub.expiry || '', startDate: sub.start_date || '', plan: sub.plan || '',
-      deviceId: session.deviceId, token: signToken(payload), browserContext }); return;
+      deviceId: session.deviceId, token: signToken(payload), browserContext, ...ownerLinks(session.email) }); return;
   }
   if (body.op === 'logout') {
     const session = verifyToken(bearerToken(req));
@@ -158,6 +159,7 @@ export default async function handler(req, res) {
     tier,
     expiry: sub.expiry || '',
     startDate: sub.start_date || '',
-    plan: sub.plan || ''
+    plan: sub.plan || '',
+    ...ownerLinks(email)
   });
 }

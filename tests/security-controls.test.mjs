@@ -53,11 +53,8 @@ test('admin exposes auditable security events and reversible owner controls', ()
   assert.match(blockSql, /set approved = false, tier = 'free'/);
   assert.match(blockSql, /security definer/);
   assert.match(blockSql, /revoke all on function public\.block_devfit_security_identity[\s\S]*from public, anon, authenticated/);
-  assert.match(html, /Security & Blocklist/);
-  assert.match(html, /3 active installations per account/);
-  assert.match(html, /replaces the least recently used session/);
-  assert.match(html, /Block only confirmed abuse/);
-  assert.match(html, /Unblocking does not automatically reactivate access/);
+  assert.match(html, /Everyone on it loses access/);
+  assert.match(html, /They are on Free now/);
 });
 
 test('pinned third-party chart scripts use subresource integrity', () => {

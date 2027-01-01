@@ -1,4 +1,5 @@
 import {sbSelect,sbRpc,sha256Hex} from './_lib.js';
+import {isOwner,PANEL_PATH} from './_owner.js';
 
 const PAGE_SIZE=25;
 const DAY=86400000;
@@ -66,6 +67,13 @@ export function paymentNotices(orders,receipts){
   return out;
 }
 
+// The owner's own bell: new people and money. Each sign-in stays in the panel.
+const OWNER_NEWS={joined:'New member',receipt:'New receipt to check',paid:'New online payment',refund:'Refund or dispute',support:'New support message'};
+export function ownerNotices(rows){
+  return arr(rows).filter(r=>Object.hasOwn(OWNER_NEWS,r?.kind)&&Date.parse(r.at)>Date.now()-7*DAY)
+    .map(r=>({id:'owner:'+r.id,kind:'owner',when:new Date(r.at).toISOString(),title:OWNER_NEWS[r.kind],detail:r.email+(r.detail?' · '+r.detail:''),action:'link',href:PANEL_PATH}));
+}
+
 export function reminder(expiry,today){
   if(!day(expiry)||!day(today))return null;
   const days=(Date.parse(expiry)-Date.parse(today))/DAY;
@@ -112,6 +120,7 @@ export async function handleNotificationInbox(res,email,access,body){
       items.push({id:'review:'+time,kind:'coach',when:new Date(time).toISOString(),title:'New feedback from your coach',
         detail:'Open Coaching to read it.',action:'coach'});
     }
+    if(isOwner(email))items.push(...ownerNotices(await sbRpc('devfit_admin_activity',{p_kinds:Object.keys(OWNER_NEWS),p_before:null,p_limit:20},4200)));
     const program=reminder(access?.subscriber?.expiry,today);
     if(program)items.push(program);
   }

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-NFUs/FgXJvIorBcFFvQspi39jE1rv3H1HfGpD8HOQzw=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DevFit Terms of Use</title>
 <meta name="theme-color" content="#cc0000">
@@ -17,7 +18,7 @@
 <link rel="stylesheet" href="apple.css">
 </head>
 <body class="df-public"><main class="wrap">
-<header><div class="brand">DEV<b>FIT</b></div><a class="back" href="landing.html" onclick="returnToPrevious(event)">← Back</a></header>
+<header><div class="brand">DEV<b>FIT</b></div><a class="back" href="landing.html">← Back</a></header>
 <h1>Terms of Use</h1><div class="date">Effective 4 November 2026</div>
 <div class="box">DevFit is a self-guided fitness tracking tool. It is not medical care and it does not replace advice from a qualified health professional.</div>
 <h2>Using DevFit</h2>
@@ -44,4 +45,6 @@
 <h2>Contact</h2>
 <p>For account questions, training-plan questions, feedback, bugs, payment issues, or refund requests, use <a href="settings.html#support-group-title">Customer Support in Settings</a>. Requests can be submitted at any time, but this does not promise an immediate or continuously staffed response.</p>
 <footer>© DevFit 2026 · <a href="privacy.html">Privacy Policy</a> · <a href="login.html">Login</a></footer>
-</main><script>function returnToPrevious(e){e.preventDefault();try{if(document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return;}}catch(_){}location.href='landing.html';}</script><script src="pwa-update.js"></script></body></html>
+</main><script>function returnToPrevious(e){e.preventDefault();try{if(document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return;}}catch(_){}location.href='landing.html';}</script><script src="pwa-update.js">
+document.querySelector('a.back').addEventListener('click',returnToPrevious);
+</script></body></html>

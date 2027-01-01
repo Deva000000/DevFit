@@ -27,3 +27,22 @@ export function domainHandler(handler) {
     try { return await handler(req,res); } finally { globalThis.fetch=original; }
   };
 }
+
+// A signed-in owner with the panel unlocked, for tests about one owner action.
+// The gate itself (who may reach the panel at all) is tested in owner-panel.test.mjs.
+export const ownerEmail = 'owner@example.invalid';
+process.env.DEVFIT_OWNER_EMAIL_SHA256 = crypto.createHash('sha256').update(ownerEmail).digest('hex');
+export async function ownerCookie({ unlocked = true } = {}) {
+  const { signAdminSession } = await import('../api/_lib.js');
+  const { setBrowserSession } = await import('../api/_browser-session.js');
+  const { sid, did } = sessionClaims();
+  let cookie;
+  const context = setBrowserSession({ setHeader: (_, v) => { cookie = v; } }, { email: ownerEmail, sid, did }, deviceId);
+  return cookie.split(';')[0] + '; __Host-devfit_active=' + context + (unlocked ? '; devfit_admin_session=' + signAdminSession(sid) : '');
+}
+export function ownerHandler(handler, options) {
+  return async (req, res) => {
+    req.headers = { ...req.headers, cookie: await ownerCookie(options) };
+    return domainHandler(handler)(req, res);
+  };
+}

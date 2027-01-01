@@ -92,7 +92,7 @@ try {
   // The environment marker and localhost assertion are mandatory. Reset only
   // synthetic fixture tables inside this disposable database for repeatability.
   if(process.env.DEVFIT_SCALE_SKIP_SEED !== '1'){
-  await owner.query('truncate devfit_sessions,devfit_data,devfit_data_versions,devfit_records,devfit_rate,devfit_logins,devfit_subscribers,devfit_security_blocks,devfit_security_events,devfit_errors');
+  await owner.query('truncate devfit_sessions,devfit_data,devfit_data_versions,devfit_records,devfit_rate,devfit_logins,devfit_subscribers,devfit_security_blocks,devfit_security_events,devfit_errors cascade');
   for (let start=0; start<count; start+=100) {
     const n = Math.min(100,count-start);
     const subscribers = Array.from({length:n},(_,j)=>({email:`scale-${start+j}@example.invalid`,name:'Synthetic user',tier:(start+j)%2?'pro':'free',approved:true}));

@@ -60,7 +60,7 @@ export async function sendPaymentNotification(payment) {
     'Payment reference: ' + payment.reference,
     'Uploaded: ' + payment.uploaded_at,
     'Receipt ID: ' + payment.id, '',
-    'Open https://devfitportal.vercel.app/admin.html → Payments to view the private receipt and check the actual amount. No access was activated.'
+    'Open https://devfitportal.vercel.app/owner-admin → Payments to view the private receipt and approve it. No access was activated.'
   ].join('\n');
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -81,6 +81,27 @@ export async function sendPaymentNotification(payment) {
   } catch (error) {
     return { ok: false, configured: true, error: String(error && error.message || 'email_provider_unavailable').slice(0, 300) };
   }
+}
+
+// Stripe has already confirmed this one. Sent once per order; never blocks access.
+export async function notifyOnlinePayment(order) {
+  const apiKey = process.env.RESEND_API_KEY || '';
+  if (!apiKey || order?.livemode !== true) return false;
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'Idempotency-Key': 'devfit-order/' + order.id },
+      body: JSON.stringify({
+        from: process.env.DEVFIT_SUPPORT_FROM || 'DevFit Support <onboarding@resend.dev>',
+        to: [process.env.DEVFIT_SUPPORT_TO || 'devaa1024@gmail.com'],
+        subject: '[DevFit Payment] RM' + (order.amount_cents / 100).toFixed(2) + ' paid online · ' + order.email,
+        text: ['Online payment confirmed. Pro is already active.', '', 'Gmail: ' + order.email, 'Package: ' + order.offer_label,
+          'Amount: RM' + (order.amount_cents / 100).toFixed(2), 'Order: ' + order.id].join('\n')
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
+    return response.ok;
+  } catch (_) { return false; }
 }
 
 export async function notifySavedPayment(payment) {

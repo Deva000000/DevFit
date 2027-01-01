@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-SxGjk+xZdvlwxISew5OWl23qABzyoRmIZRUBgvuB5Qk=' 'sha256-/1LeSlYWtmdpaVYTQue7eqXmUimT7jTjduxnNnilvX0=' 'sha256-qmjkMWI3q6VyPy2H/X1+UP3aYRhmA928iUuhIU5KQAE=' 'sha256-/fZxRD72+56xTHN6Jf3AJ9fpKCXh2ZBOQ4j/qSJVLuk=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <!-- Canonical-host guard: bounce legacy hosts (old Netlify 404 / stale GitHub Pages
      installs) to the live Vercel app so no client is ever stranded on an old build. -->
 <script>
@@ -16,7 +17,8 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Nutrition</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print">
+<script>document.currentScript.previousElementSibling.onload=function(){this.media='all';};</script>
 <link rel="stylesheet" href="app-motion.css">
 <link rel="expect" blocking="render" href="#df-ready">
 <script src="app-motion.js"></script>
@@ -265,7 +267,7 @@
   <!-- HEADER -->
   <div class="df-masthead">
   <div class="header">
-    <img src="logo-header.png" alt="DevFit" class="header-logo" onerror="this.style.display='none'">
+    <img src="logo-header.png" alt="DevFit" class="header-logo">
     <div>
       <div class="app-title"><span style="font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;letter-spacing:.005em;"><span style="color:#fff;">DEV</span><span style="color:#cc0000;">FIT</span></span> <span style="color:#fff;">Nutrition</span></div>
       <div class="app-sub">Daily calories &amp; macros</div>
@@ -1143,37 +1145,37 @@ function renderMeals(){
   };
   wrap.innerHTML=day.meals.map(meal=>{
     const count=meal.items?.length||0;
-    const label=escHtml(meal.name).replace(/"/g,'&quot;');
+    const label=escHtml(meal.name);
     const items=(meal.items||[]).map(it=>{
       const sub=(it.grams?it.grams+'g · ':'')+'P:'+Math.round(it.p||0)+' C:'+Math.round(it.c||0)+' F:'+Math.round(it.f||0);
       return '<div class="meal-item">'+
-        '<div class="mi-info" data-meal="'+meal.id+'" data-item="'+it.id+'">'+
+        '<div class="mi-info" data-meal="'+escHtml(meal.id)+'" data-item="'+escHtml(it.id)+'">'+
           '<div class="mi-name">'+escHtml(it.name)+'</div>'+
           '<div class="mi-sub">'+escHtml(sub)+'</div>'+
         '</div>'+
         '<div class="mi-cal">'+Math.round(it.cal||0)+'</div>'+
-        '<button class="mi-del" data-meal="'+meal.id+'" data-item="'+it.id+'" aria-label="Remove">&times;</button>'+
+        '<button class="mi-del" data-meal="'+escHtml(meal.id)+'" data-item="'+escHtml(it.id)+'" aria-label="Remove">&times;</button>'+
       '</div>';
     }).join('');
     const bookmark='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
-    const saveBtn=(!trainerDraft&&count) ? '<button class="meal-save" type="button" data-meal="'+meal.id+'" >Save for later</button>' : '';
+    const saveBtn=(!trainerDraft&&count) ? '<button class="meal-save" type="button" data-meal="'+escHtml(meal.id)+'" >Save for later</button>' : '';
     return '<div class="meal">'+
       '<div class="meal-head">'+
         '<span class="meal-icon">'+mealIcon(meal.name)+'</span>'+
-        '<div class="meal-name-group"><button class="meal-name" type="button" aria-label="Rename '+label+'" data-meal="'+meal.id+'"><span>'+escHtml(meal.name)+'</span>'+pencil+'</button>'+
+        '<div class="meal-name-group"><button class="meal-name" type="button" aria-label="Rename '+label+'" data-meal="'+escHtml(meal.id)+'"><span>'+escHtml(meal.name)+'</span>'+pencil+'</button>'+
         '<span class="meal-status">'+(count?count+(count===1?' item':' items'):'Not logged')+'</span></div>'+
         '<div class="meal-head-right">'+
           '<span class="meal-kcal">'+mealKcal(meal)+' kcal</span>'+
           '<details class="meal-more"><summary aria-label="More options for '+label+'">&#8943;</summary><div>'+
-          '<button class="meal-rename" type="button" data-meal="'+meal.id+'">Rename</button>'+
+          '<button class="meal-rename" type="button" data-meal="'+escHtml(meal.id)+'">Rename</button>'+
           saveBtn+
-          (count||!/^(Breakfast|Lunch|Dinner|Snacks)$/.test(meal.name)?'<button class="meal-del" type="button" data-meal="'+meal.id+'" aria-label="Delete '+label+'">Delete meal</button>':'')+
+          (count||!/^(Breakfast|Lunch|Dinner|Snacks)$/.test(meal.name)?'<button class="meal-del" type="button" data-meal="'+escHtml(meal.id)+'" aria-label="Delete '+label+'">Delete meal</button>':'')+
           '</div></details>'+
-          '<button class="meal-add" type="button" data-meal="'+meal.id+'" aria-label="Add food to '+label+'">+ Add</button>'+
+          '<button class="meal-add" type="button" data-meal="'+escHtml(meal.id)+'" aria-label="Add food to '+label+'">+ Add</button>'+
         '</div>'+
       '</div>'+
       items+
-      (!count&&!trainerDraft&&yesterdayMeal(meal.name)?'<button class="meal-copy" type="button" data-meal="'+meal.id+'">Copy yesterday \u00b7 '+mealKcal({items:yesterdayMeal(meal.name).items.map(freshItem)})+' kcal</button>':'')+
+      (!count&&!trainerDraft&&yesterdayMeal(meal.name)?'<button class="meal-copy" type="button" data-meal="'+escHtml(meal.id)+'">Copy yesterday \u00b7 '+mealKcal({items:yesterdayMeal(meal.name).items.map(freshItem)})+' kcal</button>':'')+
     '</div>';
   }).join('');
 
@@ -1270,7 +1272,7 @@ window.DevFitGetSavedMeals=getSavedMeals;
 window.DevFitDeleteSavedMeal=function(id){ deleteSavedMeal(id); };
 window.DevFitAddSavedMeal=addSavedMealToSlot;
 
-function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function removeItem(mealId,itemId){
   const meal=findMeal(currentDate,mealId); if(!meal) return;
@@ -1339,9 +1341,9 @@ function renderDietLibrary(){
     const mac=planMealsMacros(p.meals);
     const meta=mac.cal.toLocaleString()+' kcal · '+mc+' meal'+(mc!==1?'s':'')+' · P'+mac.p+' C'+mac.c+' F'+mac.f;
     return '<div class="lib-row">'+
-      '<div class="lib-info" data-load="'+p.id+'"><div class="lib-name">'+escHtml(p.name)+'</div><div class="lib-meta">'+escHtml(meta)+'</div></div>'+
-      '<button class="lib-load" data-load="'+p.id+'">Load</button>'+
-      '<button class="lib-del" data-del="'+p.id+'" aria-label="Delete">&times;</button>'+
+      '<div class="lib-info" data-load="'+escHtml(p.id)+'"><div class="lib-name">'+escHtml(p.name)+'</div><div class="lib-meta">'+escHtml(meta)+'</div></div>'+
+      '<button class="lib-load" data-load="'+escHtml(p.id)+'">Load</button>'+
+      '<button class="lib-del" data-del="'+escHtml(p.id)+'" aria-label="Delete">&times;</button>'+
     '</div>';
   }).join('');
   el.querySelectorAll('[data-load]').forEach(b=>b.addEventListener('click',()=>loadDietPlan(b.dataset.load)));
@@ -2250,7 +2252,7 @@ if(trainerDraft){
   let _targetMealId=null;   // which meal an add/scan lands in
   let _editRef=null;        // {mealId,itemId} when editing an existing item
 
-  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function esc(s){return escHtml(s||'');}
   function titleCase(s){return String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());}
   function targetMealName(){
     try{ const m=findMeal(currentDate,_targetMealId); return m?m.name:'meal'; }catch(e){ return 'meal'; }
@@ -2679,12 +2681,12 @@ document.querySelectorAll('.df-toast').forEach(x=>x.remove()); t.classList.add('
     }
     el.innerHTML=list.map(m=>
       '<div class="smeal-item">'+
-        '<div class="smeal-info" data-add="'+m.id+'">'+
+        '<div class="smeal-info" data-add="'+escHtml(m.id)+'">'+
           '<div class="smeal-name">'+esc(m.name)+'</div>'+
           '<div class="smeal-macros">'+Math.round(m.cal)+' kcal &middot; P:'+Math.round(m.p)+'g C:'+Math.round(m.c)+'g F:'+Math.round(m.f)+'g &middot; '+m.items.length+' item'+(m.items.length>1?'s':'')+'</div>'+
         '</div>'+
-        '<button class="smeal-add" data-add="'+m.id+'">Add</button>'+
-        (trainerDraft?'':'<button class="smeal-del" data-del="'+m.id+'" aria-label="Delete">&times;</button>')+
+        '<button class="smeal-add" data-add="'+escHtml(m.id)+'">Add</button>'+
+        (trainerDraft?'':'<button class="smeal-del" data-del="'+escHtml(m.id)+'" aria-label="Delete">&times;</button>')+
       '</div>'
     ).join('');
     function addOne(id){

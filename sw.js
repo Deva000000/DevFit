@@ -1,4 +1,4 @@
-/* DevFit Service Worker — v1.1.0
+/* DevFit Service Worker — v1.2.0
    - Shell assets: one content-verified release, served from its own cache.
    - Installation fails closed if ANY required asset is missing or mismatched.
    - Switching a release is deliberate and requires other DevFit tabs to close.
@@ -7,7 +7,7 @@
    - /api/*: network-only (never cached).
 */
 
-const VERSION = 'devfit-v1.1.0';
+const VERSION = 'devfit-v1.2.0';
 
 const SHELL_FILES = [
   // ── Core HTML pages — precached so the whole app works offline ──────
@@ -86,17 +86,17 @@ const SHELL_FILES = [
 // Generated after source edits. An incomplete/mixed deploy cannot install.
 // RELEASE_HASHES_START
 const SHELL_HASHES = {
-  "./login.html": "63d1442853fa0d5a8bca1e1c4aaf24fbf32bcaa3b135cd91ed0d91d8e721bd78",
-  "./install.html": "78fd3e6db4de3a0cabcf53b7ee54cf187f34bf7872358bc5e2e200a22d139cc8",
-  "./index.html": "79ca219718fe6c961cd106671b3ad1adb146b0ae8e759696fa48743a974a1860",
-  "./nutrition.html": "e80d265cf3a3e2b3001acbb4ed7a064e3a116087fd9057bf6ce46f4504826e13",
-  "./workouts.html": "9f1e323353a631415ae10db362d66a80c3aab9e41e661244d1bdd955723c739d",
-  "./settings.html": "545c641d55b47583476ee62e5ca0a82679ce99f7bd5cc02d1f72273f1ab63bce",
-  "./coach.html": "cf332caec8191ffdef2b7ddf3b7d6f8d62b1af9f7f76cbd79fc98da21a6cf328",
-  "./landing.html": "d994cb759499f6853bfd165786ccaf509f5aa05742febf038ea87d5413011a9f",
-  "./pricing.html": "2d23c0a1935171ce4a1f820f7ef7dc97baefcc09d137c3aa67d42ed16f297817",
-  "./privacy.html": "4075353819de0b6af5e574dda09414d7a95775161d0641b370ebbe29529e8763",
-  "./terms.html": "68feea125bd14d048b28f53bc0a1e3a8cc836488a0025b8321612f8439135f2f",
+  "./login.html": "8f9b09d83f80c539f57b56ffbeab913a691f4c76f2b777b52d1b2b078bfee48e",
+  "./install.html": "6f38361492aff5f67d4f40b8941550468d37bd3a5faf030bcb8aa1ef61fcc149",
+  "./index.html": "d583e0c7461fc8e83849fd278ff9b34ba3356bfcb3e9c3d8f3120cf8e47a9e18",
+  "./nutrition.html": "ee7603e189b526d3c19f109912e8987720fb583543ce9769de90c54f9d85584a",
+  "./workouts.html": "538aa9e713541ebc35a466d1e74abf162b32fd3211846bbbc608974484042db6",
+  "./settings.html": "2ce160c49a8d88702934088038053a348d589fda1f2951859fa87277cabea09f",
+  "./coach.html": "108d866e8c05784341fc0efd845fb010ecacf8b5ccc51027f8421907e44577eb",
+  "./landing.html": "6455fff867f6c6c57d8063f0f6e648a2b63a23c52f2fd400288d3c1151a6e6f5",
+  "./pricing.html": "b146fbb48247d11dc4407933b4a665765e431fe92f646700c3fbb456940daf93",
+  "./privacy.html": "dd6291e7db3f4f850cd714c951d1398ad340a1264e460f0f2cb077e5d19bd9f3",
+  "./terms.html": "8f9bab22d9b898eccfc3b96c8f2e06d63b0d77ecda8a0a59e1bbb33396038b1d",
   "./manifest.json": "3cbb2338cb0c3dbb255a291fdcad5a943927126a99f7df7bae8a1e621bbf2256",
   "./icon-touch.png": "119f499d0ff0ddaa02925e63a85aff7847581e6607abcc616b759c1e95a5e074",
   "./icon-192.png": "f3dee142ca2cf9c573f1a6952f0139bc9d67610289c0e520c495f4928e5d9035",
@@ -118,7 +118,7 @@ const SHELL_HASHES = {
   "./favicon.svg": "552bfaa573d5f7c647e5e1e907580536545812fb8890a9545e4d754d28c3bdb6",
   "./favicon.ico": "154a576eba0f221a96e4ca06d6c758883a11211027b28f6f01569e7a6beb9133",
   "./devfit-db.js": "f7f6f333affdf5ff40606b73b44bd243bbb6b611531c169728543a36c5fd2d18",
-  "./devfit-auth.js": "6c6fe64704d70a6a8d9bd7c547175b2c6a760358b4065776a39a4323914e5541",
+  "./devfit-auth.js": "f713a539a9652775ec343be9aa56518d032fae71f8843ef95c9eaae8d51028c7",
   "./billing-ui.js": "7fc7861b24b03cbfafe6569a873739e4cf9aeec4d638839b0e940e9438f86e75",
   "./qr-billing-ui.js": "c20680e00ff7c15bd10075abbfc18736ba2557078c2efd6d09f5170adbafc639",
   "./input-limits.js": "5f443b0e0a6ff11a93dceb30ebc5652026b3c1d133a1be030a8855d50cd970b9",
@@ -151,11 +151,11 @@ const SHELL_HASHES = {
   "./coach-api.js": "bfa8a79903bf1b5fc8500a6e77e7523d53d71f73eac87f0626110c1be90745ba",
   "./coach-plan-bridge.js": "ea7bb24eed09e13b584470a33082dce851de2aa5790c618426deae8763b4efe8",
   "./coach-week.js": "e51a4256e38d851ca50d03957b66f968884e07e0387cf2f5595bba4862583b42",
-  "./notifications.js": "ce106f8614d9389c0084505d873bbda4f43299080d7948fc6a1a3be893125106",
+  "./notifications.js": "eca7f5c3450ff971ebc0b7550ff28b35937f76e996aabebbce7eebd1b803792c",
   "./coach.js": "7aa7573d940627d9c2d9d2c4c37c8a0441b5e9daf6bf5b920acdabde8a2a36c0",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "662b82283732d38cdd4e46e20e3154ce31e69b336e4377a5bd620ddcf594bafe";
+const RELEASE_ID = "ddbdeb1cc3efefb523b071de3a5b33daf5444ce37fc18b9894be71561135d110";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are
@@ -201,11 +201,6 @@ self.addEventListener('fetch', (event) => {
   // Serverless API routes (e.g. /api/usda) — always network, never cache
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
-  // Owner Admin always requires the live API. Never serve an offline shell or
-  // an old owner UI from the app's installed release cache.
-  if (url.origin === self.location.origin &&
-      (url.pathname === '/admin.html' || url.pathname === '/owner-admin')) return;
-
   // CDN — stale-while-revalidate
   if (CDN_HOSTS.includes(url.hostname)) {
     event.respondWith(staleWhileRevalidate(req));
@@ -243,6 +238,8 @@ async function networkFirst(req) {
   const cache = await caches.open(APP_SHELL);
   try {
     const fresh = await fetch(req, { cache: 'no-store' });
+    // Pages marked no-store are private: never keep a copy, never serve an old one.
+    if (fresh && /no-store/.test(fresh.headers.get('Cache-Control') || '')) { await cache.delete(req); return fresh; }
     if (fresh && fresh.ok) { cache.put(req, fresh.clone()); return fresh; }
     // Non-OK (e.g. a bad deploy briefly 404s) → prefer last-known-good cache.
     const cached = await cache.match(req) || await cache.match(req, { ignoreSearch: true });

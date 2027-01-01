@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-NFUs/FgXJvIorBcFFvQspi39jE1rv3H1HfGpD8HOQzw=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DevFit Privacy Policy</title>
 <meta name="theme-color" content="#cc0000">
@@ -17,7 +18,7 @@
 <link rel="stylesheet" href="apple.css">
 </head>
 <body class="df-public"><main class="wrap">
-<header><div class="brand">DEV<b>FIT</b></div><a class="back" href="landing.html" onclick="returnToPrevious(event)">← Back</a></header>
+<header><div class="brand">DEV<b>FIT</b></div><a class="back" href="landing.html">← Back</a></header>
 <h1>Privacy Policy</h1><div class="date">Effective 4 November 2026</div>
 <div class="box">DevFit uses only the information needed to run your account, protect your records, and support the app. We do not sell personal data.</div>
 <h2>Information we process</h2>
@@ -34,7 +35,7 @@
 <h2>Cookies and browser storage</h2>
 <p>DevFit uses cookies and browser storage for sign-in, account preferences, offline records, and app updates. Google also uses its own sign-in technology when you choose Google sign-in. DevFit does not include advertising pixels or marketing analytics scripts. Clearing browser storage can remove unsaved offline changes and sign you out.</p>
 <h2>Retention and deletion</h2>
-<p>Account and fitness records are retained while your account is active so you can return to them. A Pro plan ending does not itself delete records. A limited number of earlier account states may be retained as recovery points. Payment records and submitted proofs are retained as needed for verification, support, fraud prevention, and accounting. Customer-support requests are retained while they are being handled and as reasonably needed for service history, security, or dispute resolution. Security events are normally retained for up to 180 days; active fraud or abuse blocks may be retained while needed to protect the service. To request deletion, contact DevFit using the Gmail connected to the account. After identity verification, active account data, associated recovery history, support requests, payment-proof files, and account-linked security records will be removed within 30 days, except information that must be retained for legal, security, fraud-prevention, or accounting purposes.</p>
+<p>Account and fitness records are retained while your account is active so you can return to them. A Pro plan ending does not itself delete records. A limited number of earlier account states may be retained as recovery points. A short list of account activity (sign-ins with the device type, payments, support messages and plan changes) is kept for 180 days so DevFit can help you and spot misuse. Payment records and submitted proofs are retained as needed for verification, support, fraud prevention, and accounting. Customer-support requests are retained while they are being handled and as reasonably needed for service history, security, or dispute resolution. Security events are normally retained for up to 180 days; active fraud or abuse blocks may be retained while needed to protect the service. To request deletion, contact DevFit using the Gmail connected to the account. After identity verification, active account data, associated recovery history, support requests, payment-proof files, and account-linked security records will be removed within 30 days, except information that must be retained for legal, security, fraud-prevention, or accounting purposes.</p>
 <h2>Your choices</h2>
 <p>You can correct most entries inside the app, sign out manually, and request access, correction, or deletion by contacting DevFit. Account deletion is permanent, so contact DevFit first if you are uncertain about the request.</p>
 <h2>Security and children</h2>
@@ -42,4 +43,6 @@
 <h2>Changes and contact</h2>
 <p id="contact-devfit">Material policy changes will be posted on this page with a new effective date. After signing in, use <a href="settings.html#support-group-title">Customer Support in Settings</a> for privacy, deletion, training-plan questions, or bug reports.</p>
 <footer>© DevFit 2026 · <a href="terms.html">Terms &amp; Refunds</a> · <a href="login.html">Login</a></footer>
-</main><script>function returnToPrevious(e){e.preventDefault();try{if(document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return;}}catch(_){}location.href='landing.html';}</script><script src="pwa-update.js"></script></body></html>
+</main><script>function returnToPrevious(e){e.preventDefault();try{if(document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return;}}catch(_){}location.href='landing.html';}</script><script src="pwa-update.js">
+document.querySelector('a.back').addEventListener('click',returnToPrevious);
+</script></body></html>

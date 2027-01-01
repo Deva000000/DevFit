@@ -15,3 +15,8 @@ create table storage.objects(id uuid primary key default gen_random_uuid(),bucke
 alter table storage.objects enable row level security;
 create table public.devfit_scale_environment (id boolean primary key default true check(id));
 insert into public.devfit_scale_environment values(true);
+-- Supabase grants browser roles access to every new public object by default.
+-- Reproduce that here, so a migration that forgets its own REVOKE fails tests.
+alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
+alter default privileges in schema public grant all on sequences to anon,authenticated,service_role;
+alter default privileges in schema public grant execute on functions to anon,authenticated,service_role;

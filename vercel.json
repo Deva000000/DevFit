@@ -4,29 +4,17 @@
   "outputDirectory": "public",
   "regions": ["hnd1"],
   "rewrites": [
-    { "source": "/owner-admin", "destination": "/admin.html" },
+    { "source": "/owner-admin", "destination": "/api/admin" },
     { "source": "/api/stripe-webhook", "destination": "/api/admin?webhook=stripe" }
   ],
   "functions": {
-    "api/admin.js": { "maxDuration": 60 },
+    "api/admin.js": { "maxDuration": 60, "includeFiles": "{admin.html,404.html}" },
     "api/pro-access.js": {
       "maxDuration": 30,
       "includeFiles": "{api/_pdf-*.js,api/_report-*.js,scoring.js,progress-model.js}"
     }
   },
   "headers": [
-    {
-      "source": "/admin.html",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
-      ]
-    },
-    {
-      "source": "/owner-admin",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
-      ]
-    },
     {
       "source": "/(.*)",
       "headers": [

@@ -3,7 +3,7 @@
 This replaces the "trust localStorage + hand-edit a Google Sheet" flow with a
 **server-signed session token** and a **DevFit admin panel**. A faked
 localStorage session no longer survives a page reload, and you activate clients
-instantly from `admin.html` instead of the Sheet.
+instantly from the owner panel (`/owner-admin`) instead of the Sheet.
 
 Everything is **dependency-free** (no `package.json`, no build step) and deploys
 on your existing Vercel project.
@@ -19,7 +19,7 @@ on your existing Vercel project.
 | `api/google-login.js` | Secure Google redirect callback required by iPhone/iPad |
 | `api/verify.js` | Every page load → validates the token, returns live tier |
 | `api/admin.js` | Password-gated owner backend (rate-limited) |
-| `admin.html` | Owner panel — plans, receipts, support, alerts, devices and blocklist |
+| `admin.html` | Owner panel, sent only to the signed-in owner at `/owner-admin` — plans, receipts, support, alerts, devices and blocklist |
 | `devfit-auth.js` | Shared client gate used by all app pages |
 
 Wired into: `login.html`, `index.html`, `nutrition.html`, `workouts.html`,
@@ -128,7 +128,7 @@ Project → **Settings → Environment Variables** (Production + Preview):
 |------|-------|
 | `DEVFIT_JWT_SECRET` | A long random string. Generate: `openssl rand -hex 32` |
 | `SUPABASE_SERVICE_KEY` | Supabase → Settings → API → **service_role** key (secret!) |
-| `DEVFIT_ADMIN_PASSWORD` | A strong password you'll type into `admin.html` |
+| `DEVFIT_ADMIN_PASSWORD` | A strong password you'll type into `/owner-admin` (14 characters or more) |
 | `SUPABASE_URL` | *(optional)* defaults to your project URL already |
 | `GOOGLE_CLIENT_ID` | *(optional)* defaults to the public Google web client ID already used by DevFit |
 
@@ -166,7 +166,7 @@ before the server validates the ID token and creates a DevFit session.
 
 Two options:
 
-- **Easiest (a few clients):** open `https://devfitportal.vercel.app/admin.html`,
+- **Easiest (a few clients):** sign in to DevFit with the owner Gmail, then open `https://devfitportal.vercel.app/owner-admin`,
   unlock, and `Activate Pro` each client email with the right number of days.
 - **Bulk:** in Supabase SQL Editor:
   ```sql
@@ -180,7 +180,7 @@ Two options:
 
 ## Step 4 — Test before enforcing
 
-1. Open `admin.html` → unlock with `DEVFIT_ADMIN_PASSWORD` → you should see the list.
+1. Sign in with the owner Gmail → Profile → Admin panel → unlock with `DEVFIT_ADMIN_PASSWORD` → you should see the list.
 2. Activate a test Gmail, log in with it on the app → should reach the dashboard as Pro.
 3. In DevTools, check `localStorage` has a `devfit_token` (three dot-separated parts).
 4. Try the old hack: set `devfit_user.tier='pro'` for a Free account, reload →

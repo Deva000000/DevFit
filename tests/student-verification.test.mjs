@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {domainHandler,sessionClaims} from './session-fixture.mjs';
+import {ownerHandler,domainHandler,sessionClaims} from './session-fixture.mjs';
 process.env.SUPABASE_SERVICE_KEY='student-fixture-only';process.env.DEVFIT_JWT_SECRET='student-fixture-only';process.env.DEVFIT_ADMIN_PASSWORD='student-owner-fixture';
 const {handleStudentOperation,handleStudentAdmin}=await import('../api/_students.js');
 const {default:raw}=await import('../api/data.js');
 const {default:admin}=await import('../api/admin.js');
-const {signToken,signAdminSession}=await import('../api/_lib.js');
+const {signToken}=await import('../api/_lib.js');
 const id='00000000-0000-4000-8000-000000000001',email='student@example.invalid';
-const capture=()=>({setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;}});
+const capture=()=>({setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;},send(v){this.body=v;}});
 const response=v=>new Response(JSON.stringify(v));
 const valid={op:'submitStudent',name:'QA Student',phone:'+60123456789',consent:true,requestId:id,image:'data:image/jpeg;base64,'+Buffer.from('ffd8ffdb0011223344','hex').toString('base64')};
 async function student(body){const r=capture();await handleStudentOperation({headers:{}},r,email,body);return r;}
@@ -15,7 +15,7 @@ async function owner(action,body){const r=capture();await handleStudentAdmin(r,a
 test('student routes require a current signed account; owner review requires admin session',async()=>{
  const old=fetch;globalThis.fetch=async u=>{assert.match(String(u),/consume_devfit_rate_limit/);return response({allowed:true});};
  try{const r=capture();await domainHandler(raw)({method:'POST',headers:{host:'devfitportal.vercel.app'},body:{op:'submitStudent'}},r);assert.equal(r.code,401);
- const a=capture();await admin({method:'POST',headers:{host:'devfitportal.vercel.app',origin:'https://devfitportal.vercel.app'},body:{action:'reviewStudent',id,approved:true}},a);assert.equal(a.code,401);
+ const a=capture();await admin({method:'POST',headers:{host:'devfitportal.vercel.app',origin:'https://devfitportal.vercel.app'},body:{action:'reviewStudent',id,approved:true}},a);assert.equal(a.code,404);
  }finally{globalThis.fetch=old;}
 });
 test('student status is scoped to signed owner and exposes no evidence paths',async()=>{
@@ -61,6 +61,6 @@ test('owner review never activates Pro, removes evidence, and retains cleanup fa
 test('reviewed cards cannot be opened and direct owner flag cannot bypass review',async()=>{
  const old=fetch;globalThis.fetch=async()=>response([{id,status:'approved',card_deleted:true}]);
  try{assert.equal((await owner('studentProof',{id})).code,409);
- const res=capture();await admin({method:'POST',headers:{host:'devfitportal.vercel.app',origin:'https://devfitportal.vercel.app',cookie:'devfit_admin_session='+signAdminSession()},body:{action:'studentEligibility',email,approved:true}},res);assert.equal(res.code,400);assert.equal(res.body.error,'review_student_card_first');
+ const res=capture();await ownerHandler(admin)({method:'POST',headers:{host:'devfitportal.vercel.app',origin:'https://devfitportal.vercel.app'},body:{action:'studentEligibility',email,approved:true}},res);assert.equal(res.code,400);assert.equal(res.body.error,'review_student_card_first');
  }finally{globalThis.fetch=old;}
 });

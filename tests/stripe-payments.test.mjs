@@ -148,7 +148,7 @@ test('signed webhook re-reads provider payment; refund mode mismatch never reach
 test('only authenticated owner can reconcile Stripe; edited paid flags and amounts grant nothing',async()=>{
   process.env.DEVFIT_ADMIN_PASSWORD='synthetic-owner-password';
   const {default:admin}=await import('../api/admin.js');
-  const {signAdminSession}=await import('../api/_lib.js');
+  const {ownerHandler}=await import('./session-fixture.mjs');
   const original=fetch;let fulfilled=0,providerPaid=false,wrongAmount=false;
   const row={...order,status:'pending',offer_code:'app_pro',offer_label:'Pro',created_at:new Date().toISOString()};
   globalThis.fetch=async(u,o={})=>{
@@ -165,12 +165,12 @@ test('only authenticated owner can reconcile Stripe; edited paid flags and amoun
     throw Error('Unexpected route '+name);
   };
   const run=async(auth=true,extra={})=>{
-    const res={setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;}};
-    await admin({method:'POST',headers:{host:'devfit.test',origin:'https://devfit.test',...(auth?{cookie:'devfit_admin_session='+signAdminSession()}: {})},body:{action:'stripeReconcile',id:row.id,status:'paid',amountCents:1,...extra}},res);
+    const res={setHeader(){},status(n){this.code=n;return this;},json(v){this.body=v;},send(v){this.body=v;}};
+    await (auth?ownerHandler(admin):admin)({method:'POST',headers:{host:'devfit.test',origin:'https://devfit.test'},body:{action:'stripeReconcile',id:row.id,status:'paid',amountCents:1,...extra}},res);
     return res;
   };
   try{
-    assert.equal((await run(false)).code,401);assert.equal(fulfilled,0);
+    assert.equal((await run(false)).code,404);assert.equal(fulfilled,0);
     assert.equal((await run(true,{id:'invalid'})).code,400);
     const unpaid=await run();assert.equal(unpaid.code,200);assert.equal(unpaid.body.order.status,'pending');assert.equal(fulfilled,0);
     providerPaid=true;wrongAmount=true;assert.equal((await run()).code,409);assert.equal(fulfilled,0);

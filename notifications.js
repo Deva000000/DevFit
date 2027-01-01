@@ -251,6 +251,8 @@
       row.append(el('strong','',item.title),el('p','',item.detail));
       if(item.action==='invoice'){
         const link=button('Download invoice','df-inbox-action');link.onclick=()=>invoice(item,link);row.append(link);
+      }else if(item.action==='link'&&/^\/[a-z-]+$/.test(item.href||'')){
+        const link=el('a','df-inbox-action','Open');link.href=item.href;row.append(link);
       }else if(Object.hasOwn(actions,item.action)){
         const [label,href]=actions[item.action],link=el('a','df-inbox-action',label);
         link.href=href;link.onclick=()=>{markRead([item.id],false);dialog.close();};row.append(link);

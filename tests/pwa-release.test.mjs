@@ -35,18 +35,16 @@ test('manual update waits until other editing tabs are closed',async()=>{
   const ready=worker();await ready.update();assert.equal(ready.skipped,true);
 });
 
-test('owner Admin goes directly to the network even if an outdated copy exists in the cache',async()=>{
+test('the owner panel is never cached and public files do not reveal it',async()=>{
   const w=worker();await w.install();
   assert.equal(w.stored.has('/admin.html'),false);
-  w.stored.set('/admin.html',new Response('retired UI'));
-  for(const url of ['/admin.html','/admin.html?v=1','/owner-admin']){
-    assert.equal(await w.request(url),undefined,url+' should not be intercepted by the worker');
+  assert.match(source,/no-store[^\n]+cache\.delete\(req\)/);
+  for(const name of fs.readdirSync(new URL('..',import.meta.url)).filter(n=>/\.(js|html|json)$/.test(n)&&!['admin.html','vercel.json'].includes(n))){
+    assert.doesNotMatch(fs.readFileSync(new URL('../'+name,import.meta.url),'utf8'),/owner-admin|admin\.html|api\/admin/,name);
   }
   const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
-  assert.ok(config.rewrites.some(r=>r.source==='/owner-admin'&&r.destination==='/admin.html'));
-  for(const source of ['/admin.html','/owner-admin']){
-    assert.ok(config.headers.some(r=>r.source===source&&r.headers.some(h=>h.key==='Cache-Control'&&h.value==='no-store')));
-  }
+  assert.ok(config.rewrites.some(r=>r.source==='/owner-admin'&&r.destination==='/api/admin'));
+  assert.match(config.functions['api/admin.js'].includeFiles,/admin\.html/);
 });
 
 test('changed content uses a different cache even when a version label is accidentally reused',async()=>{

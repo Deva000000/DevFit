@@ -1,4 +1,5 @@
 // Only this allowlist becomes public. Never publish the repository root.
+// admin.html is deliberately absent: api/admin.js serves it to the owner only.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -7,13 +8,13 @@ export function buildStaticAssets(root=fileURLToPath(new URL('../',import.meta.u
   const worker=fs.readFileSync(path.join(root,'sw.js'),'utf8'),context={};
   vm.runInNewContext(worker.slice(worker.indexOf('const SHELL_FILES'),worker.indexOf('// Generated after source edits.'))+';globalThis.files=SHELL_FILES;',context,{timeout:1000});
   const names=new Set([...context.files.map(n=>n.replace(/^\.\//,'')),
-    'admin.html','sw.js','site.webmanifest','devfit-logo.png','favicon-96x96.png',
+    '404.html','sw.js','site.webmanifest','devfit-logo.png','favicon-96x96.png',
     'icon-180.png','icon-maskable-512.png.png','web-app-manifest-192x192.png']);
   for(const name of fs.readdirSync(path.join(root,'devfit-brand'))){
     if(/^devfit-[a-z0-9-]+\.(png|svg)$/.test(name))names.add('devfit-brand/'+name);
   }
   for(const name of names){
-    if(!/^(?:[a-z0-9-]+\.(?:html|js|css|json|png|jpg|ico|svg|webmanifest)|icon-maskable-512\.png\.png|devfit-brand\/devfit-[a-z0-9-]+\.(?:png|svg))$/.test(name)
+    if(name==='admin.html'||!/^(?:[a-z0-9-]+\.(?:html|js|css|json|png|jpg|ico|svg|webmanifest)|icon-maskable-512\.png\.png|devfit-brand\/devfit-[a-z0-9-]+\.(?:png|svg))$/.test(name)
       ||name.startsWith('_')||!fs.lstatSync(path.join(root,name)).isFile())throw Error('Unapproved static asset');
   }
   fs.mkdirSync(destination,{recursive:true});

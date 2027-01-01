@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-Roj570gzDiuiMo6bhpS+W3t9Cpj+cA0wInExdw73sng=' 'sha256-HE2hB2DHRJTBSSAMK8/9qpgFMJ5v6sPxmG8Tg+XkXhQ=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <!-- Canonical-host guard: bounce legacy hosts (old Netlify 404 / stale GitHub Pages
      installs) to the live Vercel app so no client is ever stranded on an old build. -->
 <script>
@@ -16,7 +17,8 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Training</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print">
+<script>document.currentScript.previousElementSibling.onload=function(){this.media='all';};</script>
 <link rel="stylesheet" href="app-motion.css">
 <link rel="expect" blocking="render" href="#df-ready">
 <script src="app-motion.js"></script>
@@ -302,7 +304,7 @@
   <!-- HEADER -->
   <div class="df-masthead">
   <div class="header">
-    <img src="logo-header.png" alt="DevFit" class="header-logo" onerror="this.style.display='none'">
+    <img src="logo-header.png" alt="DevFit" class="header-logo">
     <div>
       <div class="app-title"><span style="font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;letter-spacing:.005em;"><span style="color:#fff;">DEV</span><span style="color:#cc0000;">FIT</span></span> <span style="color:#fff;">Training</span></div>
       <div class="app-sub">Plan, log, and progress</div>
@@ -595,7 +597,7 @@ function untombstone(list){
 }
 function uid(){return Math.random().toString(36).slice(2,10);}
 function todayStr(){return DevFitDaily.localDay();}
-function escapeHTML(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeHTML(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
 function fmtDate(s){const d=new Date(s+'T12:00:00');return d.toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'});}
 
@@ -779,15 +781,15 @@ function renderPlan(){
     card.dataset.workoutId=w.id;
     card.innerHTML=`
       <div class="workout-head">
-        <button type="button" class="reorder-handle" data-reorder-kind="workout" data-reorder-id="${w.id}" aria-label="Reorder ${escapeHTML(w.name||'unnamed workout')}" title="Drag to reorder workout · keyboard: ↑ or ↓">⠿</button>
-        <input type="text" placeholder="Workout name (e.g. Push Day)" value="${escapeHTML(w.name)}" data-w="${w.id}" data-f="name">
-        <button class="del-mini" data-del-w="${w.id}" aria-label="Delete workout">×</button>
+        <button type="button" class="reorder-handle" data-reorder-kind="workout" data-reorder-id="${escapeHTML(w.id)}" aria-label="Reorder ${escapeHTML(w.name||'unnamed workout')}" title="Drag to reorder workout · keyboard: ↑ or ↓">⠿</button>
+        <input type="text" placeholder="Workout name (e.g. Push Day)" value="${escapeHTML(w.name)}" data-w="${escapeHTML(w.id)}" data-f="name">
+        <button class="del-mini" data-del-w="${escapeHTML(w.id)}" aria-label="Delete workout">×</button>
       </div>
       <div class="ex-row ex-head-row"><div></div><div class="ex-head exercise">Exercise</div><div class="ex-head">Sets</div><div class="ex-head">Reps</div><div></div></div>
-      <div class="exercises" data-w="${w.id}"></div>
+      <div class="exercises" data-w="${escapeHTML(w.id)}"></div>
       <div class="add-row">
-        <button class="add-btn light" data-add-ex="${w.id}">+ Strength</button>
-        <button class="add-btn light" data-add-cardio="${w.id}">+ Cardio</button>
+        <button class="add-btn light" data-add-ex="${escapeHTML(w.id)}">+ Strength</button>
+        <button class="add-btn light" data-add-cardio="${escapeHTML(w.id)}">+ Cardio</button>
       </div>`;
     list.appendChild(card);
     const exDiv=card.querySelector('.exercises');
@@ -798,21 +800,21 @@ function renderPlan(){
         // Cardio exercise — prescribe a target duration (min) and optional distance (km)
         row.className='ex-row ex-row-cardio';
         row.innerHTML=`
-          <button type="button" class="reorder-handle" data-reorder-kind="exercise" data-reorder-id="${ex.id}" data-workout-id="${w.id}" aria-label="Reorder ${escapeHTML(ex.name||'unnamed exercise')}" title="Drag to reorder exercise · keyboard: ↑ or ↓">⠿</button>
-          <input class="ex-name" type="text" placeholder="e.g. Running, Cycling, Swimming" value="${escapeHTML(ex.name)}" data-w="${w.id}" data-ex="${ex.id}" data-f="name">
-          <input class="ex-num" type="number" inputmode="numeric" placeholder="min" value="${ex.tMin??''}" data-w="${w.id}" data-ex="${ex.id}" data-f="tMin">
-          <input class="ex-num" type="number" inputmode="decimal" placeholder="km" value="${ex.tKm??''}" data-w="${w.id}" data-ex="${ex.id}" data-f="tKm">
-          <button class="del-mini" data-del-ex="${w.id}|${ex.id}" aria-label="Delete exercise">×</button>`;
+          <button type="button" class="reorder-handle" data-reorder-kind="exercise" data-reorder-id="${escapeHTML(ex.id)}" data-workout-id="${escapeHTML(w.id)}" aria-label="Reorder ${escapeHTML(ex.name||'unnamed exercise')}" title="Drag to reorder exercise · keyboard: ↑ or ↓">⠿</button>
+          <input class="ex-name" type="text" placeholder="e.g. Running, Cycling, Swimming" value="${escapeHTML(ex.name)}" data-w="${escapeHTML(w.id)}" data-ex="${escapeHTML(ex.id)}" data-f="name">
+          <input class="ex-num" type="number" inputmode="numeric" placeholder="min" value="${escapeHTML(ex.tMin??'')}" data-w="${escapeHTML(w.id)}" data-ex="${escapeHTML(ex.id)}" data-f="tMin">
+          <input class="ex-num" type="number" inputmode="decimal" placeholder="km" value="${escapeHTML(ex.tKm??'')}" data-w="${escapeHTML(w.id)}" data-ex="${escapeHTML(ex.id)}" data-f="tKm">
+          <button class="del-mini" data-del-ex="${escapeHTML(w.id)}|${escapeHTML(ex.id)}" aria-label="Delete exercise">×</button>`;
       } else {
         row.className='ex-row';
         row.innerHTML=`
-          <button type="button" class="reorder-handle" data-reorder-kind="exercise" data-reorder-id="${ex.id}" data-workout-id="${w.id}" aria-label="Reorder ${escapeHTML(ex.name||'unnamed exercise')}" title="Drag to reorder exercise · keyboard: ↑ or ↓">⠿</button>
-          <input class="ex-name" type="text" placeholder="e.g. Bench Press" value="${escapeHTML(ex.name)}" data-w="${w.id}" data-ex="${ex.id}" data-f="name">
-          <input class="ex-num"  type="number" inputmode="numeric" placeholder="—" value="${ex.tSets??''}" data-w="${w.id}" data-ex="${ex.id}" data-f="tSets">
+          <button type="button" class="reorder-handle" data-reorder-kind="exercise" data-reorder-id="${escapeHTML(ex.id)}" data-workout-id="${escapeHTML(w.id)}" aria-label="Reorder ${escapeHTML(ex.name||'unnamed exercise')}" title="Drag to reorder exercise · keyboard: ↑ or ↓">⠿</button>
+          <input class="ex-name" type="text" placeholder="e.g. Bench Press" value="${escapeHTML(ex.name)}" data-w="${escapeHTML(w.id)}" data-ex="${escapeHTML(ex.id)}" data-f="name">
+          <input class="ex-num"  type="number" inputmode="numeric" placeholder="—" value="${escapeHTML(ex.tSets??'')}" data-w="${escapeHTML(w.id)}" data-ex="${escapeHTML(ex.id)}" data-f="tSets">
           ${trainerDraft
-            ? `<input class="ex-num" type="number" inputmode="numeric" placeholder="—" value="${escapeHTML(String(ex.tReps??''))}" data-w="${w.id}" data-ex="${ex.id}" data-f="tReps">`
-            : `<input class="ex-num" type="text" inputmode="text" maxlength="14" placeholder="8–12" aria-label="Target reps or range" value="${DevFitLimits.repsText(ex)}" data-w="${w.id}" data-ex="${ex.id}" data-f="repRange">`}
-          <button class="del-mini" data-del-ex="${w.id}|${ex.id}" aria-label="Delete exercise">×</button>`;
+            ? `<input class="ex-num" type="number" inputmode="numeric" placeholder="—" value="${escapeHTML(String(ex.tReps??''))}" data-w="${escapeHTML(w.id)}" data-ex="${escapeHTML(ex.id)}" data-f="tReps">`
+            : `<input class="ex-num" type="text" inputmode="text" maxlength="14" placeholder="8–12" aria-label="Target reps or range" value="${escapeHTML(DevFitLimits.repsText(ex))}" data-w="${escapeHTML(w.id)}" data-ex="${escapeHTML(ex.id)}" data-f="repRange">`}
+          <button class="del-mini" data-del-ex="${escapeHTML(w.id)}|${escapeHTML(ex.id)}" aria-label="Delete exercise">×</button>`;
       }
       exDiv.appendChild(row);
     });
@@ -1903,21 +1905,21 @@ function renderLog(jumpToLast){
       const fields = timed
         ? `<div class="cardio-grid" style="grid-template-columns:1fr">
              <div class="cardio-fld"><label>Duration (min)</label>
-               <input type="number" inputmode="decimal" step="1" placeholder="···" value="${cs.min??''}" data-ex="${ex.id}" data-cf="min"></div>
+               <input type="number" inputmode="decimal" step="1" placeholder="···" value="${escapeHTML(cs.min??'')}" data-ex="${escapeHTML(ex.id)}" data-cf="min"></div>
            </div>`
         : `<div class="cardio-grid">
              <div class="cardio-fld"><label>Duration (min)</label>
-               <input type="number" inputmode="decimal" step="1" placeholder="···" value="${cs.min??''}" data-ex="${ex.id}" data-cf="min"></div>
+               <input type="number" inputmode="decimal" step="1" placeholder="···" value="${escapeHTML(cs.min??'')}" data-ex="${escapeHTML(ex.id)}" data-cf="min"></div>
              <div class="cardio-fld"><label>Distance (km)</label>
-               <input type="number" inputmode="decimal" step="0.1" placeholder="···" value="${cs.km??''}" data-ex="${ex.id}" data-cf="km"></div>
-             <div class="cardio-pace" data-pace="${ex.id}">${cardioPace(cs.min,cs.km)}</div>
+               <input type="number" inputmode="decimal" step="0.1" placeholder="···" value="${escapeHTML(cs.km??'')}" data-ex="${escapeHTML(ex.id)}" data-cf="km"></div>
+             <div class="cardio-pace" data-pace="${escapeHTML(ex.id)}">${cardioPace(cs.min,cs.km)}</div>
            </div>`;
       // Sport-specific optional stats (goals / rounds / matches / elevation …)
       const sp=sportStats(ex.name);
       let extra='';
       if(sp.fields.length){
         extra='<div class="cardio-grid" style="grid-template-columns:repeat('+sp.fields.length+',1fr);margin-top:8px">'+
-          sp.fields.map(f=>`<div class="cardio-fld"><label>${f.label}</label><input type="number" inputmode="numeric" step="1" placeholder="···" value="${cs[f.key]??''}" data-ex="${ex.id}" data-cf="${f.key}"></div>`).join('')+
+          sp.fields.map(f=>`<div class="cardio-fld"><label>${f.label}</label><input type="number" inputmode="numeric" step="1" placeholder="···" value="${escapeHTML(cs[f.key]??'')}" data-ex="${escapeHTML(ex.id)}" data-cf="${f.key}"></div>`).join('')+
           '</div>';
       }
       card.innerHTML=`
@@ -1942,9 +1944,9 @@ function renderLog(jumpToLast){
       <div class="log-ex-name">${escapeHTML(ex.name||'(unnamed)')}</div>
       <div class="log-ex-meta">${metaParts.join(' ')}</div>
       <div class="sets-grid"><div class="h">Set</div><div class="h">Reps</div><div class="h">kg</div><div class="h">Last</div><div class="h">Done</div></div>
-      <div class="sets-list" data-ex="${ex.id}"></div>
-      <div class="set-actions"><button class="add-btn light" data-add-set="${ex.id}">+ Add set</button><button class="set-remove" type="button" data-del-set="${ex.id}">Remove set</button></div>
-      <div data-pill="${ex.id}"></div>`;
+      <div class="sets-list" data-ex="${escapeHTML(ex.id)}"></div>
+      <div class="set-actions"><button class="add-btn light" data-add-set="${escapeHTML(ex.id)}">+ Add set</button><button class="set-remove" type="button" data-del-set="${escapeHTML(ex.id)}">Remove set</button></div>
+      <div data-pill="${escapeHTML(ex.id)}"></div>`;
     area.appendChild(card);
 
     const setsDiv=card.querySelector('.sets-list');
@@ -1959,10 +1961,10 @@ function renderLog(jumpToLast){
       const hint=suggestSet(log,lastSet,i);
       row.innerHTML=`
         <div class="set-num">${i+1}</div>
-        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} repetitions" placeholder="${hint.reps||'—'}" value="${set.reps??''}" data-ex="${ex.id}" data-i="${i}" data-f="reps" data-structure="${Number(log.setStructureAt)||0}">
-        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} weight in kg" placeholder="${hint.weight||'—'}" value="${set.weight??''}" data-ex="${ex.id}" data-i="${i}" data-f="weight" data-structure="${Number(log.setStructureAt)||0}">
+        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} repetitions" placeholder="${escapeHTML(hint.reps||'—')}" value="${escapeHTML(set.reps??'')}" data-ex="${escapeHTML(ex.id)}" data-i="${i}" data-f="reps" data-structure="${Number(log.setStructureAt)||0}">
+        <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${i+1} weight in kg" placeholder="${escapeHTML(hint.weight||'—')}" value="${escapeHTML(set.weight??'')}" data-ex="${escapeHTML(ex.id)}" data-i="${i}" data-f="weight" data-structure="${Number(log.setStructureAt)||0}">
         <div class="last-cell">${lastTxt}</div>
-        <button class="set-done" type="button" data-done-set="${ex.id}|${i}" aria-pressed="${!!set.done}" aria-label="Set ${i+1} done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>`;
+        <button class="set-done" type="button" data-done-set="${escapeHTML(ex.id)}|${i}" aria-pressed="${!!set.done}" aria-label="Set ${i+1} done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>`;
       setsDiv.appendChild(row);
     });
     refreshPill(ex.id,log,last);
@@ -2022,7 +2024,7 @@ function renderLog(jumpToLast){
       log.sets[0][f]=e.target.value===''?'':Number(e.target.value);
       if(currentSession.isNew){data.sessions.push(currentSession.sess);currentSession.isNew=false;}
       save();
-      const pEl=area.querySelector(`[data-pace="${exId}"]`);
+      const pEl=area.querySelector(`[data-pace="${CSS.escape(exId)}"]`);
       if(pEl) pEl.textContent=cardioPace(log.sets[0].min,log.sets[0].km);
       updateShareBtn();
     });
@@ -2135,7 +2137,7 @@ function pctLabel(p){
 }
 
 function refreshPill(exId,log,last){
-  const el=document.querySelector(`[data-pill="${exId}"]`);
+  const el=document.querySelector(`[data-pill="${CSS.escape(exId)}"]`);
   if(!el) return;
   const cur=bestSet(log.sets);
   if(!cur){el.innerHTML='';return;}
@@ -2215,7 +2217,7 @@ async function renderProgressView(isCurrent=()=>true){
   const seen=new Map();
   data.plan.workouts.forEach(w=>w.exercises.forEach(ex=>{if(ex.name) seen.set(ex.id,{name:ex.name,workoutName:w.name});}));
   sel.innerHTML='<option value="">Pick an exercise…</option>'+
-    [...seen.entries()].map(([id,v])=>`<option value="${id}">${escapeHTML(v.name)} · ${escapeHTML(v.workoutName||'')}</option>`).join('');
+    [...seen.entries()].map(([id,v])=>`<option value="${escapeHTML(id)}">${escapeHTML(v.name)} · ${escapeHTML(v.workoutName||'')}</option>`).join('');
   // Open on the exercise trained most recently instead of an empty page.
   const recent=data.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).flatMap(s=>s.logs||[]).find(l=>seen.has(l.exId)&&bestSet(l.sets||[]));
   if(prev && seen.has(prev)) sel.value=prev;

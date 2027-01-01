@@ -1,5 +1,6 @@
 // Dedicated raw-body endpoint; Stripe signatures, not browser cookies.
 import { setApiSecurityHeaders,sbSelect,sbRpc,recordServerEvent } from './_lib.js';
+import { notifyOnlinePayment } from './_payments.js';
 import { stripeConfig,stripeClient,reconcileCheckout,validOrderId } from './_stripe-payments.js';
 export async function rawStripeBody(req) {
   // Standalone Vercel Node installs a lazy req.body getter. Reading it can
@@ -62,6 +63,7 @@ export default async function handler(req,res) {
     if(session.id!==order.stripe_session_id)throw new Error('session_binding_pending');
     const result=await reconcileCheckout(order,client);
     if(!['ok','pending'].includes(result.status))throw new Error('payment_not_reconciled');
+    if(result.status==='ok'&&order.livemode)await notifyOnlinePayment(order);
     res.status(200).json({received:true});
   }catch(_){
     await recordServerEvent('stripe_payment','Verified payment reconciliation needs retry',{page:'/api/stripe-webhook',status:503});

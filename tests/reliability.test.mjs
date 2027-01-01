@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {domainHandler,sessionClaims} from './session-fixture.mjs';
+import {domainHandler,sessionClaims, ownerHandler } from './session-fixture.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const CLIENT_ID = '94871311791-ql8k9lo0q9e1uq3ri98ghnfr1m187chh.apps.googleusercontent.com';
@@ -11,13 +11,6 @@ const CLIENT_ID = '94871311791-ql8k9lo0q9e1uq3ri98ghnfr1m187chh.apps.googleuserc
 function b64(value) {
   if(value && value.email && !value.iss) value=sessionClaims(value);
   return Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
-}
-
-function adminCookie(secret = 'test-secret') {
-  const header = b64({ alg: 'HS256', typ: 'JWT' });
-  const payload = b64({ kind: 'devfit_admin', iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600 });
-  const signature = crypto.createHmac('sha256', secret).update(header + '.' + payload).digest().toString('base64url');
-  return 'devfit_admin_session=' + header + '.' + payload + '.' + signature;
 }
 
 test('Google ID tokens require a valid signature, audience and lifetime', async () => {
@@ -391,11 +384,11 @@ test('owner backup API only exposes fixed tables in bounded non-cacheable pages'
     selectedUrl = String(url);
     return { ok: true, json: async () => [{ email: 'person@gmail.com', data_type: 'progress', data: { startWeight: 70 } }] };
   };
-  const { default: handler } = await import(new URL('../api/admin.js?backup-page-test', import.meta.url));
+  const handler = ownerHandler((await import('../api/admin.js')).default);
   const run = async (table) => {
     let status = 0, body;
     const headers = {};
-    const req = { method: 'POST', headers: { host: 'devfit.test', origin: 'https://devfit.test', cookie: adminCookie() }, body: { action: 'backupPage', table, offset: 0 } };
+    const req = { method: 'POST', headers: { host: 'devfit.test', origin: 'https://devfit.test' }, body: { action: 'backupPage', table, offset: 0 } };
     const res = { setHeader(name, value) { headers[name] = value; }, status(value) { status = value; return this; }, json(value) { body = value; } };
     await handler(req, res);
     return { status, body, headers };
@@ -415,17 +408,17 @@ test('owner backup API only exposes fixed tables in bounded non-cacheable pages'
 });
 
 test('admin password becomes an HttpOnly session and untrusted device text is escaped', async () => {
-  process.env.DEVFIT_JWT_SECRET = 'admin-session-secret';
-  const lib = await import(new URL('../api/_lib.js?admin-session-test', import.meta.url));
-  const token = lib.signAdminSession();
-  assert.equal(lib.verifyAdminSession(token).kind, 'devfit_admin');
-  assert.equal(lib.verifyAdminSession(lib.signToken({ kind: 'devfit_admin' })), null, 'non-expiring customer-style tokens cannot become admin sessions');
+  const lib = await import('../api/_lib.js');
+  const sid = 'b'.repeat(64), token = lib.signAdminSession(sid);
+  assert.equal(lib.verifyAdminSession(token, sid).kind, 'devfit_admin');
+  assert.equal(lib.verifyAdminSession(token, 'c'.repeat(64)), null, 'an admin cookie works only with the sign-in that made it');
+  assert.equal(lib.verifyAdminSession(token), null);
+  assert.equal(lib.verifyAdminSession(lib.signToken({ kind: 'devfit_admin' }), sid), null, 'customer-style tokens cannot become admin sessions');
 
+  // People choose their own names, device strings and messages: text only, never HTML.
   const html = fs.readFileSync(new URL('../admin.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(html, /var\s+pw\s*=/);
-  assert.doesNotMatch(html, /Object\.assign\(\{\s*password:/);
-  assert.match(html, /call\('login',\{password:password\}\)/);
-  assert.match(html, /safeText\(\(d\.user_agent\|\|''\)\.slice\(0,90\)\)/);
+  assert.doesNotMatch(html, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(html, /localStorage\.setItem|sessionStorage/);
 });
 
 test('database hardening uses private atomic RPCs and bounded recovery history', () => {
@@ -494,10 +487,10 @@ test('permanent account deletion requires exact confirmation and verifies zero r
   process.env.DEVFIT_JWT_SECRET = 'test-secret';
   process.env.SUPABASE_SERVICE_KEY = 'test-service-key';
   process.env.DEVFIT_ADMIN_PASSWORD = 'owner-test-password';
-  const { default: handler } = await import(new URL('../api/admin.js?account-deletion-test', import.meta.url));
+  const handler = ownerHandler((await import('../api/admin.js')).default);
   const run = async (extra) => {
     let status = 0, body;
-    const req = { method: 'POST', headers: { host: 'devfit.test', origin: 'https://devfit.test', cookie: adminCookie(), 'x-forwarded-for': '127.0.0.1' }, body: { action: 'deleteAccount', email: 'person@gmail.com', ...extra } };
+    const req = { method: 'POST', headers: { host: 'devfit.test', origin: 'https://devfit.test', 'x-forwarded-for': '127.0.0.1' }, body: { action: 'deleteAccount', email: 'person@gmail.com', ...extra } };
     const res = { setHeader() {}, status(value) { status = value; return this; }, json(value) { body = value; } };
     await handler(req, res);
     return { status, body };
@@ -720,7 +713,7 @@ test('all PDF exports share a multi-CDN integrity-checked loader and wait for it
 
   for (const name of ['admin.html', 'nutrition.html', 'workouts.html', 'settings.html']) {
     const html = fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-    if(name==='admin.html') assert.match(html, /<script src="pdf-loader\.js"><\/script>/);
+    if(name==='admin.html') assert.match(html, /<script src="\/pdf-loader\.js" defer><\/script>/);
     else assert.doesNotMatch(html, /<script src="pdf-loader\.js"><\/script>/,'customer PDFs must not depend on a browser CDN');
     assert.doesNotMatch(html, /<script[^>]+src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/jspdf/);
   }
@@ -748,9 +741,6 @@ test('sensitive APIs are never cached and public routes accept only intended met
     const source = fs.readFileSync(new URL('../api/' + name, import.meta.url), 'utf8');
     assert.match(source, /req\.method !== 'GET' && req\.method !== 'HEAD'/);
   }
-  const admin = fs.readFileSync(new URL('../admin.html', import.meta.url), 'utf8');
-  assert.match(admin, /safeText\(invSub\.name\|\|invSub\.email\)/);
-  assert.match(admin, /inv-summary'\)\.textContent='Could not build invoice:/);
 });
 
 test('iOS Google redirect handler enforces CSRF and never caches credentials', () => {

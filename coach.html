@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#060607">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +13,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/app-icon-192.png">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="app-icon-180.png">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&display=swap" rel="stylesheet" media="print">
+<script>document.currentScript.previousElementSibling.onload=function(){this.media='all';};</script>
 <link rel="stylesheet" href="app-motion.css">
 <link rel="expect" blocking="render" href="#df-ready">
 <script src="app-motion.js"></script>

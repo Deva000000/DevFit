@@ -5,6 +5,7 @@ import {
   tokenDeviceMatches, guardInvalidAuth, authorizeSession, denySession, openSession, sha256Hex
 } from './_lib.js';
 import { setBrowserSession } from './_browser-session.js';
+import { ownerLinks } from './_owner.js';
 
 export default async function handler(req, res) {
   setApiSecurityHeaders(res);
@@ -45,6 +46,6 @@ export default async function handler(req, res) {
     token: signToken({ email: payload.email, sid: payload.sid, did: payload.did, tier,
       expiry: sub.expiry || '', startDate: sub.start_date || '' }),
     name: sub.name || payload.email.split('@')[0], expiry: sub.expiry || '',
-    startDate: sub.start_date || '', plan: sub.plan || ''
+    startDate: sub.start_date || '', plan: sub.plan || '', ...ownerLinks(payload.email)
   });
 }

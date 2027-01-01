@@ -6,7 +6,7 @@ set statement_timeout = '20s';
 -- Last seven Malaysia-time days for each active client of one trainer. Every
 -- value honours the client's own sharing switches and sharing start date, and
 -- only daily totals leave the database: no food names, sets or notes.
-create function public.devfit_coach_overview(p_actor text) returns jsonb
+create or replace function public.devfit_coach_overview(p_actor text) returns jsonb
 language plpgsql stable security definer set search_path=pg_catalog as $$
 declare
   today date := (now() at time zone 'Asia/Kuala_Lumpur')::date;

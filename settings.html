@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-j19KwTd02vco0qgfzm0hLUjP1u0/TT6yNcLV5eG1urg=' 'sha256-7mACmnVzTZWMvVLQJEdRR22GQGKHbh2O7Xdno74EdpA=' 'sha256-YT6AjKVVHyVp+ddbHIR2SWFgrDrADSDTuKyzTuHZSl8=' 'sha256-oJzDBWpteXeX722m9NXaiFqnW/o99hcsEmkulIoea1U=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <!-- Canonical-host guard: bounce legacy hosts (old Netlify 404 / stale GitHub Pages
      installs) to the live Vercel app so no client is ever stranded on an old build. -->
 <script>
@@ -16,7 +17,8 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DevFit — Profile</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:ital,wght@1,700;1,800&family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Anton&family=Righteous&display=swap" rel="stylesheet" media="print">
+<script>document.currentScript.previousElementSibling.onload=function(){this.media='all';};</script>
 <link rel="stylesheet" href="app-motion.css">
 <link rel="expect" blocking="render" href="#df-ready">
 <script src="app-motion.js"></script>
@@ -352,7 +354,7 @@
   <!-- HEADER -->
   <div class="df-masthead">
   <div class="header">
-    <img src="logo-header.png" alt="DevFit" class="header-logo" onerror="this.style.display='none'">
+    <img src="logo-header.png" alt="DevFit" class="header-logo">
     <div>
       <div class="app-title"><span style="font-family:'Inter',system-ui,sans-serif;font-style:italic;font-weight:700;letter-spacing:.005em;"><span style="color:#fff;">DEV</span><span style="color:#cc0000;">FIT</span></span> <span style="color:#fff;">Profile</span></div>
       <div class="app-sub">Program, account &amp; preferences</div>
@@ -413,6 +415,7 @@
     <h2 id="profile-coaching-title">Coaching</h2>
     <a class="df-flow-action" data-coach-profile="client" href="coach.html?view=client" hidden>My trainer</a>
   </section>
+  <section class="card" id="profile-links" data-profile-standalone aria-label="Owner" hidden></section>
   <div class="group-title">Account</div>
 
   <!-- PROFILE -->
@@ -428,7 +431,7 @@
     <button class="df-flow-action" id="reveal-account-email" type="button" aria-expanded="false" aria-controls="profile-email" hidden>Show sign-in email</button>
     <div>
       <div class="section-label" style="margin-bottom:5px;">Name on PDF reports</div>
-      <input id="clientNameInput" type="text" placeholder="Your name" style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;outline:none;box-sizing:border-box;" onblur="saveClientName()">
+      <input id="clientNameInput" type="text" placeholder="Your name" style="width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;outline:none;box-sizing:border-box;">
     </div>
       <form id="home-greeting-form" class="support-field" style="margin-top:12px">
       <label class="section-label" style="display:block;margin-bottom:5px" for="home-greeting-name">Name used on Home</label>
@@ -568,8 +571,8 @@
   <div class="card" id="card-appearance">
     <div class="section-label">Appearance</div>
     <div class="df-theme-toggle" id="df-theme-toggle">
-      <button type="button" class="df-theme-opt" data-theme="dark" onclick="DevFitTheme.set('dark');paintThemeToggle()"><span class="ic">●</span> Dark</button>
-      <button type="button" class="df-theme-opt" data-theme="light" onclick="DevFitTheme.set('light');paintThemeToggle()"><span class="ic">○</span> Light</button>
+      <button type="button" class="df-theme-opt" data-theme="dark"><span class="ic">●</span> Dark</button>
+      <button type="button" class="df-theme-opt" data-theme="light"><span class="ic">○</span> Light</button>
     </div>
     <div class="section-label text-size-label" id="text-size-label">Text size</div>
     <div class="df-theme-toggle" id="text-size-toggle" role="group" aria-labelledby="text-size-label">
@@ -708,7 +711,7 @@
   </section>
   <div class="footer" data-profile-standalone>
     DevFit · Dominance Through Discipline<br>
-    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v1.1.0
+    <a href="#support-group-title" id="footer-support-link">Contact DevFit</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · v1.2.0
   </div>
 
 
@@ -929,6 +932,13 @@ function fmtDate(d){ try{ const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(d)?d+'T12:
       emailToggle.setAttribute('aria-expanded','true');
     });
     addEventListener('pagehide',hideEmail);
+
+    // ---------- OWNER LINKS (sent by the server to the owner's account only) ----------
+    const links=document.getElementById('profile-links');
+    (user.links||[]).forEach(l=>{
+      if(!/^\/[a-z-]+$/.test(l.href||''))return;
+      const a=document.createElement('a');a.className='df-flow-action';a.href=l.href;a.textContent=l.label;links.append(a);links.hidden=false;
+    });
 
     // ---------- PLAN / BILLING ----------
     const rawTier  = (user.tier||'pro').toLowerCase();
@@ -1646,5 +1656,9 @@ paintThemeToggle();
 </script>
 <div id="df-ready" hidden></div>
 <script src="app-ui.js"></script>
+<script>
+document.querySelectorAll('.df-theme-opt').forEach(b=>b.addEventListener('click',()=>{DevFitTheme.set(b.dataset.theme);paintThemeToggle();}));
+document.getElementById('clientNameInput').addEventListener('blur',()=>saveClientName());
+</script>
 </body>
 </html>

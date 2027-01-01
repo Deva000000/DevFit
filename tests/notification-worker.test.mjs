@@ -10,7 +10,7 @@ const token='a'.repeat(64),id='00000000-0000-4000-8000-000000000001';
 const job={id,lease_id:'00000000-0000-4000-8000-000000000002',support_id:id,payment_id:null};
 async function request(headers={},body={}) {
   let status,value;await handler({method:'POST',headers,body},
-    {setHeader(){},status(s){status=s;return this;},json(v){value=v;}});
+    {setHeader(){},status(s){status=s;return this;},json(v){value=v;},send(v){value=v;}});
   return {status,value};
 }
 const response=value=>({ok:true,json:async()=>value});
@@ -23,7 +23,7 @@ test('job capability cannot bypass owner authentication or accept browser cookie
       const r=await request(headers,{action:'activate',email:'other@example.invalid'});assert.equal(r.status,401);
     }
     assert.equal(calls,0);
-    assert.equal((await request({host:'devfitportal.vercel.app',origin:'https://devfitportal.vercel.app'}, {action:'list'})).status,401);
+    assert.equal((await request({host:'devfitportal.vercel.app',origin:'https://devfitportal.vercel.app'}, {action:'list'})).status,404);
   } finally {globalThis.fetch=old;}
 });
 

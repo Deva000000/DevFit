@@ -9,16 +9,17 @@
     profile_phone:'Enter a Malaysian mobile number like 012-345 6789, use + and the country code for other countries, or leave it blank.',
     invite_email:'Enter your client’s DevFit sign-in email.',
     self_invite:'You can’t invite your own account. Enter your client’s DevFit sign-in email.',
-    conflict:'This item changed. Refresh before publishing again.',
+    conflict:'This plan changed on another device. Reload the page before sending again.',
     seat_limit:'No client slots available. Cancel an unused invitation in Clients, or ask the DevFit owner to raise the limit in Admin → Trainers.',
-    team_required:'Save your trainer profile in Plans before inviting clients.',
+    team_required:'Add your team name in Clients before inviting anyone.',
     already_connected:'Disconnect from your current trainer before joining another team.',
     coach_busy:'Too many requests. Wait a minute and try again.',
     coach_unavailable:'Coaching is temporarily unavailable. Please try again.'
   };
   const account=()=>String(window.DevFitAuth?.getUser()?.email||'').toLowerCase();
   const owner=account();
-  const navKey='devfit_coaching_nav_v1';
+  // Kept per account, so the tab is there from the first frame next time.
+  const navKey='devfit_coaching_nav_v1',seenKey='devfit_coach_seen';
   const nav=document.querySelector('.devfit-bottomnav');
   const coachPage=Boolean(document.getElementById('coach-content'));
   const draftId=new URLSearchParams(location.search).get('coachDraft');
@@ -29,7 +30,10 @@
     if(!assignmentListener)return;
     if(!sameAccount()||!rolesNow?.client){assignmentListener(null);return;}
     if(!assignmentRequest)assignmentRequest=request('home').then(value=>{
-      assignmentListener(sameAccount()&&rolesNow?.client?value.connection||null:null);
+      const mine=sameAccount()&&rolesNow?.client;
+      // Newer than the remembered roles, so the dot and Home agree.
+      if(mine)paintNews(value.connection?newsOf(value.connection):value.invites?.length?'invite':'');
+      assignmentListener(mine?value.connection||null:null,mine?value.invites||[]:[]);
     }).catch(()=>{if(!sameAccount()||!rolesNow?.client)assignmentListener(null);}).finally(()=>{assignmentRequest=null;});
   }
   function watchAssignment(listener){
@@ -56,16 +60,33 @@
       return payload;
     }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
   }
+  // A small dot says there is something new from the coach.
+  const newsOf=link=>(Number(link?.revision)||0)+'|'+(link?.reviews?.[0]?.created_at||'');
+  const seenNews=()=>{try{return localStorage.getItem(seenKey)||'';}catch(_){return '';}};
+  function paintNews(news){
+    const tab=nav?.querySelector('[data-coach-tab]');
+    if(!tab)return;
+    const on=Boolean(news&&news!=='0|'&&news!==seenNews());
+    tab.toggleAttribute('data-news',on);
+    if(on)tab.setAttribute('aria-label','Coaching, something new');else tab.removeAttribute('aria-label');
+  }
+  function markSeen(news){
+    if(!sameAccount())return;
+    try{localStorage.setItem(seenKey,news);}catch(_){}
+    paintNews(news);
+  }
   function paintNavigation(roles){
     const tab=nav?.querySelector('[data-coach-tab]');
     const allowed=Boolean(roles&&sameAccount());
     const trainer=allowed&&Boolean(roles.trainer), client=allowed&&Boolean(roles.client);
     if(tab){
-      const active=trainer&&(coachPage||Boolean(draftId));
+      const member=trainer||client;
+      const active=member&&(coachPage||Boolean(draftId));
       const profile=nav.querySelector('a[href="settings.html"]');
-      tab.hidden=!trainer;
+      tab.hidden=!member;
       tab.href=trainer&&draftId?'coach.html?planDraft='+encodeURIComponent(draftId):'coach.html';
-      nav.toggleAttribute('data-coach-visible',trainer);
+      nav.toggleAttribute('data-coach-visible',member);
+      paintNews(client?roles.news:'');
       tab.classList.toggle('active',active);
       if(active)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');
       if(coachPage&&profile){
@@ -85,28 +106,28 @@
   }
   function rememberNavigation(roles){
     if(!sameAccount())return;
-    const summary={trainer:Boolean(roles.trainer),client:Boolean(roles.client)};
+    const summary={trainer:Boolean(roles.trainer),client:Boolean(roles.client),news:typeof roles.news==='string'?roles.news:''};
     rolesNow=summary;
-    try{sessionStorage.setItem(navKey,JSON.stringify({owner,at:Date.now(),...summary}));}catch(_){}
+    try{localStorage.setItem(navKey,JSON.stringify({owner,at:Date.now(),...summary}));}catch(_){}
     paintNavigation(summary);
     refreshAssignment();
   }
   function refreshNavigation(force=false){
     if(!sameAccount()){paintNavigation();return;}
     let saved;
-    try{saved=JSON.parse(sessionStorage.getItem(navKey)||'null');}catch(_){}
+    try{saved=JSON.parse(localStorage.getItem(navKey)||'null');}catch(_){}
     if(saved?.owner===owner&&typeof saved.trainer==='boolean'&&typeof saved.client==='boolean'){
       const ttl=saved.trainer||saved.client?45_000:12_000;
       const age=Date.now()-saved.at;
       if(age>=0&&age<ttl){
         rolesNow=saved;paintNavigation(saved);refreshAssignment();if(!force)return;
-      }else paintNavigation();
+      }else paintNavigation(saved); // Show the last known tab while checking again.
     }
     if(!navRequest)navRequest=request('navigation').then(rememberNavigation).catch(()=>{}).finally(()=>{navRequest=null;});
   }
-  window.DevFitCoach=Object.freeze({request,sameAccount,rememberNavigation,watchAssignment});
+  window.DevFitCoach=Object.freeze({request,sameAccount,rememberNavigation,watchAssignment,newsOf,seenNews,markSeen});
   if(nav&&coachPage){
-    try{const saved=JSON.parse(sessionStorage.getItem(navKey)||'null');if(saved?.owner===owner)paintNavigation(saved);}catch(_){}
+    try{const saved=JSON.parse(localStorage.getItem(navKey)||'null');if(saved?.owner===owner)paintNavigation(saved);}catch(_){}
   }
   if(nav&&!coachPage){
     refreshNavigation(performance.getEntriesByType('navigation')[0]?.type==='reload');

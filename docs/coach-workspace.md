@@ -2,11 +2,16 @@
 
 ## Pilot workflow
 
-1. Owner checks an existing email in **Admin → Trainers**, then approves it and sets 1–50 slots. For an approved trainer, change **Client slots** and choose **Save client slots**. Reopen Coach to load the updated limit. This keeps existing clients and pending invites; the role is separate from Pro and does not change any billing.
-2. The approved trainer opens **Coach** from the bottom navigation. In **Setup → Trainer profile**, save the team name and optional contact details. Malaysian WhatsApp numbers can start with `01` or `+60`. In **Clients → Invite client**, enter the client's exact DevFit sign-in email. Pending invites and cancellations are managed in Clients.
-3. The invited client signs into their own account and opens **My Trainer** from the bottom navigation. The invitation is in-app, expires after seven days, and does not send email. The client accepts; nothing is shared until they select categories and tap **Sync with trainer**.
-4. **Dashboard** reflects synced workout logs and separates logged sets, no log, a coach-assigned rest day, and unavailable/withheld data. Dates use Malaysia time and can be reviewed up to 90 days back where consent allows. **Clients** shows selected daily data and sends reviews. **Setup** publishes the selected client's weekly schedule, diet guide, calorie and macro targets, steps and sleep.
-5. **My Trainer** shows the team's contact details, latest assigned plan and recent reviews. Assigned targets and routines remain separate from the client's personal editor; the client can follow them and log in the usual tabs without replacing saved programs or logs.
+1. Owner checks an existing email in **Admin → Trainers**, then approves it and sets 1–50 slots. For an approved trainer, change **Client slots** and choose **Save client slots**. This keeps existing clients and pending invites; the role is separate from Pro and does not change any billing.
+2. The trainer opens **Coaching** from the bottom navigation. In **Clients**, add the team name, then **Invite** with the client's exact DevFit sign-in email. Pending invitations are listed there and can be cancelled.
+3. The client sees the invitation in their own **Coaching** tab (with a dot, a line on Home and an item under the bell). It expires after seven days and sends no email. **Join and share my progress** connects and shares workouts, daily food totals and check-ins from that day. **Join without sharing** only connects; sharing can be switched on later, per category.
+4. **Overview** lists every client for the last seven days and groups them: needs attention (with the reason), getting started, on track. Open a client for the day-by-day grid, one day's log, and **Send feedback**.
+5. **Plans** builds what the client follows. **Load from library** takes a program from the trainer's own saved Training programs, or a diet from their saved Nutrition plans, and spreads workouts across the week; days can be changed. **Edit** opens the normal Training or Nutrition editor on a draft. **Save to my library** keeps a client's plan as a template. Nothing reaches the client until **Send plan**.
+6. The client's **Coaching** tab shows coach feedback, today's workout and targets, the last seven days, the full plan and what the coach can see. Assigned workouts and meals also appear in Training and Nutrition, ready to log. Personal programs and logs are never replaced.
+
+## How a week is counted
+
+`coach-week.js` is the only definition and both sides use it. Workouts: days with a logged set, against planned days. Diet: calories within 10% of the target and at least 90% of the protein target. Steps and sleep: the coach's target is reached. Today stays open until it is done. Attention reasons need a plan, shared categories and days after both the plan and sharing began, so a new client is never shown as behind.
 
 ## Access and operations
 
@@ -18,4 +23,6 @@
 
 ## Release
 
-This adds an **additive** database migration; verify it and its grants before deploying the frontend. Run the DevFit reliability workflow, including the rollback-only Coach regression and simulated browser sessions with distinct test identities. For the initial production pilot, leave all trainer roles unset at release and have the owner approve only their own test account first. Use a separate consenting test account for the client-side steps. Before expanding the pilot, verify live cloud sync, trainer removal and a real phone Home Screen session, and confirm backup coverage for coaching records.
+`20270101090000_devfit_coach_overview.sql` adds one read-only function for the weekly overview. Apply it in the Supabase SQL editor before or after the app release: without it the Overview shows today's workout status only, and everything else works.
+
+Coaching uses **additive** database migrations; verify it and its grants before deploying the frontend. Run the DevFit reliability workflow, including the rollback-only Coach regression and simulated browser sessions with distinct test identities. For the initial production pilot, leave all trainer roles unset at release and have the owner approve only their own test account first. Use a separate consenting test account for the client-side steps. Before expanding the pilot, verify live cloud sync, trainer removal and a real phone Home Screen session, and confirm backup coverage for coaching records.

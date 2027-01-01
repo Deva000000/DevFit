@@ -7,7 +7,7 @@
   if(!header||!owner||!auth.getToken())return;
   const TTL=90_000,readKey='devfit_inbox_read_v1::'+owner,peekKey='devfit_inbox_peek_v1';
   const items=new Map(),seen=new Set(read(localStorage,readKey,[],Array.isArray).filter(x=>typeof x==='string').slice(-600));
-  const actions={coach:['Open My Trainer','coach.html?view=client'],billing:['View billing','settings.html#billing-history']};
+  const actions={coach:['Open Coaching','coach.html?view=client'],billing:['View billing','settings.html#billing-history']};
   const labels={payment:'Payment',coach:'Coaching',record:'Training',program:'Access'};
   const numeric=new Intl.NumberFormat('en-MY',{maximumFractionDigits:2});
   const reps=n=>numeric.format(n)+(n===1?' rep':' reps');

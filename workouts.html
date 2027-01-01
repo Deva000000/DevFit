@@ -1026,7 +1026,7 @@ function clearCurrentPlan(){
 }
 function refreshCoachTraining(){
   data=DevFitCoachPlan.draftTraining();renderPlan();loadPlanMeta();renderPlanLibrary();
-  document.getElementById('coach-native-day').value=DevFitCoachPlan.active.day;
+  DevFitCoachPlan.paintDays();
 }
 function mapCoachWorkout(template){
   const ws=template.plan?.workouts;

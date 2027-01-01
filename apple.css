@@ -359,8 +359,8 @@ html body.df-app .cr-apply{min-height:48px;border:0!important;background:var(--a
 html body.df-app .cr-apply.cr-plan{background:var(--app-field)!important;color:var(--app-ink)!important}
 
 /* ---------- Weekly review and calorie advice ---------- */
-html body.df-app button.home-review{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:60px;margin-bottom:12px;padding:12px 16px;border:0;text-align:left;color:var(--app-ink);cursor:pointer}
-html body.df-app button.home-review[hidden],.df-app .advice[hidden],.df-app [data-review-open][hidden]{display:none!important}
+html body.df-app .home-review{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:60px;margin-bottom:12px;padding:12px 16px;border:0;text-align:left;color:var(--app-ink);text-decoration:none;cursor:pointer}
+html body.df-app .home-review[hidden],.df-app .advice[hidden],.df-app [data-review-open][hidden]{display:none!important}
 .home-review strong,.home-review small{display:block}
 .home-review strong{font-size:16px}.home-review small{margin-top:2px;font-size:14px;color:var(--app-muted)}
 .home-review svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--app-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -438,3 +438,7 @@ html body.df-app .smeal-item:not(#_) .smeal-name{color:var(--app-ink)!important;
 html body.df-app .smeal-item:not(#_) .smeal-macros{color:var(--app-muted)!important}
 html body.df-app :is(#qa-save,#qa-add):not(#_){background:#2f7d4a!important;color:#fff!important}
 html[data-theme="light"] body.df-app .trust-verified:not(#_){color:#1c6b38!important}
+
+/* Something new from the coach: a dot on the Coaching tab. */
+.df-app .devfit-bottomnav > a[data-news]::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--app-action);box-shadow:0 0 0 2px var(--app-surface)}
+@media(max-width:350px){.df-app .devfit-bottomnav[data-coach-visible] > a{letter-spacing:-.035em;font-size:9.5px}}

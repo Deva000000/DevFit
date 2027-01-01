@@ -586,6 +586,9 @@
         <p id="home-next-note"></p>
         <a class="home-primary home-next-go" id="home-next-go" href="nutrition.html"></a>
       </section>
+      <a class="card home-review" id="home-coach" href="coach.html?view=client" hidden>
+        <span><strong id="home-coach-title"></strong><small id="home-coach-note"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
       <button type="button" class="card home-review" id="home-review" onclick="openReview()" hidden>
         <span><strong id="home-review-title"></strong><small id="home-review-note"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -3111,7 +3114,17 @@ nav.devfit-tabnav{display:none!important}
 <script src="coach-plan-bridge.js"></script>
 <script src="coach-api.js"></script>
 <script>
-window.DevFitCoach?.watchAssignment(connection=>{homeCoachConnection=connection;renderTodayOverview();});
+// One line on Home while something from the coach is unread. Coaching clears it.
+function renderHomeCoach(connection,invites){
+  const coach=window.DevFitCoach,news=connection?coach.newsOf(connection):'',note=connection?.reviews?.[0];
+  const unread=Boolean(news&&news!=='0|'&&news!==coach.seenNews()),invite=!connection&&invites[0];
+  document.getElementById('home-coach').hidden=!unread&&!invite;
+  if(!unread&&!invite)return;
+  const said=note&&coach.seenNews().split('|')[1]!==note.created_at;
+  document.getElementById('home-coach-title').textContent=invite?invite.team+' wants to coach you':said?'New feedback from your coach':'Your coach updated your plan';
+  document.getElementById('home-coach-note').textContent=invite?'See what they can follow, then join':said?(note.note.length>90?note.note.slice(0,88).trim()+'…':note.note):'See your training and diet';
+}
+window.DevFitCoach?.watchAssignment((connection,invites=[])=>{homeCoachConnection=connection;renderTodayOverview();renderHomeCoach(connection,invites);});
 </script>
 <script src="devfit-pdf.js"></script>
 <script src="notifications.js"></script>

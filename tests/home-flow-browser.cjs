@@ -190,11 +190,21 @@ async function screen(page,selector){ await page.locator(selector).waitFor({stat
     const coaching=await fixture({returning:true,coachRoles:{trainer:true,client:true}});
     await coaching.page.locator('.devfit-bottomnav a[href="settings.html"]').click();
     await screen(coaching.page,'#profile-coaching');
-    assert.deepEqual(await coaching.page.locator('#profile-coaching a:visible').allTextContents(),['My Trainer']);
+    assert.deepEqual(await coaching.page.locator('#profile-coaching a:visible').allTextContents(),['My trainer']);
     assert.equal(await coaching.page.locator('.devfit-bottomnav a:visible').count(),6);
     assert.equal(await coaching.page.locator('.devfit-bottomnav [data-coach-tab]').isVisible(),true);
     assert.deepEqual(coaching.errors,[]);
     await coaching.context.close();
+
+    // A client gets the same Coaching tab as soon as they are connected.
+    const member=await fixture({returning:true,coachRoles:{trainer:false,client:true,news:'1|2026-12-30T01:00:00Z',
+      connection:{id:'c3c5014a-de80-48c4-8809-333f3accd6ae',team:'Team',revision:1,reviews:[{day:'2026-12-30',note:'Good week',created_at:'2026-12-30T01:00:00Z'}]}}});
+    await screen(member.page,'.devfit-bottomnav [data-coach-tab]');
+    assert.equal(await member.page.locator('.devfit-bottomnav [data-coach-tab][data-news]').count(),1);
+    await screen(member.page,'#home-coach');
+    assert.equal(await member.page.locator('#home-coach-note').textContent(),'Good week');
+    assert.deepEqual(member.errors,[]);
+    await member.context.close();
 
     const guided=await fixture();
     await guided.page.locator('#onb-name').fill('Maya');

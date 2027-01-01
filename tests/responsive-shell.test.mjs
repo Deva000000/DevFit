@@ -17,7 +17,7 @@ test('five tabs are always present and Coaching is hidden until role resolution'
     const active=filename==='coach.html'?'settings.html':filename;
     assert.ok(navs[0][1].includes('href="' + active + '" class="active" aria-current="page"'));
   }
-  assert.match(source('coach-api.js'),/tab\.hidden=!trainer/);
+  assert.match(source('coach-api.js'),/tab\.hidden=!member/);
   assert.doesNotMatch(source('app-ui.js'),/dock-lens|devfit_dock_motion|\.animate\(/);
 });
 

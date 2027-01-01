@@ -1176,13 +1176,16 @@ html[data-theme="light"] .df-inbox .df-pr-score{color:#a71921}
 [data-coach-draft] [data-reorder-kind="workout"],[data-coach-draft] #add-workout-btn[hidden],
 [data-coach-draft="unavailable"] #view-plan,[data-coach-draft="unavailable"] .diet-slicer,
 [data-coach-draft="unavailable"] .diet-pane{display:none!important}
-.coach-native-banner{margin:12px 0}
-.coach-native-banner h2{font-size:clamp(18px,3vw,24px);margin:0;overflow-wrap:anywhere}
-.coach-native-banner p{margin:6px 0;font-size:14px}
-.coach-native-banner label,.coach-native-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:14px}
-.coach-native-banner select{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:6px 9px}
-.coach-native-banner select option{color:#18161d;background:#fff}
-.coach-native-back{color:inherit;text-underline-offset:3px;font-weight:700}
+.coach-native-banner{margin:0 0 12px}
+.coach-native-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.coach-native-banner h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.coach-native-banner p{margin:4px 0 0;font-size:14px;color:var(--app-muted)}
+.coach-native-banner p:empty{display:none}
+.df-app a.coach-native-back{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:8px 18px;border-radius:14px;background:var(--app-action);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.coach-native-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;padding:4px;border-radius:14px;background:var(--app-field)}
+.df-app .coach-native-days button{position:relative;min-width:0;min-height:44px;padding:0 0 6px;border:0;border-radius:11px;background:none;color:var(--app-muted);font:500 13px/1.2 var(--app-font);cursor:pointer}
+.df-app .coach-native-days button[aria-pressed="true"]{background:var(--app-surface);color:var(--app-ink);font-weight:600;box-shadow:0 1px 3px #0003}
+.coach-native-days button[data-full]::after{content:"";position:absolute;bottom:7px;left:calc(50% - 2.5px);width:5px;height:5px;border-radius:50%;background:var(--app-accent)}
 .coach-meals[hidden]{display:none!important}
 .coach-meals summary{font-weight:800;cursor:pointer;padding:4px 0;min-height:32px}
 .coach-meals p{margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}

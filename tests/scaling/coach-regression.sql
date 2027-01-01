@@ -15,6 +15,9 @@ begin
   assert not has_function_privilege('authenticated','public.devfit_coach_workspace(text,text,jsonb)','EXECUTE');
   assert not has_function_privilege('anon','public.devfit_coach_owner(text,boolean,integer)','EXECUTE');
   assert has_function_privilege('service_role','public.devfit_coach_workspace(text,text,jsonb)','EXECUTE');
+  assert has_function_privilege('service_role','public.devfit_coach_overview(text)','EXECUTE');
+  assert not has_function_privilege('anon','public.devfit_coach_overview(text)','EXECUTE');
+  assert not has_function_privilege('authenticated','public.devfit_coach_overview(text)','EXECUTE');
   insert into public.devfit_subscribers(email,name,tier,start_date,expiry) values
     (a,'A','free',null,null),(b,'B','free',null,null),(c,'Client','pro',mon,today+15),(d,'Other','free',null,null);
   assert public.devfit_coach_workspace(c,'roster','{}')->>'status'='forbidden';
@@ -69,6 +72,20 @@ begin
   v:=public.devfit_coach_workspace(c,'home','{}');
   assert v#>>'{connection,plan,steps}'='10000' and jsonb_array_length(v#>'{connection,reviews}')=1;
   assert public.devfit_coach_workspace(c,'sharing',jsonb_build_object('id',x,'workouts',true))->>'status'='ok';
+  -- The weekly overview follows the same consent as the daily view.
+  assert public.devfit_coach_overview(c)->>'status'='forbidden','Client opened a trainer overview';
+  assert public.devfit_coach_overview(b)->'clients'='[]','Overview leaked another trainer’s client';
+  v:=public.devfit_coach_overview(a);
+  assert jsonb_array_length(v->'clients')=1 and jsonb_array_length(v#>'{clients,0,days}')=7;
+  assert v#>>'{clients,0,days,6,day}'=today::text and v#>>'{clients,0,days,6,trained}'='true';
+  assert v#>'{clients,0,days,5,trained}'='null','A day before sharing started was shown';
+  assert v#>'{clients,0,days,6,kcal}'='null' and v#>'{clients,0,days,6,weight}'='null','Unshared categories were shown';
+  assert v::text not like '%Squat%' and v::text not like '%Private food name%' and v::text not like '%not shared%';
+  assert public.devfit_coach_workspace(c,'sharing',jsonb_build_object('id',x,'nutrition',true,'checkins',true))->>'status'='ok';
+  v:=public.devfit_coach_overview(a);
+  assert v#>>'{clients,0,days,6,kcal}'='123' and v#>>'{clients,0,days,6,sleep}'='7.5' and v#>'{clients,0,days,6,trained}'='null';
+  assert v#>>'{clients,0,lastReview}'=today::text and v#>>'{clients,0,plan,steps}'='10000';
+  assert public.devfit_coach_workspace(c,'sharing',jsonb_build_object('id',x,'workouts',true))->>'status'='ok';
   delete from public.devfit_data where email=c and data_type='workouts';
   assert public.devfit_coach_workspace(a,'roster','{}')#>>'{clients,0,training}'='rest';
   assert public.devfit_coach_workspace(c,'sharing',jsonb_build_object('id',x))->>'status'='ok';
@@ -82,6 +99,7 @@ begin
   assert public.devfit_coach_workspace(b,'roster','{}')->>'status'='forbidden';
   assert public.devfit_coach_workspace(c,'home','{}')->'connection'='null';
   assert exists(select 1 from public.devfit_data where email=c and data_type='progress');
+  assert public.devfit_coach_overview(a)->'clients'='[]','A disconnected client stayed on the overview';
   delete from public.devfit_subscribers where email=c;
   assert not exists(select 1 from devfit_coach_private.links where client=c),'Client deletion did not cascade';
 end $$;

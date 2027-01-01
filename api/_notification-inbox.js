@@ -106,6 +106,12 @@ export async function handleNotificationInbox(res,email,access,body){
       items.push({id:'invite:'+inv.id,kind:'coach',when:new Date(time-7*DAY).toISOString(),title:'New coach invitation',
         detail:(trim(inv.team,60)||'Your coach')+' invited you to join.',action:'coach'});
     }
+    for(const note of arr(coach?.connection?.reviews).slice(0,5)){
+      const time=Date.parse(note?.created_at);
+      if(!(time>Date.now()-14*DAY))continue;
+      items.push({id:'review:'+time,kind:'coach',when:new Date(time).toISOString(),title:'New feedback from your coach',
+        detail:'Open Coaching to read it.',action:'coach'});
+    }
     const program=reminder(access?.subscriber?.expiry,today);
     if(program)items.push(program);
   }

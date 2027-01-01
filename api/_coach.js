@@ -2,7 +2,7 @@ import {rateLimit,sbRpc,sha256Hex} from './_lib.js';
 
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const EMAIL=/^[a-z0-9.!#$%&'*+/=?^_{}|~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i;
-const reads=new Set(['home','navigation','roster','day']);
+const reads=new Set(['home','navigation','roster','day','overview']);
 const ops=new Set([...reads,'profile','invite','accept','disconnect','sharing','publish','review']);
 const messages={forbidden:403,not_found:404,invalid:400,account_unavailable:404,
   conflict:409,seat_limit:409,team_required:409,already_connected:409};
@@ -57,7 +57,9 @@ export function coachPlan(input){
       if(ex.kind==='cardio')return {kind:'cardio',name,minutes:ex.minutes==null?null:decimal(ex.minutes,1440),km:ex.km==null?null:decimal(ex.km,1000)};
       const load=ex.load;
       if(load!==null&&(typeof load!=='number'||!Number.isFinite(load)||load<0||load>1500||Math.round(load*100)/100!==load))throw Error('invalid');
-      return {name,sets:integer(ex.sets,1,30),reps:integer(ex.reps,1,1000),load};
+      const sets=integer(ex.sets,1,30),reps=integer(ex.reps,1,1000);
+      // An optional upper rep count keeps ranges such as 8–12.
+      return {name,sets,reps,...(ex.repsMax==null?{}:{repsMax:integer(ex.repsMax,reps,1000)}),load};
     })};
   });
   const plan={schedule,nutrition:{kcal:target(n.kcal,1,15000),protein:target(n.protein,0,2000),carbs:target(n.carbs,0,3000),fat:target(n.fat,0,1500),
@@ -80,7 +82,7 @@ export function coachPlan(input){
 
 function args(op,b){
   switch(op){
-    case 'home':case 'navigation': return {};
+    case 'home':case 'navigation':case 'overview': return {};
     case 'roster': return b.day===undefined?{}:{day:date(b.day)};
     case 'day': return b.day===undefined?{id:id(b.id)}:{id:id(b.id),day:date(b.day)};
     case 'profile': {
@@ -109,6 +111,8 @@ function send(res,result) {
   res.status(200).json(data);
 }
 
+export const coachNews=link=>(Number(link.revision)||0)+'|'+(link.reviews?.[0]?.created_at||'');
+
 export async function handleCoach(res,actor,body) {
   const op=body.action;
   let values;
@@ -127,9 +131,17 @@ export async function handleCoach(res,actor,body) {
     values.contactEmail??=current.trainer.contactEmail||'';
     values.phone??=current.trainer.phone||'';
   }
+  if(op==='overview'){
+    // Null means the weekly migration is not installed yet: the roster still works.
+    const week=await sbRpc('devfit_coach_overview',{p_actor:actor});
+    send(res,week||{status:'ok',clients:null});return;
+  }
   const result=await sbRpc('devfit_coach_workspace',{p_actor:actor,p_op:op==='navigation'?'home':op,p_args:values});
   if(op==='navigation'&&result?.status==='ok'){
-    send(res,{status:'ok',trainer:Boolean(result.trainer),client:Boolean(result.connection||result.invites?.length)});return;
+    // `news` is an opaque marker that changes with a new invite, plan or review.
+    const link=result.connection;
+    send(res,{status:'ok',trainer:Boolean(result.trainer),client:Boolean(link||result.invites?.length),
+      news:link?coachNews(link):result.invites?.length?'invite':''});return;
   }
   // Contact values are private profile settings, not client-facing account data.
   if(op==='home'&&result?.status==='ok'){

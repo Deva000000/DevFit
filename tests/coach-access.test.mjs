@@ -42,17 +42,17 @@ test('unsigned, invalid, and owner-only coaching requests are rejected before th
     assert.equal(calls,0);
   }finally{globalThis.fetch=saved;}
 });
-test('navigation sends only the signed account’s two role flags, not plans, names, or invitations',async()=>{
+test('navigation sends only the signed account’s two role flags and a change marker, not plans, names, or invitations',async()=>{
   const saved=fetch;
   globalThis.fetch=async(u,o)=>{
     assert.match(String(u),/\/devfit_coach_workspace$/);
     assert.deepEqual(JSON.parse(o.body),{p_actor:client,p_op:'home',p_args:{}});
-    return mock({status:'ok',trainer:{team:'Private team'},connection:{plan:{private:true}},invites:[{id:validId}]});
+    return mock({status:'ok',trainer:{team:'Private team'},connection:{plan:{private:true},revision:4,reviews:[{note:'Private note',created_at:'2026-12-30T01:00:00Z'}]},invites:[{id:validId}]});
   };
   try{
     const r=res();await data(request({op:'coach',action:'navigation',actor:'someone-else@example.invalid'}),r);
     assert.equal(r.code,200);
-    assert.deepEqual(r.body,{trainer:true,client:true});
+    assert.deepEqual(r.body,{trainer:true,client:true,news:'4|2026-12-30T01:00:00Z'});
     assert.match(r.headers['Cache-Control'],/no-store/);
   }finally{globalThis.fetch=saved;}
 });
@@ -145,4 +145,27 @@ test('profile save passes canonical phone to the database and invalid inputs hav
     }
     const r=res();await data(request(profile),r);assert.equal(r.code,200);assert.equal(writes,1);
   }finally{globalThis.fetch=saved;}
+});
+
+test('weekly overview uses the signed trainer and stays usable before its migration is installed',async()=>{
+  const saved=fetch;let installed=false;
+  globalThis.fetch=async(u,o)=>{
+    assert.match(String(u),/\/devfit_coach_overview$/);
+    assert.deepEqual(JSON.parse(o.body),{p_actor:client});
+    return installed?mock({status:'ok',today:'2026-12-30',clients:[{id:validId}]}):new Response('{}',{status:404});
+  };
+  try{
+    let r=res();await data(request({op:'coach',action:'overview',actor:'someone-else@example.invalid'}),r);
+    assert.equal(r.code,200);assert.deepEqual(r.body,{clients:null});
+    installed=true;r=res();await data(request({op:'coach',action:'overview'}),r);
+    assert.deepEqual(r.body,{today:'2026-12-30',clients:[{id:validId}]});
+  }finally{globalThis.fetch=saved;}
+});
+
+test('rep ranges survive a coach plan, and a backwards range is rejected',()=>{
+  const plan=top=>({schedule:Array.from({length:7},(_,i)=>({name:'A',exercises:i?[]:[{name:'Row',sets:3,reps:8,repsMax:top,load:null}]})),
+    nutrition:{kcal:null,protein:null,carbs:null,fat:null,guide:''},steps:null,sleepMinutes:null,workoutNotes:''});
+  assert.equal(coachPlan(plan(12)).schedule[0].exercises[0].repsMax,12);
+  assert.equal('repsMax' in coachPlan(plan(null)).schedule[0].exercises[0],false);
+  assert.throws(()=>coachPlan(plan(6)),/invalid/);
 });

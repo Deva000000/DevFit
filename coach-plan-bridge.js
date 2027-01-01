@@ -9,6 +9,8 @@
   const requested=params.has('coachDraft'),id=params.get('coachDraft');
   const clone=v=>JSON.parse(JSON.stringify(v));
   const num=v=>v===''||v==null?null:Number(v);
+  // Keeps a rep range only when it really is one.
+  const top=e=>{const low=num(e?.tReps),high=num(e?.tRepsMax);return Number.isInteger(high)&&high>low&&high<=1000?{repsMax:high}:{};};
   const macros={cal:'kcal',p:'protein',c:'carbs',f:'fat'};
   const safeOwner=()=>Boolean(owner&&auth()===owner&&window.DevFitAuth?.getToken());
   function read(link){
@@ -37,7 +39,7 @@
     if(!day?.name&&!day?.exercises?.length)return null;
     return {id:tag,name:day.name||'Coach workout',exercises:(day.exercises||[]).map((e,i)=>({
       id:tag+'-'+i,name:e.name,type:e.kind==='cardio'?'cardio':'strength',
-      tSets:e.sets??'',tReps:e.reps??'',tMin:e.minutes??'',tKm:e.km??'',tLoad:e.load??''
+      tSets:e.sets??'',tReps:e.reps??'',...(e.repsMax?{tRepsMax:e.repsMax}:{}),tMin:e.minutes??'',tKm:e.km??'',tLoad:e.load??''
     }))};
   }
   function draftTraining(){
@@ -51,9 +53,9 @@
     active.plan.schedule[active.day]={name:(w?.name||'').trim(),exercises:(w?.exercises||[]).map(e=>
       e.type==='cardio'
         ?{kind:'cardio',name:e.name.trim(),minutes:num(e.tMin),km:num(e.tKm)}
-        :{name:e.name.trim(),sets:num(e.tSets),reps:num(e.tReps),load:num(e.tLoad)})};
+        :{name:e.name.trim(),sets:num(e.tSets),reps:num(e.tReps),...top(e),load:num(e.tLoad)})};
     active.plan.workoutNotes=data.plan.notes||'';
-    store(active);
+    store(active);paintDays();
   }
   function mapLibraryPlan(plan,assignments){
     const workouts=plan?.workouts;
@@ -73,7 +75,7 @@
         const name=text(e?.name,80);
         return e?.type==='cardio'
           ?{kind:'cardio',name,minutes:value(e.tMin,0,1440),km:value(e.tKm,0,1000)}
-          :{name,sets:value(e?.tSets,1,30,true),reps:value(e?.tReps,1,1000,true),load:value(e?.tLoad,0,1500)};
+          :{name,sets:value(e?.tSets,1,30,true),reps:value(e?.tReps,1,1000,true),...top(e),load:value(e?.tLoad,0,1500)};
       })};
     });
     return {schedule,workoutNotes:String(plan.notes??'').slice(0,1800)};
@@ -84,6 +86,18 @@
     active.plan={...old,...mapLibraryPlan(plan,assignments)};active.day=assignments[0];
     try{store(active);}catch(e){active.plan=old;active.day=day;throw e;}
   }
+  // Any plan as a reusable Training template, without client details.
+  function templateOf(plan,name){
+    return {name,client:'',notes:plan.workoutNotes||'',workouts:plan.schedule.map((day,i)=>workout(day,'coach-template-'+i)).filter(w=>w?.exercises.length)};
+  }
+  function planMeals(meals){
+    const macro=(v,max)=>Math.min(max,Math.max(0,Math.round((Number(v)||0)*100)/100));
+    const limits={cal:20000,p:2500,c:3500,f:2000},pick=o=>Object.fromEntries(Object.entries(limits).map(([k,max])=>[k,macro(o?.[k],max)]));
+    return meals.map(m=>({name:String(m.name||'Meal').trim().slice(0,60)||'Meal',items:m.items.map(it=>({
+      name:String(it.name||'Food').trim().slice(0,150)||'Food',brand:String(it.brand||'').trim().slice(0,100),
+      grams:Number(it.grams)>0?macro(it.grams,10000):null,base:it.base?pick(it.base):null,...pick(it)}))}));
+  }
+  const diaryMeals=meals=>editableMeals((meals||[]).filter(m=>m.items.length));
   function snapshotTraining(){
     if(!active||!safeOwner())throw Error('This draft isn’t available.');
     return {name:'',client:'',notes:active.plan.workoutNotes||'',workouts:active.plan.schedule
@@ -116,34 +130,48 @@
   function mount(kind,onSwitchDay){
     if(!requested)return null;
     const el=document.createElement('section');el.className='card coach-native-banner';el.id='coach-native-banner';
+    const head=document.createElement('div');head.className='coach-native-head';
     const title=document.createElement('h2');
-    title.textContent=active?(kind==='training'?'Workout draft':'Meal plan draft')+' · '+active.name:'Coach draft unavailable';
-    const caption=document.createElement('p');
-    caption.textContent=active?'You’re editing an unsent client plan. Your own logs and plan are separate.':'Open Coach Setup and select a client to start a draft.';
-    const status=document.createElement('p');status.setAttribute('role','status');status.id='coach-native-status';
+    title.textContent=active?active.name+(kind==='training'?' · Workouts':' · Meals'):'This draft is closed';
     const back=document.createElement('a');back.className='coach-native-back';
-    back.textContent='Back to Coach Setup';
+    back.textContent=active?'Done':'Back to Coaching';
     back.href=active?'coach.html?planDraft='+encodeURIComponent(active.id):'coach.html';
-    el.append(title,caption);
+    head.append(title,back);
+    const caption=document.createElement('p');
+    caption.textContent=active?'Your own logs stay as they are. Tap Done to check and send the plan.':'Open Coaching, then Plans, to edit a client’s plan.';
+    const status=document.createElement('p');status.setAttribute('role','status');status.id='coach-native-status';
+    el.append(head,caption);
     if(active&&kind==='training'){
-      const label=document.createElement('label');label.textContent='Workout day ';
-      const select=document.createElement('select');select.id='coach-native-day';
-      days.forEach((name,i)=>{const option=document.createElement('option');option.value=i;option.textContent=name;select.append(option);});
-      select.value=active.day;
-      select.onchange=()=>{
-        const before=active.day;
-        if(saveError){select.value=before;return;}
-        active.day=Number(select.value);
-        try{store(active);onSwitchDay();}catch(e){active.day=before;select.value=before;status.textContent='Could not switch days. Keep this tab open and retry.';}
-      };
-      label.append(select);el.append(label);
+      const row=dayRow=document.createElement('div');row.id='coach-native-days';row.className='coach-native-days';
+      row.setAttribute('role','group');row.setAttribute('aria-label','Workout day');
+      days.forEach((name,i)=>{
+        const button=document.createElement('button');button.type='button';button.textContent=name.slice(0,3);
+        button.onclick=()=>{
+          const before=active.day;
+          if(saveError||i===before)return;
+          active.day=i;
+          try{store(active);onSwitchDay();paintDays();}
+          catch(e){active.day=before;status.textContent='Could not switch days. Keep this tab open and try again.';}
+        };
+        row.append(button);
+      });
+      el.append(row);
     }
-    el.append(back,status);document.querySelector('.page .header')?.after(el);
+    el.append(status);document.querySelector('.page .header')?.after(el);
     back.addEventListener('click',e=>{if(saveError)e.preventDefault();});
-    setSaveError(saveError);
+    setSaveError(saveError);paintDays();
     return status;
   }
-  let saveError=false;
+  // Selected day, plus a mark on days that already have a workout.
+  function paintDays(){
+    dayRow?.querySelectorAll('button').forEach((button,i)=>{
+      const full=Boolean(active?.plan.schedule[i]?.exercises?.length);
+      button.setAttribute('aria-pressed',String(i===active?.day));
+      button.toggleAttribute('data-full',full);
+      button.setAttribute('aria-label',days[i]+(full?', has a workout':', rest day'));
+    });
+  }
+  let saveError=false,dayRow=null;
   function setSaveError(on){
     saveError=on;
     const status=document.getElementById('coach-native-status');
@@ -163,5 +191,5 @@
       return {...m,id,items:m.items.map((it,j)=>({...it,id:id+'-'+j,source:'coach'}))};
     });
   }
-  window.DevFitCoachPlan=Object.freeze({requested,active,read,store,clear,continueTo,draftTraining,saveTraining,draftNutrition,saveNutrition,mount,forDay,nutritionChoices,safeOwner,setSaveError,mapLibraryPlan,importLibraryPlan,snapshotTraining,clearTraining,days});
+  window.DevFitCoachPlan=Object.freeze({requested,active,read,store,clear,continueTo,draftTraining,saveTraining,draftNutrition,saveNutrition,mount,paintDays,forDay,nutritionChoices,safeOwner,setSaveError,mapLibraryPlan,importLibraryPlan,snapshotTraining,clearTraining,templateOf,planMeals,diaryMeals,days});
 })();

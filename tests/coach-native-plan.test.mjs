@@ -112,3 +112,18 @@ test('normal workout templates map to distinct weekdays and round-trip without a
   bridge.clearTraining();
   assert.equal(bridge.snapshotTraining().workouts.length,0);
 });
+
+test('a client plan becomes a reusable template and a saved diet becomes a valid plan',()=>{
+  const {bridge}=browser(new Map()),plan=sample();
+  plan.schedule[2]={name:'Pull',exercises:[{name:'Row',sets:3,reps:8,repsMax:12,load:40}]};
+  plan.workoutNotes='Warm up';
+  const template=plain(bridge.templateOf(plan,'Pull day'));
+  assert.deepEqual([template.name,template.client,template.notes,template.workouts.length],['Pull day','','Warm up',1]);
+  const back=plain(bridge.mapLibraryPlan(template,[4]));
+  assert.deepEqual(back.schedule[4].exercises,plan.schedule[2].exercises);
+  // Diary items can carry ids, sources and odd values; only bounded plan fields remain.
+  plan.nutrition.meals=plain(bridge.planMeals([{id:'m',name:' Lunch ',items:[{...food,id:'x',source:'USDA',p:'13',c:-4}]}]));
+  const sent=coachPlan(plan);
+  assert.deepEqual(sent.nutrition.meals,[{name:'Lunch',items:[{...food,c:0}]}]);
+  assert.match(plain(bridge.diaryMeals(sent.nutrition.meals))[0].items[0].id,/^planned-/);
+});

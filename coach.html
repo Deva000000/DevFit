@@ -28,6 +28,8 @@
   <script src="devfit-pdf.js" defer></script>
   <script src="notifications.js" defer></script>
   <script src="coach-plan-bridge.js" defer></script>
+  <script src="coach-week.js" defer></script>
+  <script src="starter-plans.js" defer></script>
   <script src="coach.js" defer></script>
 <link rel="stylesheet" href="apple.css">
 <link rel="stylesheet" href="launch.css">
@@ -52,14 +54,14 @@
       <a href="settings.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg><span>Profile</span></a>
     </nav>
     </div>
-    <div class="coach-context"><span id="coach-trainer-badge" class="coach-trainer-badge" hidden>Trainer</span><p id="coach-team"></p><a id="coach-client-open" href="coach.html?view=client" hidden>My Trainer</a></div>
-    <nav id="coach-tabs" aria-label="Coach workspace" hidden>
-      <button type="button" data-view="dashboard" aria-pressed="true">Activity</button>
+    <div class="coach-context"><p id="coach-team"></p><a id="coach-client-open" href="coach.html?view=client" hidden>My trainer</a></div>
+    <nav id="coach-tabs" aria-label="Coaching sections" hidden>
+      <button type="button" data-view="dashboard" aria-pressed="true">Overview</button>
       <button type="button" data-view="clients" aria-pressed="false">Clients</button>
       <button type="button" data-view="setup" aria-pressed="false">Plans</button>
     </nav>
-    <p id="coach-status" role="status" aria-live="polite">Checking your coaching access…</p>
-    <section id="coach-content" aria-label="Coaching content"></section>
+    <p id="coach-status" role="status" aria-live="polite"></p>
+    <section id="coach-content" aria-label="Coaching content"><p class="coach-muted">Loading…</p></section>
   </main>
 <div id="df-ready" hidden></div>
 <script src="app-ui.js"></script>

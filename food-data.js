@@ -156,7 +156,13 @@
   // The packaged list is large, so it loads after the page is up. A search or
   // scan made before then waits for it once.
   let loading = null;
+  const WAIT = 2500;   // a weak connection must never leave a search or scan blank
+  let limit = null;    // one wait per visit, shared by every search
   function ready() {
+    limit = limit || new Promise((done) => setTimeout(() => done(false), WAIT));
+    return Promise.race([full(), limit]);
+  }
+  function full() {
     if (root.DEVFIT_MY_FOODS) return Promise.resolve(true);
     if (!loading) loading = new Promise((done) => {
       const s = root.document.createElement('script');
@@ -167,7 +173,7 @@
     });
     return loading;
   }
-  function warm() { return ready().then((ok) => { const go = () => build(); (root.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(go); return ok; }); }
+  function warm() { return full().then((ok) => { const go = () => build(); (root.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(go); return ok; }); }
 
   // ── Reading a typed or dictated meal: "2 roti canai, 1 teh tarik" ──
   const NUMBERS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, half: 0.5,
@@ -242,7 +248,7 @@
     'nasi lemak': 'Nasi Lemak (sambal, ikan bilis, egg, peanut)', 'teh tarik': 'Teh Tarik (pulled tea, with milk & sugar)',
     teh: 'Teh (hot, with condensed milk)', kopi: 'Kopi (with condensed milk)', milo: 'Milo (hot, with powder + condensed milk)',
     'milo ais': 'Milo Ais (iced Milo)', 'teh ais': 'Teh Ais (iced milk tea)', 'teh o': 'Teh O (black tea with sugar)',
-    'teh o ais': 'Teh O Ais (iced black tea + sugar)', 'kopi o': 'Kopi O (black coffee with sugar)', telur: 'Egg (whole, boiled / half-boiled)', egg: 'Egg (whole, boiled / half-boiled)',
+    'teh o ais': 'Teh O Ais (iced black tea + sugar)', 'kopi o': 'Kopi O (black coffee + sugar)', telur: 'Egg (whole, boiled / half-boiled)', egg: 'Egg (whole, boiled / half-boiled)',
     'nasi putih': 'Steamed White Rice (nasi putih, 1 bowl)', rice: 'Steamed White Rice (nasi putih, 1 bowl)',
     'white rice': 'Steamed White Rice (nasi putih, 1 bowl)', coke: 'Coca-Cola / Coke (regular)', 'roti canai': 'Roti Canai (plain)', 'roti telur': 'Roti Canai Telur (egg)',
     satay: 'Satay Ayam (per skewer)', 'ayam goreng': 'Ayam Goreng (Malay fried chicken)', 'mee goreng': 'Mee Goreng (fried yellow noodles)',
@@ -273,6 +279,12 @@
     return Math.max(1, Math.min(5000, Math.round(one * part.qty)));
   }
 
+  // The built-in food a saved name means today, following names that were merged.
+  function current(name, brand) {
+    const all = root.DEVFIT_LOCAL_FOODS || [], n = (all.retired && all.retired[name]) || name;
+    return all.find((f) => f.name === n && (n !== name || (f.brand || '') === (brand || ''))) || null;
+  }
+
   root.DevFitFoodData = {
-    parseMeal, isMeal, usual, portionGrams, quality, fromOpenFoodFacts, trustOf, trustNote, TRUST, words, search, barcode, cleanCode, ready, warm };
+    current, parseMeal, isMeal, usual, portionGrams, quality, fromOpenFoodFacts, trustOf, trustNote, TRUST, words, search, barcode, cleanCode, ready, warm };
 })(window);

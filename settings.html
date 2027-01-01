@@ -1379,7 +1379,7 @@ const safeName = (s) => devfitSafeName(s);
 async function generateReport(range){
   if(!window.DevFitAuth || !(await DevFitAuth.requirePro())) return;
   toast('Building your account report…');
-  try { if(await DevFitAuth.exportPdf('progress_pdf',{startW:range.startW,endW:range.endW,programId:reportProgramId})) toast('Report saved'); }
+  try { if(await DevFitAuth.exportPdf('progress_pdf',{startW:range.startW,endW:range.endW,programId:reportProgramId})) toast('Report ready'); }
   catch(e){ toast(e.message||'Export failed. Please retry.',true); }
 }
 

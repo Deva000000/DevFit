@@ -183,6 +183,93 @@
     if (at(name) >= 0) return;
     F.push({ name, serving: sv[0][1], cal: Math.round(4 * p + 4 * c + 9 * f), p, c, f, servings: portions(sv), tags });
   });
+  // One food, one entry. These repeated another entry with different numbers; the
+  // old name still leads to the one that was kept, so saved foods stay correct.
+  const KEEP = {
+    'Red Snapper / Ikan Merah (steamed)': ['Red Snapper / Ikan Merah (steamed/grilled)'],
+    'Vermicelli / Bihun (cooked)': ['Bee Hoon / Rice Stick (cooked)'],
+    'Teh Tarik (pulled tea, with milk & sugar)': ['Teh Tarik (with condensed milk)'],
+    'Teh Tarik Kurang Manis (less sweet)': ['Teh Tarik (less sweet, kurang manis)'],
+    'Kopi (with condensed milk)': ['Kopi (coffee with condensed milk)'],
+    'Kopi O (black coffee + sugar)': ['Kopi O (black coffee with sugar)', 'Kopi O (black coffee)'],
+    'Milo (powder)': ['Milo (tin powder, per serving)'],
+    'Nasi Lemak (full set with egg & sambal)': ['Nasi Lemak (full set)'],
+    'Nasi Padang (rice + 3 Malay dishes)': ['Nasi Padang (full plate)', 'Nasi Padang (mixed rice plate)'],
+    'Ketupat / Nasi Impit': ['Ketupat (rice dumpling)'],
+    'Lemang (glutinous rice in bamboo)': ['Lemang (bamboo glutinous rice)'],
+    'Hokkien Mee (KL style)': ['Hokkien Mee (KL dark)', 'Hokkien Mee (KL-style, fried dark)'],
+    'Wantan Mee (dry)': ['Wantan Mee / Wonton Noodles (dry)', 'Wonton Mee (dry)'],
+    'Wantan Mee (soup)': ['Wonton Mee (soup)'],
+    'Mee Rebus (Johor-style)': ['Mee Rebus'],
+    'Bihun Sup / Rice Vermicelli Soup': ['Bihun Soup'],
+    'Bak Kut Teh (pork ribs tea)': ['Bak Kut Teh (pork rib herbal soup)'],
+    'Har Gow / Prawn Dumpling (3 pcs)': ['Har Gow (shrimp dumpling, 3 pcs)'],
+    'Siu Mai (pork & shrimp, 3 pcs)': ['Siu Mai / Shumai (3 pcs)'],
+    'Char Siu Bao (steamed BBQ pork bun)': ['Char Siu Pao / BBQ Pork Bun (steamed)'],
+    'Char Siu Bao (baked, cocktail bun)': ['Char Siu Pao (baked)'],
+    'Congee / Bubur (plain)': ['Congee / Bubur Nasi (plain)'],
+    'Thosai / Tosai (plain)': ['Tosai / Dosa (plain)'],
+    'Idli (steamed rice cake)': ['Idli (steam)'],
+    'Chapati': ['Chapati (plain)'],
+    'Banana Leaf Rice (full meal)': ['Banana Leaf Rice (full set)'],
+    'Mutton Briyani': ['Briyani Lamb / Mutton', 'Nasi Briyani Kambing'],
+    'Tandoori Chicken': ['Tandoori Chicken (half)'],
+    'Beef Rendang': ['Beef Rendang (Negeri Sembilan)'],
+    'Otak-otak (spiced fish cake in leaf)': ['Otak-Otak (grilled fish cake)', 'Otak-Otak Muar (grilled)'],
+    'Keropok Lekor (fish cracker, Terengganu)': ['Keropok Lekor (terengganu)'],
+    'Karipap Goreng (fried)': ['Curry Puff / Epok-epok'],
+    'Epok-Epok / Karipap (curry puff, baked)': ['Karipap / Curry Puff (baked)'],
+    'Apam Balik (thick peanut pancake)': ['Apam Balik (peanut)'],
+    'Kuih Ondeh-Ondeh': ['Ondeh-ondeh (pandan rice ball)', 'Ondeh Ondeh (glutinous rice ball)', 'Onde-Onde / Buah Melaka'],
+    'Kuih Seri Muka (pandan custard)': ['Kuih Seri Muka (glutinous base, pandan top)'],
+    'Indomie Mi Goreng (cooked)': ['Indomie Goreng (dry, cooked)'],
+    "Yeo's Chrysanthemum Tea": ["Yeo's Chrysanthemum Tea (300ml)"],
+    'Dutch Lady Chocolate Milk (200ml)': ['Dutch Lady Chocolate Milk'],
+    'Lor Mee / Loh Mee': ['Lor Mee (braised noodle)'],
+    'Greek Yogurt (plain)': ['Greek Yogurt (non-fat)'],
+    'Cendol (with gula melaka)': ['Cendol', 'Chendol Ais'],
+    'Ais Kacang / ABC': ['ABC / Ais Batu Campur']
+  };
+  F.retired = {};
+  Object.keys(KEEP).forEach((name) => {
+    const kept = F[at(name)]; if (!kept) return;
+    KEEP[name].forEach((old) => {
+      const i = at(old); if (i < 0) return;
+      kept.tags = [kept.tags, F[i].tags, old.replace(/[()/,]/g, ' ')].join(' ');   // the old words still find it
+      F.retired[old] = name; F.splice(i, 1);
+    });
+  });
+  // Chicken rice and tandoori were far from the official plate and from plain skinless chicken.
+  const FIX = { 'Nasi Ayam / Chicken Rice (Hainanese)': [8, 20, 5.3], 'Nasi Ayam (roasted)': [8.5, 20, 6.3], 'Tandoori Chicken': [26, 3, 6.5] };
+  Object.keys(FIX).forEach((n) => { const f = F[at(n)], [p, c, x] = FIX[n]; if (f) Object.assign(f, { p, c, f: x, cal: Math.round(4 * p + 4 * c + 9 * x) }); });
+
+  // Say "1 plate" or "1 bowl" where an entry only gave grams. The grams do not change.
+  const PORTION = [
+    [/red bull|100 plus|f&n orange/i, () => '1 can'],
+    [/yakult|vitagen/i, () => '1 bottle'],
+    [/3 tsp in milk/i, () => '1 glass'],
+    [/1\/2 cup/i, () => '1/2 cup'],
+    [/pan mee \(dry\)|dry pan mee|chee cheong fun/i, () => '1 plate'],
+    [/jjigae/i, () => '1 bowl'],
+    [/\((?:[^)]*\b)?(\d+ (?:tbsp|tsp|pcs?|slices?|sachet|bar|pack|scoop|eggs|cup|skewers?))\b/i, (m) => m[1]],
+    [/\bper (slice|pc|skewer|square)\b/i, (m) => '1 ' + (m[1] === 'pc' ? 'piece' : m[1])],
+    [/mcnuggets (\d+)pc/i, (m) => m[1] + ' pieces'],
+    [/\b\d+ ?ml\b/i, () => '1 pack'],
+    [/\b(raw|dry|dried|fresh|powder|paste|shredded)\b(?!.*\b(juice|coconut water)\b)/i, () => ''],
+    [/\b(soup|sup|soto|laksa|ramen|udon soup|congee|bubur|burbur|th'ng|tong sui|pengat|cendol|chendol|jjigae|bakso|curry noodles|ramyeon|ramyun|mee rebus|mee siam|mee udang|prawn noodle|kway chap|bak kut teh|tom kha|acai|oats?|oatmeal|granola|lor mee|taufu fa|rice bowl|ais batu|abc sirap|katsu don|unagi don|gyudon|bibimbap)\b/i, () => '1 bowl'],
+    [/\b(teh|kopi|milo|horlicks|nestlo|bandung|air|limau ais|lemon tea|cham|cincau ais|juice|coffee|latte|frappuccino|milk tea|bubble tea|boba|shake|smoothie|sirap|cordial|soya bean drink|rootbeer|squeeze|passionfruit|brown sugar)\b/i, (m, f) => f.serving >= 190 ? (/tealive|chatime|gong cha|koi|xing fu|tiger sugar|boost|starbucks|pearls|boba|bubble/i.test(f.name + f.brand) ? '1 cup' : '1 glass') : null],
+    [/\b(burger|mcmuffin|sandwich|whopper|royale|filet-o-fish|mcdeluxe|zinger|subway|quarter pounder)\b/i, (m, f) => f.serving > 90 ? '1 whole' : null],
+    [/\b(nasi|rice|mee|mi|kuey teow|kway teow|bee hoon|bihun|pasta|carbonara|lasagne|pad thai|hor fun|cheong fun|noodle|yaki udon|udon stir fry|spaghetti|penne|briyani|rojak|pasembur|gado|salad|breakfast|lontong|pecel|yong tau foo|tteokbokki|hotcakes|pancake stack|okonomiyaki|mee kolok|laksam)\b/i, (m, f) => f.serving >= 150 ? '1 plate' : null],
+    [/\b(roti|tosai|thosai|idli|chapati|paratha|murtabak|kuih|dodol|wajik|apam|lemang|pulut panggang|pisang goreng|cekodok|epok|karipap|begedil|cucur|vadai|drumstick|wing|waffle|corn dog|egg pudding|protein bar|quest|grenade|layered protein|apple pie|hash brown|cone|sundae|coney|crepe|onde|puteri)\b/i, (m, f) => f.serving <= 200 ? '1 piece' : null],
+    [/./, (m, f) => f.serving === 100 ? '' : '1 serving']
+  ];
+  F.forEach((f) => {
+    const list = f.servings || [], sv = f.serving;
+    if (!sv || !list.every((s) => /^\d+\s*g$/.test(s.n))) return;
+    let n = null; for (const [re, name] of PORTION) { const m = re.exec(f.name); if (m && (n = name(m, f)) !== null) break; }
+    f.servings = [{ n: n || (sv === 100 ? '100g' : sv + 'g'), g: sv }, ...(sv === 100 && !n ? [] : [{ n: '100g', g: 100 }])];
+  });
+
   // Malay names for foods already listed in English.
   const MALAY = { Mangosteen: 'manggis', Pineapple: 'nenas nanas', 'Dragon Fruit': 'buah naga', Snail: 'siput' };
   Object.keys(MALAY).forEach((k) => F.forEach((x) => { if (x.name.startsWith(k)) x.tags = (x.tags || '') + ' ' + MALAY[k]; }));

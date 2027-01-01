@@ -103,6 +103,7 @@
   }
 </style>
 <script src="pdf-loader.js"></script>
+<script src="devfit-pdf.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -787,7 +788,7 @@ function openInvoice(email){
   rebuildInvoice();
 }
 
-function downloadInvoice(){ if(invBuilt){ invBuilt.doc.save(invBuilt.filename); } }
+function downloadInvoice(){ if(invBuilt){ devfitSavePdf(invBuilt.doc,invBuilt.filename); } }
 async function shareInvoice(){
   if(!invBuilt) return;
   try{
@@ -797,7 +798,7 @@ async function shareInvoice(){
     if(navigator.canShare && navigator.canShare({ files:[file] })){
       await navigator.share({ files:[file], title:'DevFit Invoice', text:text });
     } else {
-      invBuilt.doc.save(invBuilt.filename);
+      devfitSavePdf(invBuilt.doc,invBuilt.filename);
       msg($('inv-msg'), 'Direct file-share isn’t supported on this device — the invoice downloaded instead. Attach it in WhatsApp/email.', true);
     }
   }catch(e){ if(e && e.name!=='AbortError') msg($('inv-msg'), 'Share failed: '+(e.message||e), false); }
@@ -975,7 +976,7 @@ async function refreshStripeOrders(){
     }
     if(p.status==='paid'){
       var button=document.createElement('button');button.textContent='Download verified invoice';
-      button.onclick=async function(){button.disabled=true;try{var result=await call('stripeInvoice',{id:p.id});if(result.status!==200)throw Error('Invoice unavailable');var bytes=Uint8Array.from(atob(result.data.pdf),function(c){return c.charCodeAt(0)});var url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));var a=document.createElement('a');a.href=url;a.download=result.data.filename;a.click();setTimeout(function(){URL.revokeObjectURL(url)},60000);}catch(e){alert(e.message)}finally{button.disabled=false}};
+      button.onclick=async function(){button.disabled=true;try{var result=await call('stripeInvoice',{id:p.id});if(result.status!==200)throw Error('Invoice unavailable');var bytes=Uint8Array.from(atob(result.data.pdf),function(c){return c.charCodeAt(0)});devfitDownloadBlob(new Blob([bytes],{type:'application/pdf'}),result.data.filename);}catch(e){alert(e.message)}finally{button.disabled=false}};
       row.appendChild(button);
     }
     if(['refunded','disputed'].includes(p.status)&&!p.reviewed_at){

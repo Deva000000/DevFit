@@ -3083,9 +3083,7 @@ setInterval(()=>{
   document.getElementById('ws-dl').addEventListener('click',()=>{
     document.getElementById('ws-canvas').toBlob(blob=>{
       if(!blob) return;
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a'); a.href=url; a.download=filename();
-      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      devfitDownloadBlob(blob,filename());
     },'image/png',0.95);
   });
   document.getElementById('ws-sh').addEventListener('click',()=>{
@@ -3096,9 +3094,7 @@ setInterval(()=>{
         try{ await navigator.share({files:[file],title:'DevFit · Weekly Progress',text:'DevFit · Dominance Through Discipline'}); return; }
         catch(e){ if(e.name==='AbortError') return; }
       }
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a'); a.href=url; a.download=filename();
-      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      devfitDownloadBlob(blob,filename());
     },'image/png',0.95);
   });
 })();

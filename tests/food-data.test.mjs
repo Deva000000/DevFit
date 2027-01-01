@@ -69,3 +69,22 @@ test('searching every built-in food stays instant', () => {
   for (const q of ['nasi', 'milo', 'ayam goreng', 'maggi kari', 'susu', 'roti', 'teh tarik', 'biskut', 'n', 'kopi']) D.search(q);
   assert.ok((performance.now() - start) / 10 < 60, 'average search took ' + (performance.now() - start) / 10 + ' ms');
 });
+
+test('each merged food keeps one entry, and its old name still leads to it', () => {
+  const foods = FOODS;
+  assert.ok(Object.keys(foods.retired).length > 40);
+  for (const [old, name] of Object.entries(foods.retired)) {
+    assert.equal(foods.filter((f) => f.name === name).length, 1, name);
+    assert.ok(!foods.some((f) => f.name === old), old);
+    assert.equal(D.current(old, '').name, name);
+  }
+  assert.equal(D.current('Milo Ais (iced Milo)', '').cal, 72);
+  assert.equal(D.current('My own soup', ''), null);
+});
+
+test('common meals offer a plate or bowl, not only grams', () => {
+  for (const [name, unit] of [['Char Kuey Teow', '1 plate'], ['Curry Laksa', '1 bowl'], ['Pan Mee (dry)', '1 plate'], ['Kopi Ais (iced white coffee)', '1 glass'], ['Prego Tomato Pasta Sauce (1/2 cup)', '1/2 cup']]) {
+    const f = FOODS.find((x) => x.name === name);
+    assert.equal(f.servings[0].n, unit, name); assert.equal(f.servings[0].g, f.serving);
+  }
+});

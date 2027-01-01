@@ -1061,7 +1061,7 @@ document.getElementById('share-plan-btn').addEventListener('click',exportPlanPDF
 async function exportPlanPDF(){
   if(!window.DevFitAuth || !(await DevFitAuth.requirePro())) return;
   toast('Building your workout program…');
-  try { if(await DevFitAuth.exportPdf('workout_pdf')) toast('Workout PDF saved'); }
+  try { if(await DevFitAuth.exportPdf('workout_pdf')) toast('Workout PDF ready'); }
   catch(e){ toast(e.message||'Export failed. Please retry.'); }
 }
 
@@ -2368,7 +2368,7 @@ document.querySelectorAll('.theme-btn').forEach(btn=>{
     if(!/🔒/.test(btn.textContent)) btn.textContent = btn.textContent.trim() + ' 🔒';
   });
   const pdf = document.getElementById('share-plan-btn');
-  if(pdf){ pdf.textContent = '⤓ Share Program PDF 🔒'; pdf.style.opacity = '0.6'; }
+  if(pdf){ pdf.textContent = '⤓ Share Program PDF 🔒'; pdf.style.opacity = '0.8'; }
   // Hide compare-progress UI for free
   document.querySelectorAll('[data-pro-compare], #progress-compare, .compare-progress')
     .forEach(el => el.style.display = 'none');
@@ -2797,16 +2797,8 @@ document.getElementById('btn-download').addEventListener('click',()=>{
   const canvas=document.getElementById('export-canvas');
   canvas.toBlob(blob=>{
     if(!blob) return;
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-      const wName=currentSession?.sess?.workoutName||'workout';
-    a.href=url;
-    a.download='DevFit_'+wName.replace(/\s+/g,'_')+'_'+(currentSession.sess.date||todayStr())+'.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    toast('Saved to Downloads');
+    const wName=currentSession?.sess?.workoutName||'workout';
+    devfitDownloadBlob(blob,'DevFit_'+wName.replace(/\s+/g,'_')+'_'+(currentSession.sess.date||todayStr())+'.png');
   },'image/png',0.95);
 });
 
@@ -2824,15 +2816,7 @@ document.getElementById('btn-do-share').addEventListener('click',async()=>{
       }catch(e){if(e.name==='AbortError') return;}
     }
     // Fallback: download
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;
-    a.download='DevFit_'+wName.replace(/\s+/g,'_')+'_'+(currentSession.sess.date||todayStr())+'.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    toast('Sharing not supported — downloaded instead');
+    devfitDownloadBlob(blob,'DevFit_'+wName.replace(/\s+/g,'_')+'_'+(currentSession.sess.date||todayStr())+'.png');
   },'image/png',0.95);
 });
 

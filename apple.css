@@ -433,3 +433,8 @@ html body.df-app #serving-preview:not(#_){background:var(--app-field)!important;
 html body.df-app #serving-preview:not(#_) strong{color:var(--app-ink)!important}
 html body.df-app #serving-preview:not(#_) span{color:var(--app-positive)!important}
 html body.df-app #pr-save:not(#_){background:#2f7d4a!important;color:#fff!important}
+html body.df-app .smeal-item:not(#_){background:var(--app-raised)!important;border-color:var(--app-line)!important}
+html body.df-app .smeal-item:not(#_) .smeal-name{color:var(--app-ink)!important;font-weight:500}
+html body.df-app .smeal-item:not(#_) .smeal-macros{color:var(--app-muted)!important}
+html body.df-app :is(#qa-save,#qa-add):not(#_){background:#2f7d4a!important;color:#fff!important}
+html[data-theme="light"] body.df-app .trust-verified:not(#_){color:#1c6b38!important}

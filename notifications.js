@@ -195,9 +195,12 @@
         catch(e){if(e?.name==='AbortError')return;}
       }
       if(!same()||!dialog.open)return;
-      const url=URL.createObjectURL(image),a=el('a');
-      a.href=url;a.download=filename;a.hidden=true;document.body.append(a);
-      try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60_000);}
+      if(typeof window.devfitDownloadBlob==='function')window.devfitDownloadBlob(image,filename);
+      else{
+        const url=URL.createObjectURL(image),a=el('a');
+        a.href=url;a.download=filename;a.hidden=true;document.body.append(a);
+        try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60_000);}
+      }
       feedback.textContent='PNG download started.';
     }catch(_){feedback.textContent='Couldn’t make this card. Please try again.';}
     finally{control.disabled=false;}

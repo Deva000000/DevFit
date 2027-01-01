@@ -87,10 +87,10 @@ const SHELL_FILES = [
 const SHELL_HASHES = {
   "./login.html": "63d1442853fa0d5a8bca1e1c4aaf24fbf32bcaa3b135cd91ed0d91d8e721bd78",
   "./install.html": "78fd3e6db4de3a0cabcf53b7ee54cf187f34bf7872358bc5e2e200a22d139cc8",
-  "./index.html": "733dfeaf43a15a264048de62db35f7cd85653907192652a434f325736f14efe6",
-  "./nutrition.html": "6953e83a9908680c27b4be6ce5d75987caa641363f2587386ff5661a3d6a6f83",
-  "./workouts.html": "80e617de2e66422b62ecfce29adce0204c137df726b69e8156a4f8faeb83c15a",
-  "./settings.html": "180a6cfc7681ba7ef9b3e4c84fdb7d61a1356bffd2a89852a0d4b6245142d836",
+  "./index.html": "3967d2c5b1d25cf709be499641ea61579fbd1f414ad9c393aa9fd3166a7a359c",
+  "./nutrition.html": "e80d265cf3a3e2b3001acbb4ed7a064e3a116087fd9057bf6ce46f4504826e13",
+  "./workouts.html": "8076c25a5e92fab43c20bf35ceda448ecf3bafb8edc09bb26dbd8c7c97e16406",
+  "./settings.html": "510656e9fa276d3d8c94e7952853390b6360ac27c6ce442ab795d102d1df8afc",
   "./coach.html": "93e277562d8679d24050c4ece53cece3fd091ed97f41735511242bb9c33ab5ba",
   "./landing.html": "d994cb759499f6853bfd165786ccaf509f5aa05742febf038ea87d5413011a9f",
   "./pricing.html": "2d23c0a1935171ce4a1f820f7ef7dc97baefcc09d137c3aa67d42ed16f297817",
@@ -129,18 +129,18 @@ const SHELL_HASHES = {
   "./pwa-update.js": "02722c0c19efebc568098b0171d8683ae128ced22dcebece848099c960c75b7a",
   "./foods-local.js": "9ddc513f1293795c09e3b934cb457c19786f0525c553ae208929ec4282f5e202",
   "./foods-bulk.js": "55b2d24d2d085e4985dc004acc34f7929ddbf07f96b88f68e68cdf65b5b5909c",
-  "./foods-dishes.js": "a773c41a816d5c62fd1347b3752e5d569d008d8352a1098883c78b17dfc3c246",
+  "./foods-dishes.js": "9a0fd2dc969adf21ffc657137ad7bc284fbcd81db1ffab8a813f46846ce44f0d",
   "./foods-my.js": "60f62a5988f65229a2385c07dd1baceb7afc9834de577b52e527f9ded455c6e2",
-  "./food-data.js": "7cc012fdabfb6b1c9a679704e802f629bacbcba9bfbc9ee0d6811b2e04949b8f",
+  "./food-data.js": "6c5e4cd18780a94f4d4f8d8c0375439083afbc23a64ef25920557d306c1a5e85",
   "./scoring.js": "ad1c9ed7b72cd4c8d21b41e65bfd3edee451dcfd3ac1a94fc0cb9073f8583548",
   "./progress-model.js": "5ea50691b1dbf62cafab657074928b8d086893f919175c2a0d28ec9ca4487eb1",
   "./daily-view.js": "d8796f5dcfcb20c4214a7a83bdf932401a31dc5a6e2dee0a704a89bbd006f4f2",
   "./weekly-review.js": "c8b1909a04f08f5988218cda1ba439e5d436dbd31cc26baf3d6386352aabbb4e",
   "./report-engine.js": "bf996dac117eba05986907dab6de918e77a8b6e8d541db196a374223ff1f96b5",
-  "./devfit-pdf.js": "893107adfa0730eb3c186c8b5e157bd748d562ef38e7b8553f67ab0d8c938df9",
+  "./devfit-pdf.js": "78ec05ca5cbd718fbc9c90b008244dfbe855bdd576264f51e3504079c616553e",
   "./pdf-loader.js": "6d7b1164d8a62b72edcc35676a7aa9926befbb72b76d33fa3c69ddc76f7b7518",
   "./theme.css": "145022f77a3b65a951da548157bc60b1a9f54650294d1f4cfd766e1231d72179",
-  "./apple.css": "3fd57fac2aa7c76fa288e2853b221bc27c5202fd04077452ca75a2e7e284ccc1",
+  "./apple.css": "0fdd61cff33067bd2e6d1cf85f837c2cfa5f7d920c21137db28fea6971dbd996",
   "./app-ui.js": "693a508e088d05f266c47abebf571778574d9090c296e6f78d47cb1fc20fff8f",
   "./app-motion.css": "587513a854dd8dd88381b25c9e3fc00ef773a3cc74b30929a89a89f824240a30",
   "./app-motion.js": "60bfc67652ef0a7d7f631bc0011511ae8fa01be0a621daace8a210d0d7c0dc8d",
@@ -149,11 +149,11 @@ const SHELL_HASHES = {
   "./coach.css": "a1dbcd500cb56833f5f45974c65f8c98fd791a7671994f60a41594c103eda56f",
   "./coach-api.js": "32483c499269162c5c597d7f99a3c149d86429a6906c1ddaa6709cb8b9556a1e",
   "./coach-plan-bridge.js": "96021cccaaa6984154ba4b3c334acb30ad025e6d439e656c9d0a9c9ec4432879",
-  "./notifications.js": "66cbe90d1337d6c5f1bdd299cfa177ff89041908cee7eecf5d784012f29b0e05",
+  "./notifications.js": "6f5e5e3db00a43ed92d73a229bbe50b2e34935a94a3f4484cfa51ad4d52a85e7",
   "./coach.js": "08106b1fd0a388001182b113c60e45575ea51ba86f4efb5fc2750338a7752917",
   "./theme.js": "1801fb636e281accbbc1d9b8ee52cbca557100b63e35f6a611d5ebff12786183"
 };
-const RELEASE_ID = "0c4468fc8cc2c4ffa1d1eea3456b95e8689c626bc6105637029f086b102b1418";
+const RELEASE_ID = "6d2f0b4f15153f4e33eeeb7dd2044e16b2172aafd1d807665dcdf86fdc227680";
 // RELEASE_HASHES_END
 
 // Keep this list aligned with CSP connect-src: intercepted CDN requests are

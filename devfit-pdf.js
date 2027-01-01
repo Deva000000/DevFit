@@ -17,62 +17,66 @@ function devfitSafeName(s){
   return String(s||'').replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'');
 }
 
-// Save a jsPDF document under an exact filename.
-//   pdf      — the jsPDF instance
-//   filename — including the .pdf extension
-//   opts     — { share:true } to offer the native share sheet first on mobile
-//              (used by the workout-program export, which people send on)
-function devfitSavePdf(pdf, filename, opts){
-  opts = opts || {};
-  if(!filename) filename = 'DevFit.pdf';
-
-  let blob;
-  try{ blob = pdf.output('blob'); }
-  catch(e){ try{ pdf.save(filename); }catch(_){} return; }
-
-  // Share-first is opt-in: on desktop canShare is false so this is a no-op,
-  // and on mobile the share sheet's "Save to Files" keeps the filename intact.
-  if(opts.share){
-    try{
-      const file = new File([blob], filename, {type:'application/pdf'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){
-        navigator.share(Object.assign({files:[file], title:opts.title||filename}, opts.shareExtra||{}))
-          .catch(()=>devfitDownloadBlob(blob, filename, pdf));
-        return;
-      }
-    }catch(e){}
-  }
-
-  devfitDownloadBlob(blob, filename, pdf);
+// iPhone and iPad have no real "download" for a web app: tapping a download link
+// opens a preview of a blob: address, and sharing from that preview sends the
+// address along with the file. Nobody else can open it. So files are handed to the
+// system share sheet instead, as a file and nothing else (no title, text or link).
+function devfitDevice(){
+  const ua=navigator.userAgent||'';
+  if(/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)) return 'ios';
+  return /Android/i.test(ua)?'android':'desktop';
+}
+function devfitShareable(blob, filename){
+  try{
+    const file=new File([blob],filename,{type:blob.type||'application/pdf'});
+    return typeof navigator.share==='function'&&navigator.canShare&&navigator.canShare({files:[file]})?file:null;
+  }catch(e){ return null; }
 }
 
-function devfitDownloadBlob(blob, filename, pdfForFallback){
-  try{ if(navigator.msSaveOrOpenBlob){ navigator.msSaveOrOpenBlob(blob, filename); return; } }catch(e){}
+// Save a jsPDF document under an exact filename (including .pdf).
+function devfitSavePdf(pdf, filename){
+  if(!filename) filename='DevFit.pdf';
+  let blob;
+  try{ blob=pdf.output('blob'); }
+  catch(e){ try{ pdf.save(filename); }catch(_){} return; }
+  devfitDownloadBlob(blob, filename);
+}
 
-  try{
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;      // the whole point — this is what names the file
-    a.rel = 'noopener';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    // Revoke late: some mobile browsers finish writing the file after the click
-    // returns, and pulling the URL out from under them produces a 0-byte save.
-    setTimeout(()=>{ try{ a.remove(); URL.revokeObjectURL(url); }catch(e){} }, 6000);
-    return;
-  }catch(e){}
+// Hand any finished file to the person, the right way for their device.
+function devfitDownloadBlob(blob, filename){
+  const device=devfitDevice(), file=device==='desktop'?null:devfitShareable(blob,filename);
+  if(!file||(device==='android'&&blob.type!=='application/pdf')) return devfitSaveLink(blob,filename);
+  // Reports are made on the server, so the original tap may be too old for the
+  // phone to open its share sheet. The small "ready" sheet gives it a fresh tap.
+  const live=device==='ios'&&(!navigator.userActivation||navigator.userActivation.isActive);
+  if(!live) return devfitReadySheet(file,blob,device);
+  navigator.share({files:[file]}).catch(e=>{ if(!e||e.name!=='AbortError') devfitReadySheet(file,blob,device); });
+}
 
-  // Anchor downloads refused outright (older iOS standalone PWAs) — the share
-  // sheet is the only remaining route that preserves a filename.
-  try{
-    const file = new File([blob], filename, {type:'application/pdf'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file], title:filename}).catch(()=>{ if(pdfForFallback) pdfForFallback.save(filename); });
-      return;
-    }
-  }catch(e){}
+function devfitSaveLink(blob, filename){
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=filename; a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  // Revoke late: some browsers finish writing the file after the click returns.
+  setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); },60000);
+}
 
-  try{ if(pdfForFallback) pdfForFallback.save(filename); }catch(e){}
+function devfitReadySheet(file, blob, device){
+  const old=document.getElementById('devfit-file'); if(old) old.remove();
+  const d=document.createElement('dialog'), add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;d.appendChild(e);return e;};
+  d.id='devfit-file'; d.setAttribute('aria-labelledby','devfit-file-title');
+  const style=document.createElement('style');
+  style.textContent='#devfit-file{position:fixed;inset:auto 0 0;width:100%;max-width:480px;margin:0 auto;box-sizing:border-box;border:0;border-radius:20px 20px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));background:var(--app-surface,#1c1c21);color:var(--app-ink,#f5f5f7);font-family:inherit;text-align:center}'
+    +'#devfit-file::backdrop{background:#0009}#devfit-file .ff-title{font-size:18px;font-weight:600;margin:0 0 4px}#devfit-file .ff-name{font-size:14px;color:var(--app-muted,#a1a1aa);margin:0 0 18px;overflow-wrap:anywhere}'
+    +'#devfit-file button{display:block;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:12px;font:600 16px inherit;font-family:inherit;cursor:pointer;background:var(--app-field,#2a2a30);color:var(--app-ink,#f5f5f7)}#devfit-file .ff-main{background:#c8102e;color:#fff}';
+  d.appendChild(style);
+  add('p','ff-title','Your file is ready').id='devfit-file-title';
+  const note=add('p','ff-name',file.name);
+  const close=()=>{ d.close(); d.remove(); };
+  add('button','ff-main',device==='ios'?'Share or save':'Share').onclick=()=>navigator.share({files:[file]}).then(close,e=>{ if(!e||e.name!=='AbortError') note.textContent='Sharing did not open. Please try again.'; });
+  if(device!=='ios') add('button','ff-save','Save to phone').onclick=()=>{ devfitSaveLink(blob,file.name); close(); };
+  add('button','ff-close','Cancel').onclick=close;
+  d.addEventListener('click',e=>{ if(e.target===d){ const r=d.getBoundingClientRect(); if(e.clientY<r.top) close(); } });
+  d.querySelectorAll('button').forEach(b=>{ b.type='button'; });
+  document.body.appendChild(d); d.showModal();
 }

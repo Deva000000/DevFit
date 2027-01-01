@@ -432,3 +432,4 @@ html body.df-app #serving-grams:not(#_){color:var(--app-ink)!important}
 html body.df-app #serving-preview:not(#_){background:var(--app-field)!important;border-color:var(--app-line)!important;color:var(--app-muted)!important}
 html body.df-app #serving-preview:not(#_) strong{color:var(--app-ink)!important}
 html body.df-app #serving-preview:not(#_) span{color:var(--app-positive)!important}
+html body.df-app #pr-save:not(#_){background:#2f7d4a!important;color:#fff!important}

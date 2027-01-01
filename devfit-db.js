@@ -321,6 +321,13 @@
     });
     out.days = days;
     out._deleted = tombs;
+    // Products saved from a barcode: keep both devices'; the newer edit wins.
+    const products = Object.assign({}, los.myProducts);
+    Object.keys(win.myProducts || {}).forEach(function (code) {
+      const a = win.myProducts[code], b = products[code];
+      if (!b || num(a && a.ts) >= num(b.ts)) products[code] = a;
+    });
+    if (Object.keys(products).length) out.myProducts = products;
     return out;
   }
 

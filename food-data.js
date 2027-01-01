@@ -44,6 +44,7 @@
     verified: { label: 'Verified', note: 'Verified. From an official food database.' },
     label: { label: 'Pack label', note: 'From the pack label, added by the public. Compare it with your pack.' },
     doubt: { label: 'Check label', note: 'These numbers do not add up. Use the numbers on your pack.' },
+    mine: { label: 'My label', note: 'Numbers you entered from the pack.' },
     estimate: { label: 'Estimate', note: 'Estimate. Recipes and portions differ from stall to stall.' }
   };
   function trustOf(food) {
@@ -168,5 +169,110 @@
   }
   function warm() { return ready().then((ok) => { const go = () => build(); (root.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(go); return ok; }); }
 
-  root.DevFitFoodData = { quality, fromOpenFoodFacts, trustOf, trustNote, TRUST, words, search, barcode, cleanCode, ready, warm };
+  // ── Reading a typed or dictated meal: "2 roti canai, 1 teh tarik" ──
+  const NUMBERS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, half: 0.5,
+    satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9, sepuluh: 10, setengah: 0.5, '½': 0.5 };
+  const UNITS = {
+    piece: 'piece|pieces|pc|pcs|keping|biji|ketul', plate: 'plate|plates|pinggan', glass: 'glass|glasses|gelas',
+    cup: 'cup|cups|cawan', bowl: 'bowl|bowls|mangkuk', stick: 'stick|sticks|cucuk', slice: 'slice|slices',
+    pack: 'pack|packs|packet|packets|bungkus|sachet|sachets|paket', can: 'can|cans|tin', bottle: 'bottle|bottles|botol',
+    spoon: 'tbsp|tablespoon|tablespoons|sudu', scoop: 'scoop|scoops', serving: 'serving|servings|hidangan|portion|portions'
+  };
+  const UNIT_OF = {};
+  Object.keys(UNITS).forEach((u) => UNITS[u].split('|').forEach((w) => { UNIT_OF[w] = u; }));
+  const GRAMS = /^(\d+(?:\.\d+)?)(g|gm|gram|grams|ml)$/;
+  const count = (w) => {
+    if (NUMBERS[w] !== undefined) return NUMBERS[w];
+    const m = /^(\d+(?:\.\d+)?)x?$/.exec(w) || /^x(\d+)$/.exec(w);
+    const n = m ? Number(m[1]) : 0;
+    return n > 0 && n <= 30 ? n : null;                       // "100 plus" and "chicken 65" are names
+  };
+  const isAmount = (words, i) => {
+    const w = words[i], next = words[i + 1];
+    if (GRAMS.test(w)) return true;
+    if (/^se(pinggan|gelas|cawan|mangkuk|keping|biji|bungkus)$/.test(w)) return true;
+    if (next === undefined || /^(in|layer|up)$/.test(next) || words[i - 1] === 'in') return false;
+    if (/^\d/.test(w) && /^(g|gm|gram|grams|ml)$/.test(next)) return true;
+    return count(w) !== null;
+  };
+  function readPart(words) {
+    const part = { qty: 1, grams: 0, unit: '', counted: false };
+    let w = words.filter(Boolean);
+    while (w.length && /^(and|dan|&|with)$/.test(w[w.length - 1])) w.pop();
+    while (w.length && /^(and|dan|&)$/.test(w[0])) w.shift();
+    const takeGrams = (i) => {
+      const joined = GRAMS.exec(w[i] || '');
+      if (joined) { part.grams = Number(joined[1]); w.splice(i, 1); return true; }
+      if (/^\d+(\.\d+)?$/.test(w[i] || '') && /^(g|gm|gram|grams|ml)$/.test(w[i + 1] || '')) { part.grams = Number(w[i]); w.splice(i, 2); return true; }
+      return false;
+    };
+    if (!takeGrams(0) && !takeGrams(w.length - 1) && !takeGrams(w.length - 2) && w.length > 1) {
+      const se = /^se(pinggan|gelas|cawan|mangkuk|keping|biji|bungkus)$/.exec(w[0]);
+      if (se) { part.unit = UNIT_OF[se[1]]; part.counted = true; w.shift(); }
+      else if (count(w[0]) !== null && isAmount(w, 0)) { part.qty = count(w[0]); part.counted = true; w.shift(); }
+      else if (/^(x\d+|\d+x?)$/.test(w[w.length - 1]) && count(w[w.length - 1]) !== null && w[w.length - 2] !== 'in') { part.qty = count(w.pop()); part.counted = true; }
+    }
+    if (part.counted && w[0] === 'a' && w.length > 1) w.shift();    // "half a plate"
+    if (w.length > 1 && UNIT_OF[w[0]]) { part.unit = UNIT_OF[w.shift()]; if (w[0] === 'of') w.shift(); }
+    part.term = w.join(' ');
+    return part;
+  }
+  function parseMeal(text) {
+    const out = [];
+    String(text || '').toLowerCase().split(/[,;\n+](?![^(]*\))/).forEach((chunk) => {
+      const words = chunk.trim().split(/\s+/).filter(Boolean);
+      let from = 0;
+      for (let i = 1; i < words.length; i++) {
+        const named = words.slice(from, i).some((w) => !/^(and|dan|&|x)$/.test(w) && count(w) === null && !GRAMS.test(w) && !UNIT_OF[w]);
+        if (named && isAmount(words, i)) { out.push(words.slice(from, i)); from = i; }
+      }
+      if (words.length) out.push(words.slice(from));
+    });
+    // "nasi lemak and teh tarik" is two foods; "nasi lemak and egg" may be one.
+    return out.flatMap((words) => {
+      const joined = words.join(' ');
+      if (!/ (and|dan|&) /.test(joined) || search(readPart(words).term, 1).length) return [words];
+      return joined.split(/ (?:and|dan|&) /).map((s) => s.split(' '));
+    }).map(readPart).filter((p) => p.term);
+  }
+  const isMeal = (parts) => parts.length > 1 || (parts.length === 1 && (parts[0].counted || parts[0].grams > 0));
+
+  // What one plain word usually means when someone logs a meal.
+  const USUAL = {
+    'nasi lemak': 'Nasi Lemak (sambal, ikan bilis, egg, peanut)', 'teh tarik': 'Teh Tarik (pulled tea, with milk & sugar)',
+    teh: 'Teh (hot, with condensed milk)', kopi: 'Kopi (with condensed milk)', milo: 'Milo (hot, with powder + condensed milk)',
+    'milo ais': 'Milo Ais (iced Milo)', 'teh ais': 'Teh Ais (iced milk tea)', 'teh o': 'Teh O (black tea with sugar)',
+    'teh o ais': 'Teh O Ais (iced black tea + sugar)', 'kopi o': 'Kopi O (black coffee with sugar)', telur: 'Egg (whole, boiled / half-boiled)', egg: 'Egg (whole, boiled / half-boiled)',
+    'nasi putih': 'Steamed White Rice (nasi putih, 1 bowl)', rice: 'Steamed White Rice (nasi putih, 1 bowl)',
+    'white rice': 'Steamed White Rice (nasi putih, 1 bowl)', coke: 'Coca-Cola / Coke (regular)', 'roti canai': 'Roti Canai (plain)', 'roti telur': 'Roti Canai Telur (egg)',
+    satay: 'Satay Ayam (per skewer)', 'ayam goreng': 'Ayam Goreng (Malay fried chicken)', 'mee goreng': 'Mee Goreng (fried yellow noodles)',
+    'nasi ayam': 'Nasi Ayam (standard plate)', tosai: 'Thosai / Tosai (plain)', capati: 'Chapati', banana: 'Banana (pisang)', water: 'Water (plain)'
+  };
+  function usual(term) {
+    const key = words(term).join(' ');
+    const name = Object.keys(USUAL).find((k) => words(k).join(' ') === key);
+    if (!name) return null;
+    build();
+    const found = index.find((e) => e.food.name === USUAL[name]);
+    return found ? { ...found.food } : null;
+  }
+
+  // Grams for "2 plates" of this food, using its own serving sizes.
+  function portionGrams(food, part) {
+    if (part.grams > 0) return Math.min(5000, Math.round(part.grams));
+    const list = Array.isArray(food.servings) && food.servings.length ? food.servings : [{ n: '1 serving', g: food.sq || 100 }];
+    const named = part.unit && list.find((s) => new RegExp('\\b(' + UNITS[part.unit] + ')\\b', 'i').test(s.n));
+    const pick = named || list.find((s) => s.g === food.sq) || list.find((s) => /^1 /.test(s.n)) || list[0];
+    let one = pick.g;
+    if (/^[\d.]+\s*(g|ml)\b/i.test(pick.n)) one = food.sq || pick.g;
+    else {
+      const lead = /^(\d+)\/(\d+)|^½|^(\d+(?:\.\d+)?)/.exec(pick.n);
+      const n = !lead ? 1 : lead[1] ? lead[1] / lead[2] : lead[3] ? Number(lead[3]) : 0.5;
+      one = pick.g / n;
+    }
+    return Math.max(1, Math.min(5000, Math.round(one * part.qty)));
+  }
+
+  root.DevFitFoodData = {
+    parseMeal, isMeal, usual, portionGrams, quality, fromOpenFoodFacts, trustOf, trustNote, TRUST, words, search, barcode, cleanCode, ready, warm };
 })(window);

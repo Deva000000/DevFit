@@ -109,3 +109,13 @@ test('calendar weeks remain correct across global time zones and daylight-saving
     execFileSync(process.execPath,['-e',code],{cwd:new URL('../',import.meta.url),env:{...process.env,TZ:tz}});
   }
 });
+
+test('products saved from barcodes on two devices are both kept and the newer correction wins',()=>{
+  const {c}=context();
+  const a={...nutrition(['a']),myProducts:{111111111:{name:'Old',cal:100,ts:1},222222222:{name:'Phone only',cal:50,ts:1}}};
+  const b={...nutrition(['b']),myProducts:{111111111:{name:'Corrected',cal:120,ts:2},333333333:{name:'Laptop only',cal:70,ts:1}}};
+  for(const out of [c.DevFitDB._merge('nutrition',a,b),c.DevFitDB._merge('nutrition',b,a)]){
+    assert.deepEqual(Object.keys(out.myProducts).sort(),['111111111','222222222','333333333']);
+    assert.equal(out.myProducts[111111111].name,'Corrected');
+  }
+});

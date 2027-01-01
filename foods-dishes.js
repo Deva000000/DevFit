@@ -162,6 +162,8 @@
     ['Leng Chee Kang', 0.8, 11, 0.2, [['1 bowl', 300]], 'leng chee kang lin chi kang longan dessert'],
     // Drinks
     ['Susu Kambing (goat milk)', 3.6, 4.5, 4.1, [['1 glass', 250]], 'susu kambing goat milk'],
+    ['Teh Ais (iced milk tea)', 1.4, 12, 1.5, [['1 glass', 300]], 'teh ais iced milk tea mamak'],
+    ['Coca-Cola / Coke (regular)', 0, 10.6, 0, [['1 can', 320], ['1 glass', 250]], 'coke coca cola soft drink gas'],
     ['Air Asam Boi', 0.1, 9, 0, [['1 glass', 300]], 'air asam boi limau sour plum'],
     ['Soya Cincau', 1.8, 8.5, 1, [['1 glass', 300]], 'soya cincau michael jackson grass jelly soybean'],
     ['Teh C Peng', 1.2, 8.5, 1.2, [['1 glass', 350]], 'teh c peng ais evaporated milk iced'],

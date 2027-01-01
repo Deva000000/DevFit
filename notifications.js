@@ -104,105 +104,22 @@
       markRead([item.id]);status.textContent='Invoice downloaded.';
     }catch(e){status.textContent=e.message;}finally{c.disabled=false;}
   }
-  // Render only the information on this PR, never the account name, email, or other workouts.
-  function recordImage({exercise,metric,unit,sets},stamp){
-    const canvas=el('canvas');canvas.width=canvas.height=2160;
-    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
-    ctx.scale(2,2);
-    const accent='#ff3b43',ink='#fff',muted='#efecf0',left=64,right=1016,width=right-left;
-    const font=(size,weight=700)=>{ctx.font=weight+' '+size+'px "DM Sans", system-ui, sans-serif';};
-    const text=(s,x,y,color=ink,maxWidth)=>{
-      ctx.lineJoin='round';
-      ctx.lineWidth=Math.max(2.5,parseInt(ctx.font.match(/\d+(?=px)/)?.[0]||'24',10)*.052);
-      ctx.strokeStyle='#18151b';
-      ctx.fillStyle=color;
-      if(maxWidth){ctx.strokeText(s,x,y,maxWidth);ctx.fillText(s,x,y,maxWidth);}
-      else{ctx.strokeText(s,x,y);ctx.fillText(s,x,y);}
-    };
-
-    font(30,800);text('PERSONAL RECORD',left,100,accent);
-    ctx.textAlign='right';font(29,600);text(stamp,right,100,muted,340);
-    ctx.textAlign='left';
-
-    const name=String(exercise).replace(/\s+/g,' ').trim().slice(0,90);
-    font(86,800);
-    let titleEnd=215;
-    if(ctx.measureText(name).width<=width)text(name,left,titleEnd);
-    else {
-      font(66,800);
-      if(ctx.measureText(name).width<=width)text(name,left,titleEnd);
-      else {
-        const chars=Array.from(name);let cut=chars.length-1;
-        while(cut>1&&ctx.measureText(chars.slice(0,cut).join('')).width>width)cut--;
-        const prefix=chars.slice(0,cut).join('').trimEnd(),space=prefix.lastIndexOf(' ');
-        if(space>prefix.length/2)cut=Array.from(prefix.slice(0,space)).length;
-        text(chars.slice(0,cut).join('').trim(),left,titleEnd,ink,width);
-        text(chars.slice(cut).join('').trim(),left,titleEnd+71,ink,width);
-        titleEnd+=71;
-      }
-    }
-    font(128,800);text(recordScore({unit,metric}),left,titleEnd+170,accent,width);
-    font(33,600);text('Achieved a new personal record',left,titleEnd+231,muted);
-
-    const all=Array.isArray(sets)?sets:[];
-    const rows=all.slice(0,12);
-    const matches=s=>unit==='kg'?s.weight===metric:s.weight===0&&s.reps===metric;
-    if(rows.length&&!rows.some(matches)){
-      const record=all.find(matches);
-      if(record)rows[rows.length-1]=record;
-    }
-    if(rows.length){
-      const columns=rows.length>5?2:1;
-      const gap=30,colWidth=(width-gap*(columns-1))/columns;
-      const perColumn=Math.ceil(rows.length/columns),rowHeight=49,heading=titleEnd+294;
-      font(24,800);text('LOGGED SETS',left,heading,muted);
-      rows.forEach((s,i)=>{
-        const x=left+Math.floor(i/perColumn)*(colWidth+gap),y=heading+45+(i%perColumn)*rowHeight;
-        font(27,700);text('Set '+s.number,x,y);
-        ctx.textAlign='center';text(reps(s.reps),x+colWidth/2,y,ink,colWidth*.36);
-        ctx.textAlign='right';font(26,600);
-        text(s.weight>0?numeric.format(s.weight)+' kg':'Bodyweight',x+colWidth,y,muted,colWidth*.33);
-        ctx.textAlign='left';
-      });
-      const more=all.length-rows.length;
-      if(more>0){font(23,600);text('+ '+more+' more logged '+(more===1?'set':'sets'),left,heading+perColumn*rowHeight+36,muted);}
-    }
-
-    ctx.font='italic 800 52px Inter, system-ui, sans-serif';
-    text('DEV',left,1023);text('FIT',left+ctx.measureText('DEV').width,1023,accent);
-    ctx.textAlign='right';font(24,700);text('DOMINANCE THROUGH DISCIPLINE',right,1018,muted,570);
-    // Encode synchronously in the tap handler so native sharing retains the user gesture.
-    const mime='image/png',prefix='data:'+mime+';base64,',encoded=canvas.toDataURL(mime);
-    if(!encoded.startsWith(prefix))throw Error('Image unavailable');
-    return new Blob([Uint8Array.from(atob(encoded.slice(prefix.length)),x=>x.charCodeAt(0))],{type:mime});
-  }
+  // The studio is loaded only when someone shares from the bell. It shows this record and nothing else.
+  let studio=null;
+  const shareStudio=()=>window.DevFitShare?Promise.resolve():studio||=new Promise((done,fail)=>{
+    const s=el('script');s.src='share-card.js';s.onload=done;s.onerror=()=>{studio=null;s.remove();fail(Error('offline'));};document.head.append(s);
+  });
   async function shareRecord(item,control,feedback){
     if(!same()||control.disabled)return;
     control.disabled=true;feedback.textContent='';
     try{
-      const {exercise}=item.scorecard;
-      const slug=exercise.normalize('NFKD').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,48)||'record';
-      const date=/^\d{4}-\d{2}-\d{2}$/.test(item.when)?'_'+item.when:'';
-      const filename='DevFit_PR_'+slug+date+'.png';
-      const image=recordImage(item.scorecard,when(item.when));
-      let payload;
-      try{
-        const file=new File([image],filename,{type:image.type});
-        if(typeof navigator.share==='function'&&navigator.canShare?.({files:[file]}))payload={files:[file],title:'DevFit · '+exercise+' PR'};
-      }catch(_){}
-      if(payload){
-        try{await navigator.share(payload);return;}
-        catch(e){if(e?.name==='AbortError')return;}
-      }
-      if(!same()||!dialog.open)return;
-      if(typeof window.devfitDownloadBlob==='function')window.devfitDownloadBlob(image,filename);
-      else{
-        const url=URL.createObjectURL(image),a=el('a');
-        a.href=url;a.download=filename;a.hidden=true;document.body.append(a);
-        try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60_000);}
-      }
-      feedback.textContent='PNG download started.';
-    }catch(_){feedback.textContent='Couldn’t make this card. Please try again.';}
+      await shareStudio();if(!same()||!dialog.open)return;
+      const {exercise,metric,unit,sets}=item.scorecard,name=String(exercise).replace(/\s+/g,' ').trim().slice(0,90);
+      const best=unit==='kg'&&Array.isArray(sets)?sets.find(s=>s.weight===metric):null;
+      const slug=name.normalize('NFKD').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,48)||'record';
+      window.DevFitShare.open({name:'DevFit_PR_'+slug+(/^\d{4}-\d{2}-\d{2}$/.test(item.when)?'_'+item.when:''),free:['light','clear'],
+        title:name,hero:recordScore(item.scorecard),note:'New personal record',rows:best?[{l:'Reps',v:numeric.format(best.reps)}]:[]});
+    }catch(_){feedback.textContent='Couldn’t open the card. Check your connection and try again.';}
     finally{control.disabled=false;}
   }
   function recordCard(item){

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-Roj570gzDiuiMo6bhpS+W3t9Cpj+cA0wInExdw73sng=' 'sha256-HE2hB2DHRJTBSSAMK8/9qpgFMJ5v6sPxmG8Tg+XkXhQ=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-ULjnmeMWUcZW/4by572NWjQyl2BZRxOXEf5+q0jJ/wY=' 'sha256-HE2hB2DHRJTBSSAMK8/9qpgFMJ5v6sPxmG8Tg+XkXhQ=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <!-- Canonical-host guard: bounce legacy hosts (old Netlify 404 / stale GitHub Pages
      installs) to the live Vercel app so no client is ever stranded on an old build. -->
 <script>
@@ -223,22 +223,6 @@
   .empty-msg{text-align:center;color:#94a3b8;font-size:13px;padding:24px 12px;font-style:italic}
 
   /* SHARE MODAL */
-  .share-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;display:none;align-items:center;justify-content:center;padding:1rem;overflow:auto}
-  .share-overlay.show{display:flex}
-  .share-modal{background:#1a1a1a;border:1px solid #2a2a2a;border-top:3px solid #cc0000;border-radius:14px;padding:18px;max-width:420px;width:100%;max-height:95vh;overflow:auto}
-  .share-modal h3{font-family:'DM Sans',system-ui,sans-serif;color:#fff;font-size:15px;font-weight:800;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
-  .share-preview{background:repeating-conic-gradient(#222 0% 25%, #2a2a2a 0% 50%) 50% / 20px 20px;border-radius:10px;overflow:hidden;margin-bottom:14px}
-  .share-preview img{display:block;width:100%;height:auto}
-  .theme-picker{display:flex;gap:6px;margin-bottom:12px;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:10px;padding:4px}
-  .theme-btn{flex:1;background:transparent;border:none;color:rgba(255,255,255,0.72);font-family:'DM Sans',system-ui,sans-serif;font-size:12px;font-weight:700;padding:8px;border-radius:7px;cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:.04em}
-  .theme-btn.active{background:#cc0000;color:#fff}
-  .share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .share-actions button{padding:12px;border:none;border-radius:10px;font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;transition:all .15s}
-  .btn-share{background:#cc0000;color:#fff}
-  .btn-share:hover{background:#a30000}
-  .btn-download{background:#fff;color:#111}
-  .btn-download:hover{background:#e2e8f0}
-  .btn-close{width:100%;background:transparent;color:#888;border:1px solid #333;margin-top:8px;padding:10px;border-radius:10px;font-family:'DM Sans',system-ui,sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
 
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2f9e57;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:10000;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
@@ -438,26 +422,7 @@
   <div id="toast" class="toast"></div>
 </div>
 
-<!-- SHARE MODAL -->
-<div class="share-overlay" id="share-overlay">
-  <div class="share-modal">
-    <h3>Share workout</h3>
-    <div class="theme-picker" id="theme-picker">
-      <button class="theme-btn active" data-theme="light">Light</button>
-      <button class="theme-btn" data-theme="dark">Dark</button>
-      <button class="theme-btn" data-theme="transparent">Transparent</button>
-    </div>
-    <div class="share-preview" id="share-preview"><img id="share-preview-img" alt="Workout preview"></div>
-    <div class="share-actions">
-      <button class="btn-download" id="btn-download">Download</button>
-      <button class="btn-share"    id="btn-do-share">Share</button>
-    </div>
-    <button class="btn-close" id="btn-close-modal">Close</button>
-  </div>
-</div>
-
-<canvas id="export-canvas" width="1080" height="1080" style="display:none"></canvas>
-
+<script src="share-card.js"></script>
 <script>
 'use strict';
 
@@ -1323,165 +1288,21 @@ function activityEmoji(n){ n=(n||'').toLowerCase();
   if(/swim/.test(n))return '🏊'; if(/cycl|cycling|bike|biking|spin/.test(n))return '🚴';
   if(/row/.test(n))return '🚣'; if(/walk|hike|hiking/.test(n))return '🚶';
   if(/run|running|jog|jogging|sprint/.test(n))return '🏃'; return '🔥'; }
-function activityMET(n){ n=(n||'').toLowerCase();
-  // sports / classes
-  if(/football|soccer|rugby|hyrox|hiit|crossfit|kickbox|boxing|muay|mma|squash/.test(n))return 9.0;
-  if(/futsal|basketball|hockey|handball|circuit|bootcamp|martial/.test(n))return 8.0;
-  if(/tennis|badminton|volleyball|netball|zumba|aerobics|dance|stair/.test(n))return 6.5;
-  if(/pickleball|pickle\s?ball|cricket/.test(n))return 5.5;
-  if(/yoga|pilates/.test(n))return 3.0;
-  // endurance cardio
-  if(/swim/.test(n))return 8.3; if(/cycl|bike|spin/.test(n))return 7.5;
-  if(/run|jog|sprint/.test(n))return 9.8; if(/row/.test(n))return 7.0;
-  if(/ski|skat/.test(n))return 7.0;
-  if(/elliptical/.test(n))return 5.0; if(/walk|hike|tread|step/.test(n))return 4.3;
-  return 7.0; }
-function cardioSessionGoal(){ try{ const v=Number(localStorage.getItem('devfit_cardioSessGoal')); if(v>0) return v; }catch(e){} return 12; }
-function latestBodyweight(){
-  try{
-    const pl=JSON.parse(localStorage.getItem('progressLog2')||'{}');
-    if(pl.bw&&pl.bw.length){
-      for(let w=pl.bw.length-1;w>=0;w--){ const wk=pl.bw[w]; if(!wk) continue;
-        for(let d=wk.length-1;d>=0;d--){ const v=Number(wk[d]); if(v>0) return v; } }
-    }
-    if(pl.startWeight){ const v=Number(pl.startWeight); if(v>0) return v; }
-  }catch(e){}
-  return 70;
-}
-// Calories via MET × bodyweight(kg) × hours — the standard estimate.
-function cardioCalories(name,min){
-  const m=Number(min)||0; if(m<=0) return 0;
-  return Math.round(activityMET(name)*latestBodyweight()*(m/60));
-}
-function cardioGoalKm(){ try{ const v=Number(localStorage.getItem('devfit_cardioGoalKm')); if(v>0) return v; }catch(e){} return 30; }
-// Set of dates that have a logged cardio session.
-function cardioDatesSet(){
-  const set=new Set();
-  (data.sessions||[]).forEach(s=>{
-    const w=data.plan.workouts.find(x=>x.id===s.workoutId);
-    const has=(s.logs||[]).some(l=>{ const ex=w&&w.exercises.find(e=>e.id===l.exId);
-      return ex&&exIsCardio(ex)&&l.sets&&l.sets[0]&&((Number(l.sets[0].km)||0)>0||(Number(l.sets[0].min)||0)>0); });
-    if(has) set.add(s.date);
-  });
-  return set;
-}
-function cardioStreakDays(dateStr){
-  const set=cardioDatesSet(); if(!set.size) return 0;
-  const fmt=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  let streak=0; const d=new Date((dateStr||todayStr())+'T00:00:00');
-  while(set.has(fmt(d))){ streak++; d.setDate(d.getDate()-1); }
-  return streak;
-}
-// Total cardio km + distinct session-days in the same calendar month as dateStr.
-function cardioMonthStats(dateStr){
-  const ref=new Date((dateStr||todayStr())+'T00:00:00');
-  const y=ref.getFullYear(), mo=ref.getMonth();
-  let km=0; const days=new Set();
-  (data.sessions||[]).forEach(s=>{
-    const d=new Date(s.date+'T00:00:00'); if(d.getFullYear()!==y||d.getMonth()!==mo) return;
-    const w=data.plan.workouts.find(x=>x.id===s.workoutId);
-    let hasCardio=false;
-    (s.logs||[]).forEach(l=>{ const ex=w&&w.exercises.find(e=>e.id===l.exId);
-      if(ex&&exIsCardio(ex)){ const cs=l.sets&&l.sets[0];
-        if(cs&&((Number(cs.km)||0)>0||(Number(cs.min)||0)>0)){ km+=Number(cs.km)||0; hasCardio=true; } } });
-    if(hasCardio) days.add(s.date);
-  });
-  return {km:Math.round(km*10)/10, sessions:days.size};
-}
-// Is this distance the longest cardio run in the current calendar week?
-function isLongestThisWeek(dateStr,km){
-  if(!(km>0)) return false;
-  const ref=new Date((dateStr||todayStr())+'T00:00:00');
-  const dow=ref.getDay(); const mon=new Date(ref); mon.setDate(ref.getDate()-(dow===0?6:dow-1));
-  const sun=new Date(mon); sun.setDate(mon.getDate()+6);
-  const fmt=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const monStr=fmt(mon), sunStr=fmt(sun);
-  let maxKm=0;
-  (data.sessions||[]).forEach(s=>{ if(s.date<monStr||s.date>sunStr) return;
-    const w=data.plan.workouts.find(x=>x.id===s.workoutId);
-    (s.logs||[]).forEach(l=>{ const ex=w&&w.exercises.find(e=>e.id===l.exId);
-      if(ex&&exIsCardio(ex)&&l.sets&&l.sets[0]){ const k=Number(l.sets[0].km)||0; if(k>maxKm) maxKm=k; } }); });
-  return km>=maxKm;
-}
-
-// Sport-identity glyph for the share-card header (mirrors the in-app sport feel).
-function cardioGlyph(name){
-  const n=(name||'').toLowerCase();
-  if(/box|kickbox|muay|mma|martial|judo|karate/.test(n))return '🥊';
-  if(/football|soccer|futsal/.test(n))return '⚽';
-  if(/basketball|netball/.test(n))return '🏀';
-  if(/badminton/.test(n))return '🏸';
-  if(/tennis|squash|pickle/.test(n))return '🎾';
-  if(/volleyball/.test(n))return '🏐';
-  if(/hockey/.test(n))return '🏑';
-  if(/cricket/.test(n))return '🏏';
-  if(/rugby/.test(n))return '🏉';
-  if(/yoga|pilates/.test(n))return '🧘';
-  if(/zumba|dance|dancing|aerobic/.test(n))return '💃';
-  if(/hiit|crossfit|cross\s?fit|circuit|bootcamp|hyrox/.test(n))return '🤸';
-  if(/swim/.test(n))return '🏊';
-  if(/cycl|bike|biking|spin/.test(n))return '🚴';
-  if(/row/.test(n))return '🚣';
-  if(/hike|hiking/.test(n))return '🥾';
-  if(/walk/.test(n))return '🚶';
-  if(/run|running|jog|jogging|sprint/.test(n))return '🏃';
-  if(/ski|skat/.test(n))return '⛷';
-  return '🔥';
-}
-// Earned achievement badge for the share card — grounded in real logged effort,
-// not random. Returns {text, tone, ic}; tone ∈ DEVFIT palette ('gold'|'crimson'|'sage').
-// First match wins, prestige-ordered.
-function cardioBadge(hero, distanceMode, cals, goalPct, dateStr){
-  const km=Number(hero.km)||0, min=Number(hero.min)||0;
-  // Prestige cues first.
-  if(distanceMode && km>0 && isLongestThisWeek(dateStr,km) && cardioDatesSet().size>1)
-    return {text:'PERSONAL BEST', tone:'gold', ic:'🏆'};
-  if(goalPct>=100) return {text:'GOAL COMPLETED', tone:'gold', ic:'✓'};
-  // Distance activities → grounded in km covered.
-  if(distanceMode){
-    if(km>=10) return {text:'BEAST MODE',    tone:'crimson', ic:'🔥'};
-    if(km>=5)  return {text:'STRONG EFFORT', tone:'sage',    ic:'💪'};
-    if(km>=2)  return {text:'GREAT SESSION', tone:'sage',    ic:'✓'};
-    return {text:'SESSION LOGGED', tone:'sage', ic:'✓'};
-  }
-  // Timed sports / classes → duration, with a true high-burn-rate cue.
-  const intensity=(cals&&min>0)?cals/min:0;
-  if(intensity>=8.5 && min>=20) return {text:'HIGH INTENSITY', tone:'crimson', ic:'🔥'};
-  if(min>=60) return {text:'BEAST MODE',    tone:'crimson', ic:'🔥'};
-  if(min>=30) return {text:'STRONG EFFORT', tone:'sage',    ic:'💪'};
-  if(min>=15) return {text:'GREAT SESSION', tone:'sage',    ic:'✓'};
-  return {text:'SESSION LOGGED', tone:'sage', ic:'✓'};
-}
-
-// Per-sport accent colour for the share card's light gradient + sport-coloured
-// label/unit (gives the "aligned" GPT look). DEVFIT red is still the default.
-function sportColor(name){
-  const n=(name||'').toLowerCase();
-  if(/cycl|bike|biking|spin/.test(n)) return '#1f9d55';        // green
-  if(/football|soccer|futsal/.test(n)) return '#2f6fe0';        // blue
-  if(/badminton|tennis|squash|pickle|volleyball|table\s?tennis/.test(n)) return '#7a4fd0'; // purple
-  if(/hike|hiking|trek/.test(n)) return '#e0892b';              // orange
-  if(/walk|treadmill|step/.test(n)) return '#1f9d55';          // green
-  if(/swim/.test(n)) return '#2f8fe0';                         // blue
-  if(/basketball|netball/.test(n)) return '#e0712b';           // orange
-  return '#cc0000';                                            // run / boxing / hiit / default → brand red
-}
-// Sport-specific stats. `hero` (if set) becomes the big number (e.g. 2 GOALS,
-// 8 ROUNDS, 6 MATCHES) instead of duration; `fields` are extra optional inputs
-// shown in the logger; `tile` adds an extra share-card tile. All live on sets[0].
+// Sport-specific stats: `fields` are optional inputs in the logger and lines on
+// the share card. All live on sets[0].
 function sportStats(name){
   const n=(name||'').toLowerCase();
   if(/football|soccer|futsal/.test(n))
-    return {hero:{key:'goals',unit:'GOALS'}, fields:[{key:'goals',label:'Goals'},{key:'assists',label:'Assists'}], tile:{key:'assists',lbl:'ASSISTS',ic:'🅰️'}};
+    return {fields:[{key:'goals',label:'Goals'},{key:'assists',label:'Assists'}]};
   if(/basketball|netball/.test(n))
-    return {hero:{key:'points',unit:'POINTS'}, fields:[{key:'points',label:'Points'},{key:'assists',label:'Assists'}], tile:{key:'assists',lbl:'ASSISTS',ic:'🅰️'}};
+    return {fields:[{key:'points',label:'Points'},{key:'assists',label:'Assists'}]};
   if(/box|kickbox|muay|mma/.test(n))
-    return {hero:{key:'rounds',unit:'ROUNDS'}, fields:[{key:'rounds',label:'Rounds'}], tile:null};
+    return {fields:[{key:'rounds',label:'Rounds'}]};
   if(/badminton|tennis|squash|pickle|volleyball|table\s?tennis/.test(n))
-    return {hero:{key:'matches',unit:'MATCHES'}, fields:[{key:'matches',label:'Matches'},{key:'wins',label:'Wins'}], tile:{key:'wins',lbl:'WINS',ic:'🏆'}};
+    return {fields:[{key:'matches',label:'Matches'},{key:'wins',label:'Wins'}]};
   if(/hike|hiking|trek/.test(n))
-    return {hero:null, fields:[{key:'elev',label:'Elevation (m)'}], tile:{key:'elev',lbl:'ELEVATION (M)',ic:'⛰️'}};
-  return {hero:null, fields:[], tile:null};
+    return {fields:[{key:'elev',label:'Elevation (m)'}]};
+  return {fields:[]};
 }
 
 let calendarChosen=false,workoutSelection=0;
@@ -2294,533 +2115,58 @@ function redrawVisibleTrainingChart(){
   if(currentMode==='progress')drawProgressChart();
 }
 
-// ============ STRAVA-STYLE EXPORT ============
-let logoImg=null;
-(function preload(){
-  const im=new Image();
-  im.crossOrigin='anonymous';
-  im.onload=()=>{logoImg=im;};
-  im.onerror=()=>{logoImg=null;};
-  im.src='icon-192.png';
-})();
-
-// Preload the Inter Bold Italic wordmark font so the share card draws it correctly on first open
-(function preloadBrandFont(){
-  try{
-    if(document.fonts && document.fonts.load){
-      document.fonts.load('italic 700 75px "Inter"');
-      document.fonts.load('italic 800 75px "Inter"');
-    }
-  }catch(e){}
-})();
-
-document.getElementById('share-btn').addEventListener('click',openShareModal);
-
-let currentShareTheme = 'light'; // light | dark | transparent
-
-async function openShareModal(){
-  if(!currentSession || !currentSession.sess) return;
-  const sess=currentSession.sess;
-  const w=logWorkouts(sess.date).find(x=>x.id===sess.workoutId);
-  if(!w) return;
-  // Ensure the Inter wordmark font is ready before the first canvas draw
-  try{ await document.fonts.load('italic 700 75px "Inter"'); }catch(e){}
-  // Preload the selected card font
-  try{
-    const pref=(localStorage.getItem('devfit_shareFont')||'dmsans');
-    const faces={dmsans:'"DM Sans"',literature:'"Lora"',elegant:'"Playfair Display"',strong:'"Anton"',deco:'"Righteous"'};
-    const fc=faces[pref]||'"DM Sans"';
-    const it=(pref==='elegant')?'italic ':'';
-    await document.fonts.load(it+'700 60px '+fc); await document.fonts.load(it+'400 60px '+fc); await document.fonts.ready;
-  }catch(e){}
-  rerenderShareCard();
-  document.getElementById('share-overlay').classList.add('show');
-}
-
-function rerenderShareCard(){
-  if(!currentSession || !currentSession.sess) return;
-  const sess=currentSession.sess;
-  const w=logWorkouts(sess.date).find(x=>x.id===sess.workoutId);
-  if(!w) return;
-  const canvas=document.getElementById('export-canvas');
-  drawExportCard(canvas, w, sess, currentShareTheme);
-  const dataURL=canvas.toDataURL('image/png');
-  document.getElementById('share-preview-img').src=dataURL;
-}
-
-// Theme picker — FREE gets the plain white card only; dark + transparent are Pro.
-// The check lives INSIDE the handler on purpose: a second "gate" listener added
-// later can't reliably pre-empt this one (during the at-target phase listeners
-// fire in registration order, capture flag or not), so the guard has to be here.
-document.querySelectorAll('.theme-btn').forEach(btn=>{
-  btn.addEventListener('click',async()=>{
-    if(btn.dataset.theme !== 'light' && (!window.DevFitAuth || !(await DevFitAuth.requirePro()))) return;
-    currentShareTheme = btn.dataset.theme;
-    document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active', b===btn));
-    rerenderShareCard();
-  });
-});
-
-// Mark the Pro-only surfaces as locked for free users.
+// ============ SHARE CARD (drawn by share-card.js) ============
+document.getElementById('share-btn').addEventListener('click',()=>{const card=sessionCard();if(card)DevFitShare.open(card);});
 (function markFreeLocks(){
   if(isPro()) return;
-  document.querySelectorAll('.theme-btn').forEach(btn=>{
-    if(btn.dataset.theme === 'light') return;
-    btn.style.opacity = '0.5';
-    if(!/🔒/.test(btn.textContent)) btn.textContent = btn.textContent.trim() + ' 🔒';
-  });
   const pdf = document.getElementById('share-plan-btn');
   if(pdf){ pdf.textContent = '⤓ Share Program PDF 🔒'; pdf.style.opacity = '0.8'; }
-  // Hide compare-progress UI for free
   document.querySelectorAll('[data-pro-compare], #progress-compare, .compare-progress')
     .forEach(el => el.style.display = 'none');
 })();
-
-// MINIMAL HEVY-STYLE SHARE CARD
-// theme: 'light' (white card on transparent bg) | 'dark' (black card) | 'transparent' (no fill, just text)
-function drawExportCard(canvas, workout, session, theme){
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  theme = theme || 'light';
-
-  // Theme palette — transparent now uses pure WHITE for readability over phone wallpapers
-  const palette = {
-    light:       {bg:'#ffffff', fg:'#000000', sub:'#6b6b6b', accent:'#cc0000', divider:'rgba(0,0,0,0.08)'},
-    dark:        {bg:'#0a0a0a', fg:'#ffffff', sub:'#dcdcdc', accent:'#ff3a3a', divider:'rgba(255,255,255,0.14)'},
-    transparent: {bg:null,      fg:'#ffffff', sub:'#ffffff', accent:'#ff3a3a', divider:'rgba(255,255,255,0.18)'}
-  };
-  const p = palette[theme] || palette.light;
-
-  // Font variant from Settings — UNIFIED with the weekly & diet share cards
-  // (same faces, italic for Elegant, and per-font scale) so all 3 cards match.
-  const fontPref = (function(){
-    try { return localStorage.getItem('devfit_shareFont') || 'dmsans'; } catch(e){ return 'dmsans'; }
-  })();
-  // Instagram-style weight hierarchy: a HEAVY title, a MEDIUM exercise name,
-  // and a REGULAR body — so the title, names and stats no longer all read as
-  // one bold mass. (Anton/Righteous are single-weight display faces.)
-  const fontMap = {
-    'dmsans':     {face:'"DM Sans",system-ui,sans-serif',  bodyW:400, nameW:600, titleW:700, italic:'',        scale:1.0},
-    'literature': {face:'"Lora",Georgia,serif',            bodyW:400, nameW:500, titleW:600, italic:'',        scale:0.98},
-    'elegant':    {face:'"Playfair Display",Georgia,serif',bodyW:400, nameW:500, titleW:600, italic:'italic ', scale:1.0},
-    'strong':     {face:'"Anton",Impact,sans-serif',       bodyW:400, nameW:400, titleW:400, italic:'',        scale:0.86},
-    'deco':       {face:'"Righteous",system-ui,sans-serif',bodyW:400, nameW:400, titleW:400, italic:'',        scale:0.92}
-  };
-  const fv = fontMap[fontPref] || fontMap.dmsans;
-  const FACE = fv.face, BW = fv.bodyW, NW = fv.nameW, TW = fv.titleW, IT = fv.italic, SC = fv.scale;
-  const F = (weight,px) => IT + weight + ' ' + Math.round(px*SC) + 'px ' + FACE;
-  // measured ascent/descent so tall fonts (Anton, Playfair italic) never overlap the next line
-  const vmet = (str,px) => { const m=ctx.measureText(str); return {a:m.actualBoundingBoxAscent||px*0.72, d:m.actualBoundingBoxDescent||px*0.12}; };
-
-  // Clear (transparent) or fill background
-  ctx.clearRect(0,0,W,H);
-  if(p.bg){
-    ctx.fillStyle = p.bg;
-    roundRect(ctx, 0, 0, W, H, 0);
-    ctx.fill();
-  }
-
-  // Tighter outer padding kills the dead margin the user marked around all edges.
-  const PAD = 60;
-  const fmtNum = n => Math.round(n).toLocaleString('en-US');
-  const setLS = v => { try{ ctx.letterSpacing = v; }catch(e){} };
-
-  // ===== CARDIO CARD — dedicated layout when the session is pure cardio =====
-  const _meta = workout.exercises.map(ex=>({ex, log:session.logs.find(l=>l.exId===ex.id)})).filter(o=>o.log);
-  const _cardio = _meta.filter(o=>exIsCardio(o.ex)).map(o=>{ const cs=(o.log.sets&&o.log.sets[0])||{}; return {name:o.ex.name||'Cardio', min:Number(cs.min)||0, km:Number(cs.km)||0, raw:cs}; }).filter(c=>c.min>0||c.km>0);
-  const _strength = _meta.filter(o=>!exIsCardio(o.ex) && o.log.sets && o.log.sets.some(s=>(Number(s.reps)||0)>0||(Number(s.weight)||0)>0));
-  if(_cardio.length && !_strength.length){
-    const C = W - PAD*2;
-    const hero = _cardio.slice().sort((a,b)=>(b.km-a.km)||(b.min-a.min))[0];
-    const cat = activityCategory(hero.name);
-    // Distance card only when it's an endurance activity AND distance was logged;
-    // sports/classes (or distance activities logged without km) get the timed card.
-    const distanceMode = (cat==='distance' && hero.km>0);
-    const headerLabel = cat==='sport' ? 'SPORT SESSION' : cat==='class' ? 'TRAINING SESSION' : 'CARDIO SESSION';
-    const dim = theme==='light' ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.14)';
-    const isTrans = (theme==='transparent');
-    const glyph = cardioGlyph(hero.name);
-    const cals  = cardioCalories(hero.name, hero.min);
-    const sp    = sportStats(hero.name);
-    const acc   = sportColor(hero.name);     // per-sport accent (red by default)
-    let y = PAD + 16;
-
-    // =========================================================
-    //  CLEAN CARD — strong type, no photos. Subtle per-sport gradient.
-    // =========================================================
-
-    // ---- Light per-sport gradient wash (the "aligned" GPT look) ----
-    if(!isTrans){
-      // diagonal: clean top-left → soft sport tint toward the bottom-right
-      const g=ctx.createLinearGradient(0,0,W,H);
-      g.addColorStop(0,   acc+'00');
-      g.addColorStop(0.45,acc+(theme==='light'?'12':'1e'));
-      g.addColorStop(1,   acc+(theme==='light'?'40':'55'));
-      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-      // soft colour glow up near the hero number for extra depth
-      const rg=ctx.createRadialGradient(W*0.80,H*0.30,0, W*0.80,H*0.30, W*0.72);
-      rg.addColorStop(0, acc+(theme==='light'?'2e':'3d'));
-      rg.addColorStop(1, acc+'00');
-      ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
-    }
-
-    // ---- Header eyebrow: small sport glyph + label + sport underline ----
-    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-    ctx.font=F(TW,34); ctx.fillStyle=p.fg;
-    const gW=ctx.measureText(glyph).width+16;
-    ctx.fillText(glyph, PAD, y+31);
-    const labelX=PAD+gW;
-    setLS('3px'); ctx.font=F(TW,30); ctx.fillStyle=acc; ctx.fillText(headerLabel, labelX, y+30);
-    const lblW=ctx.measureText(headerLabel).width; setLS('0px');
-    ctx.fillStyle=acc; roundRect(ctx,labelX,y+46,Math.min(lblW,320),6,3); ctx.fill();
-    // streak chip top-right
-    const streak=cardioStreakDays(session.date);
-    if(streak>=2){
-      const bt='🔥 '+streak+'-DAY STREAK';
-      ctx.font=F(TW,26); const tw=ctx.measureText(bt).width; const bh=50, bwid=tw+46, bx=W-PAD-bwid, by=y-4;
-      ctx.fillStyle = theme==='light'?'rgba(204,0,0,0.08)':'rgba(255,58,58,0.16)';
-      roundRect(ctx,bx,by,bwid,bh,bh/2); ctx.fill();
-      ctx.strokeStyle=p.accent; ctx.lineWidth=2; roundRect(ctx,bx,by,bwid,bh,bh/2); ctx.stroke();
-      ctx.fillStyle=p.accent; ctx.textBaseline='middle'; ctx.fillText(bt,bx+23,by+bh/2+1); ctx.textBaseline='alphabetic';
-    }
-    y += 96;
-
-    // ---- Hero number: sport-signature stat (goals/rounds/matches) when present,
-    //      else distance, else duration. ----
-    const heroStat = sp.hero ? (Number(hero.raw&&hero.raw[sp.hero.key])||0) : 0;
-    let bigVal, bigUnit;
-    if(sp.hero && heroStat>0){ bigVal=String(heroStat); bigUnit=sp.hero.unit; }
-    else if(distanceMode)    { bigVal=hero.km.toFixed(1); bigUnit='KM'; }
-    else                     { bigVal=String(Math.round(hero.min)); bigUnit='MIN'; }
-    ctx.font=F(TW,205); ctx.fillStyle=p.fg;
-    const bm=vmet(bigVal,205);
-    ctx.fillText(bigVal, PAD, y+bm.a);
-    const valW=ctx.measureText(bigVal).width;
-    ctx.font=F(TW,72); ctx.fillStyle=acc; ctx.fillText(bigUnit, PAD+valW+20, y+bm.a);
-    y += bm.a + 14;
-    ctx.font=F(TW,62); ctx.fillStyle=p.fg;
-    ctx.fillText((hero.name||'Cardio').toUpperCase(), PAD, y+50);
-    y += 80;
-    // sport-coloured brand underline accent (same mark as the strength card)
-    ctx.fillStyle=acc; roundRect(ctx, PAD, y, 130, 9, 4); ctx.fill();
-    y += 9 + 40;
-
-    // ---- Divider ----
-    ctx.fillStyle=p.divider; ctx.fillRect(PAD,y,C,1); y += 46;
-
-    // ---- 3 stat tiles — sport-aware ----
-    const month=cardioMonthStats(session.date);
-    const intensity=(cals&&hero.min>0)?Math.round(cals/hero.min):0;
-    const tileVal=k=>Number(hero.raw&&hero.raw[k])||0;
-    let tiles;
-    if(distanceMode){
-      tiles=[{ic:'⏱', val:fmtDuration(hero.min), lbl:'DURATION'}];
-      const elev=tileVal('elev');
-      if(sp.tile && sp.tile.key==='elev' && elev>0) tiles.push({ic:'⛰️', val:fmtNum(elev)+' m', lbl:'ELEVATION'});
-      else tiles.push({ic:'⚡', val:cardioPace(hero.min,hero.km).replace(' /km','')||'—', lbl:'AVG PACE /KM'});
-      tiles.push({ic:'🔥', val: cals?String(cals):'—', lbl:'CALORIES'});
-    } else if(sp.hero && heroStat>0){
-      // a sport signature stat is the hero → duration moves into a tile
-      tiles=[{ic:'⏱', val:fmtDuration(hero.min), lbl:'DURATION'},{ic:'🔥', val: cals?String(cals):'—', lbl:'CALORIES'}];
-      const t2=sp.tile?tileVal(sp.tile.key):0;
-      if(sp.tile && t2>0) tiles.push({ic:sp.tile.ic, val:String(t2), lbl:sp.tile.lbl});
-      else tiles.push({ic:'📅', val:String(month.sessions), lbl:'THIS MONTH'});
-    } else {
-      tiles=[
-        {ic:'🔥', val: cals?String(cals):'—', lbl:'CALORIES'},
-        {ic:'⚡', val: intensity?String(intensity):'—', lbl:'KCAL / MIN'},
-        {ic:'📅', val: String(month.sessions), lbl:'THIS MONTH'}
-      ];
-    }
-    const colW=C/tiles.length;
-    tiles.forEach((t,i)=>{
-      const cx=PAD+colW*i+colW/2;
-      if(i>0){ ctx.fillStyle=p.divider; ctx.fillRect(PAD+colW*i, y+6, 1, 100); }
-      ctx.textAlign='center';
-      ctx.font=F(TW,42); ctx.fillStyle=acc; ctx.fillText(t.ic, cx, y+46);
-      ctx.font=F(TW,56); ctx.fillStyle=p.fg; ctx.fillText(t.val, cx, y+106);
-      setLS('1px'); ctx.font=F(BW,23); ctx.fillStyle=p.sub; ctx.fillText(t.lbl, cx, y+140); setLS('0px');
-    });
-    ctx.textAlign='left';
-    y += 180;
-
-    // ---- Monthly goal — sleek gradient bar ----
-    let goalLbl, pct, rightTxt;
-    if(distanceMode){
-      const goal=cardioGoalKm();
-      pct=Math.max(0,Math.min(100,Math.round((month.km/goal)*100)));
-      goalLbl='MONTHLY CARDIO GOAL'; rightTxt=month.km.toFixed(1)+' / '+goal+' KM';
-    } else {
-      const goal=cardioSessionGoal();
-      pct=Math.max(0,Math.min(100,Math.round((month.sessions/goal)*100)));
-      goalLbl='MONTHLY SESSIONS'; rightTxt=month.sessions+' / '+goal+' sessions';
-    }
-    setLS('2px'); ctx.font=F(BW,26); ctx.fillStyle=p.sub; ctx.fillText(goalLbl, PAD, y+22); setLS('0px');
-    ctx.textAlign='right'; ctx.font=F(BW,28); ctx.fillStyle=p.fg; ctx.fillText(rightTxt, W-PAD, y+22); ctx.textAlign='left';
-    y += 52;
-    const trH=24, trR=trH/2;
-    ctx.fillStyle=dim; roundRect(ctx, PAD, y, C, trH, trR); ctx.fill();
-    const grad=ctx.createLinearGradient(PAD,0,PAD+C,0);
-    grad.addColorStop(0,acc); grad.addColorStop(1,acc+'b3');
-    ctx.fillStyle=grad; roundRect(ctx, PAD, y, Math.max(trH, C*(pct/100)), trH, trR); ctx.fill();
-    y += trH + 8;
-
-    // ---- Earned achievement badge (centred between bar and footer) ----
-    const badge=cardioBadge(hero, distanceMode, cals, pct, session.date);
-    const toneMap={
-      gold:    {fg:'#c6902f', bgL:'rgba(198,144,47,0.12)', bgD:'rgba(198,144,47,0.20)'},
-      crimson: {fg:p.accent,  bgL:'rgba(204,0,0,0.10)',     bgD:'rgba(255,58,58,0.18)'},
-      sage:    {fg:'#2f9e57', bgL:'rgba(47,158,87,0.12)',   bgD:'rgba(47,158,87,0.20)'}
-    };
-    const tn=toneMap[badge.tone]||toneMap.sage;
-    const badgeTxt=badge.ic+'  '+badge.text;
-    const footerY = H - PAD - 6;
-    setLS('2px'); ctx.font=F(TW,40);
-    const btW=ctx.measureText(badgeTxt).width;
-    const padX=46, bH=92, bW=btW+padX*2;
-    const gapTop=y, gapBot=footerY-70;
-    const bY=Math.max(gapTop, gapTop+(gapBot-gapTop-bH)/2);
-    const bX=(W-bW)/2;
-    ctx.fillStyle=(theme==='light')?tn.bgL:tn.bgD;
-    roundRect(ctx,bX,bY,bW,bH,bH/2); ctx.fill();
-    ctx.strokeStyle=tn.fg; ctx.lineWidth=2.5; roundRect(ctx,bX,bY,bW,bH,bH/2); ctx.stroke();
-    ctx.fillStyle=tn.fg; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(badgeTxt, W/2, bY+bH/2+1);
-    ctx.textAlign='left'; ctx.textBaseline='alphabetic'; setLS('0px');
-
-    // ---- Footer: DEVFIT wordmark + @handle ----
-    const fy = footerY;
-    ctx.textBaseline='alphabetic'; ctx.textAlign='left';
-    ctx.font='italic 700 68px "Inter", system-ui, sans-serif';
-    const devColor=(theme==='transparent')?'#ffffff':p.fg;
-    const dW=ctx.measureText('DEV').width;
-    ctx.fillStyle=devColor; ctx.fillText('DEV', PAD, fy);
-    ctx.fillStyle=p.accent; ctx.fillText('FIT', PAD+dW, fy);
-    ctx.textAlign='right'; ctx.font=F(BW,36); ctx.fillStyle=p.sub;
-    let handle='';
-    try{ const cn=(localStorage.getItem('devfit_displayName')||'').trim();
-      if(cn) handle='@'+cn.replace(/^@+/,'');
-    }catch(e){}
-    ctx.fillText(handle, W-PAD, fy);
-    return;
-  }
-
-  // ---- Compute exercise lines + totals (Exercises / Sets / Volume / Distance) ----
-  const lines = [];
-  let totalEx = 0, totalSets = 0, totalVolume = 0, totalDist = 0;
-  workout.exercises.forEach(ex => {
-    const log = session.logs.find(l => l.exId === ex.id);
-    if(!log) return;
-
-    // Cardio: duration + distance (+ pace)
-    if(exIsCardio(ex)){
-      const cs = (log.sets && log.sets[0]) || {};
-      const min = Number(cs.min)||0, km = Number(cs.km)||0;
-      if(min<=0 && km<=0) return;
-      totalEx++;
-      totalDist += km;
-      const parts = [];
-      if(min>0) parts.push(min + ' min');
-      if(km>0)  parts.push(km + ' km');
-      const pace = cardioPace(min,km);
-      if(pace) parts.push(pace.replace(' /km','/km'));
-      lines.push({name: ex.name || 'Cardio', summary: parts.join(' · ')});
-      return;
-    }
-
-    // Strength
-    const validSets = log.sets.filter(s => (Number(s.reps)||0)>0 || (Number(s.weight)||0)>0);
-    if(!validSets.length) return;
-
-    const setCount = validSets.length;
-    const wtList   = validSets.map(s => Number(s.weight)||0);
-    const hasWeight = wtList.some(w => w > 0);
-
-    totalEx++;
-    totalSets += setCount;
-    validSets.forEach(s => { totalVolume += (Number(s.weight)||0) * (Number(s.reps)||0); });
-
-    // Right-side summary: weight · sets  →  "100 kg · 3 sets" (clean, no reps clutter).
-    const top = validSets.reduce((a,b)=> (Number(b.weight)||0) > (Number(a.weight)||0) ? b : a);
-    const topW = Number(top.weight)||0;
-    const setTxt = `${setCount} ${setCount>1?'sets':'set'}`;
-    const summary = hasWeight ? `${topW} kg · ${setTxt}` : setTxt;
-    lines.push({name: ex.name || 'Exercise', summary});
-  });
-
-  let y = PAD + 16;
-
-  // ---- WORKOUT TITLE ----
-  ctx.fillStyle = p.fg;
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left';
-  let titleSize = 120;
-  ctx.font = F(TW, titleSize);
-  let title = workout.name || 'Workout';
-  while(ctx.measureText(title).width > W - PAD*2 && titleSize > 56){
-    titleSize -= 4;
-    ctx.font = F(TW, titleSize);
-  }
-  const tmet = vmet(title, titleSize);
-  ctx.fillText(title, PAD, y + tmet.a);
-  y += tmet.a + tmet.d + 20;
-
-  // ---- RED UNDERLINE ACCENT (brand mark under the title) ----
-  ctx.fillStyle = p.accent;
-  roundRect(ctx, PAD, y, 130, 9, 4); ctx.fill();
-  y += 9 + 42;
-
-  // ---- STAT ROW: Exercises · Sets · Volume (or Distance for cardio) ----
-  const stats = [{v: String(totalEx), l: totalEx===1?'Exercise':'Exercises', hot:false}];
-  if(totalSets>0) stats.push({v: String(totalSets), l: totalSets===1?'Set':'Sets', hot:false});
-  if(totalVolume>0)      stats.push({v: fmtNum(totalVolume) + ' kg', l: 'Volume', hot:true});
-  else if(totalDist>0)   stats.push({v: (Math.round(totalDist*10)/10) + ' km', l: 'Distance', hot:true});
-  {
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
-    const valPx = 46, lblPx = 34, statBase = y + valPx;
-    let sx = PAD;
-    stats.forEach((st, i) => {
-      if(i > 0){ ctx.fillStyle = p.divider; ctx.fillRect(sx, y + 6, 2, 50); sx += 28; }
-      ctx.font = F(TW, valPx);
-      ctx.fillStyle = st.hot ? p.accent : p.fg;
-      ctx.fillText(st.v, sx, statBase);
-      sx += ctx.measureText(st.v).width + 12;
-      ctx.font = F(BW, lblPx);
-      ctx.fillStyle = p.sub;
-      ctx.fillText(st.l, sx, statBase);
-      sx += ctx.measureText(st.l).width + 28;
-    });
-    y = statBase + 34;
-  }
-
-  // Divider under stats
-  ctx.fillStyle = p.divider;
-  ctx.fillRect(PAD, y, W - PAD*2, 1);
-  y += 30;
-
-  // ---- EXERCISE LIST ----
-  const footerTop = H - PAD - 96;       // reserve footer band
-  const available = footerTop - y;
-  const maxLines  = Math.min(lines.length, 9);
-  const showLines = lines.slice(0, maxLines);
-  const overflow  = lines.length - showLines.length;
-
-  // Comfortable row height, ~10% tighter than before, capped so a short list
-  // doesn't stretch into huge gaps and floored so a long list still fits.
-  let rowH = Math.floor(available / Math.max(maxLines, 1));
-  rowH = Math.min(rowH, 118);
-  rowH = Math.max(rowH, 74);
-  const blockH = rowH * maxLines;
-  let ly = y + Math.max(0, (available - blockH) / 2);   // vertically centre → no weird empty band
-
-  ctx.textBaseline = 'middle';
-  showLines.forEach((line, idx) => {
-    const rowMid = ly + rowH / 2;
-    // exercise name (medium weight — distinct from the heavy title)
-    const nameX = PAD;
-    ctx.textAlign = 'left';
-    ctx.font = F(NW, 54); ctx.fillStyle = p.fg;
-    let nameTxt = line.name;
-    const nameMaxW = (W - PAD) - nameX - 360;   // reserve room for "100 kg · 3 sets"
-    while(ctx.measureText(nameTxt).width > nameMaxW && nameTxt.length > 3){ nameTxt = nameTxt.slice(0, -1); }
-    if(nameTxt !== line.name) nameTxt = nameTxt.slice(0, -1) + '…';
-    ctx.fillText(nameTxt, nameX, rowMid);
-    // summary (right)
-    ctx.textAlign = 'right';
-    ctx.font = F(BW, 42); ctx.fillStyle = p.sub;
-    ctx.fillText(line.summary, W - PAD, rowMid);
-    // row divider
-    if(idx < showLines.length - 1){
-      ctx.fillStyle = p.divider;
-      ctx.fillRect(PAD, ly + rowH, W - PAD*2, 1);
-    }
-    ly += rowH;
-  });
-  ctx.textBaseline = 'alphabetic';
-
-  if(overflow > 0){
-    ctx.fillStyle = p.sub; ctx.textAlign = 'center'; ctx.font = F(BW, 34);
-    ctx.fillText('+ ' + overflow + ' more', W / 2, ly + 30);
-  }
-
-  // ---- FOOTER: DEVFIT logo (left) + @handle (right) ----
-  const fy = H - PAD - 6;
-  ctx.textBaseline = 'alphabetic';
-
-  // DEVFIT brand — fixed Inter Bold Italic lockup, ~10% smaller (68px) for a
-  // more restrained, premium feel. FIT is ALWAYS brand red (incl. transparent
-  // theme) so the wordmark stays consistent with the real logo.
-  ctx.font = 'italic 700 68px "Inter", system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  const devColor = (theme === 'transparent') ? '#ffffff' : p.fg;
-  const fitColor = p.accent;
-  const devW = ctx.measureText('DEV').width;
-  ctx.fillStyle = devColor;
-  ctx.fillText('DEV', PAD, fy);
-  ctx.fillStyle = fitColor;
-  ctx.fillText('FIT', PAD + devW, fy);
-
-  // Show only an explicitly chosen share handle, never account details.
-  ctx.fillStyle = p.sub;
-  ctx.font = F(BW, 36);
-  ctx.textAlign = 'right';
-  let handle = '';
-  try {
-    const customName = (localStorage.getItem('devfit_displayName')||'').trim();
-    if(customName){
-      handle = '@' + customName.replace(/^@+/,'');
-    }
-  } catch(e){}
-  ctx.fillText(handle, W - PAD, fy);
+const liftKey=name=>String(name||'').trim().toLowerCase().replace(/\s+/g,' ');
+// Every earlier log of one exercise, archives included, strictly before this day.
+function earlierLogs(name,date){
+  const all=[...(data.sessions||[]),...(data.cycleArchive||[]).flatMap(a=>a.sessions||[])],key=liftKey(name);
+  return all.filter(s=>s.date<date).flatMap(s=>(s.logs||[]).filter(l=>liftKey(l.name)===key).map(l=>({date:s.date,sets:l.sets||[]})));
 }
-
-function roundRect(ctx,x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.lineTo(x+w-r,y);
-  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-  ctx.lineTo(x+w,y+h-r);
-  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  ctx.lineTo(x+r,y+h);
-  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-  ctx.lineTo(x,y+r);
-  ctx.quadraticCurveTo(x,y,x+r,y);
-  ctx.closePath();
+// Same rule as the record notifications: it must beat an earlier day, so a first log is never a "record".
+function liftRecord(name,date,sets){
+  const best=(list,load)=>Math.max(0,...list.filter(s=>(Number(s.reps)||0)>0&&(Number(s.weight)>0)===load).map(s=>Number(load?s.weight:s.reps)||0));
+  for(const load of [true,false]){
+    const now=best(sets,load),before=best(earlierLogs(name,date).flatMap(l=>l.sets),load);
+    if(now>0&&before>0&&now>before)return now+(load?' kg':' reps');
+  }
+  return '';
 }
+function sessionCard(){
+  const sess=currentSession&&currentSession.sess; if(!sess) return null;
+  const w=logWorkouts(sess.date).find(x=>x.id===sess.workoutId); if(!w) return null;
+  const num=n=>(Math.round(n*100)/100).toLocaleString('en-US');
+  const base={name:'DevFit_'+(w.name||'Workout').replace(/[^\p{L}\p{N}]+/gu,'_')+'_'+sess.date,title:w.name||'Workout'};
+  const logged=w.exercises.map(ex=>({ex,log:sess.logs.find(l=>l.exId===ex.id)})).filter(o=>o.log);
+  const lifts=logged.filter(o=>!exIsCardio(o.ex)).map(({ex,log})=>({name:ex.name||'Exercise',sets:log.sets.filter(s=>(Number(s.reps)||0)>0||(Number(s.weight)||0)>0).map(s=>({reps:Number(s.reps)||0,weight:Number(s.weight)||0}))})).filter(l=>l.sets.length);
+  const cardio=logged.filter(o=>exIsCardio(o.ex)).map(({ex,log})=>{const raw=(log.sets&&log.sets[0])||{};return {name:ex.name||'Cardio',raw,min:Number(raw.min)||0,km:Number(raw.km)||0};}).filter(c=>c.min>0||c.km>0);
 
-// Modal actions
-document.getElementById('btn-close-modal').addEventListener('click',()=>document.getElementById('share-overlay').classList.remove('show'));
-document.getElementById('share-overlay').addEventListener('click',e=>{
-  if(e.target.id==='share-overlay') document.getElementById('share-overlay').classList.remove('show');
-});
-
-document.getElementById('btn-download').addEventListener('click',()=>{
-  const canvas=document.getElementById('export-canvas');
-  canvas.toBlob(blob=>{
-    if(!blob) return;
-    const wName=currentSession?.sess?.workoutName||'workout';
-    devfitDownloadBlob(blob,'DevFit_'+wName.replace(/\s+/g,'_')+'_'+(currentSession.sess.date||todayStr())+'.png');
-  },'image/png',0.95);
-});
-
-document.getElementById('btn-do-share').addEventListener('click',async()=>{
-  const canvas=document.getElementById('export-canvas');
-  canvas.toBlob(async blob=>{
-    if(!blob) return;
-    const wName=(currentSession&&currentSession.sess?(data.plan.workouts.find(x=>x.id===currentSession.sess.workoutId)||{}).name:'workout')||'workout';
-    const file=new File([blob],'DevFit_'+wName.replace(/\s+/g,'_')+'.png',{type:'image/png'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      try{
-        await navigator.share({files:[file],title:'DevFit · '+wName,text:'DevFit · Train with intention'});
-        toast('Shared!');
-        return;
-      }catch(e){if(e.name==='AbortError') return;}
+  if(!lifts.length){
+    if(!cardio.length) return null;
+    const size=x=>Number(x.km)||0;
+    if(cardio.length>1) return {...base,rows:cardio.map(c=>({l:c.name,v:c.km>0?num(c.km)+' km':num(c.min)+' min'}))};
+    const c=cardio[0],sport=sportStats(c.name),far=activityCategory(c.name)==='distance'&&c.km>0,rows=[];
+    for(const f of sport.fields||[]) if(Number(c.raw[f.key])>0) rows.push({l:f.label,v:num(Number(c.raw[f.key]))});
+    if(c.km>0){
+      const past=earlierLogs(c.name,sess.date).map(l=>size(l.sets[0]||{})).filter(v=>v>0);
+      rows.push({l:'Distance',v:num(c.km)+' km',pr:far&&past.length>0&&c.km>Math.max(...past)});
     }
-    // Fallback: download
-    devfitDownloadBlob(blob,'DevFit_'+wName.replace(/\s+/g,'_')+'_'+(currentSession.sess.date||todayStr())+'.png');
-  },'image/png',0.95);
-});
+    if(c.min>0) rows.push({l:'Time',v:c.min>=60?Math.floor(Math.round(c.min)/60)+'h'+(Math.round(c.min)%60?' '+Math.round(c.min)%60+'m':''):fmtDuration(c.min)});
+    if(far&&c.min>0) rows.push({l:'Pace',v:cardioPace(c.min,c.km)});
+    return {...base,rows};
+  }
+  // Each lift with its heaviest set. Bodyweight lifts show their best reps.
+  return {...base,rows:[
+    ...lifts.map(l=>{const kg=Math.max(...l.sets.map(s=>s.weight)),reps=Math.max(...l.sets.map(s=>s.reps));return {l:l.name,v:kg>0?num(kg)+' kg':num(reps)+(reps===1?' rep':' reps'),pr:!!liftRecord(l.name,sess.date,l.sets)};}),
+    ...cardio.map(c=>({l:c.name,v:c.km>0?num(c.km)+' km':num(c.min)+' min'}))]};
+}
 
 // ---------- SERVICE WORKER ----------
 if('serviceWorker' in navigator){

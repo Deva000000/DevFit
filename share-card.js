@@ -2,7 +2,7 @@
  *
  *   DevFitShare.open({ name, title, rows: [{ l, v, pr }], hero, note, free })
  *
- * The person comes first: their name, what they did, the numbers. DevFit signs at the bottom.
+ * The workout and its numbers lead. DevFit and the person sign at the bottom.
  * Plain white, plain black, or see-through. No effects.
  *
  * Why it stays sharp on top of a photo: every file is 2160 px wide, and the see-through one
@@ -17,12 +17,14 @@ const INK={
   dark:{bg:'#000',ink:'#fff',muted:'#a8a8a8',line:'rgba(255,255,255,.2)',red:'#ff3a3a'},
   clear:{bg:'',ink:'#fff',muted:'#fff',line:'rgba(255,255,255,.45)',red:'#ff3a3a',pr:'#fff'}
 };
+// `gap` is letter spacing for [text, title], in parts of the font size. Sizes are matched by cap height,
+// so every font from Settings fills the card the same way. `num` is for a font whose own digits hang below the line.
 const FONTS={
-  dmsans:{face:'"DM Sans",system-ui,sans-serif',w:[500,600,700],scale:1},
-  literature:{face:'"Lora",Georgia,serif',w:[400,500,700],scale:.98},
-  elegant:{face:'"Playfair Display",Georgia,serif',w:[600,600,700],style:'italic ',scale:1},
-  strong:{face:'"Anton",Impact,sans-serif',w:[400,400,400],scale:.86},
-  deco:{face:'"Righteous",system-ui,sans-serif',w:[400,400,400],scale:.92}
+  dmsans:{face:'"DM Sans",system-ui,sans-serif',w:[500,700,700],gap:[0,-.025]},
+  literature:{face:'"Lora",Georgia,serif',w:[400,600,600],gap:[0,-.012]},
+  elegant:{face:'"Playfair Display",Georgia,serif',w:[600,700,700],style:'italic ',gap:[.005,0],num:'600',numFace:'"Lora",Georgia,serif'},
+  strong:{face:'"Anton",Impact,sans-serif',w:[400,400,400],gap:[.03,.012],row:1.16},
+  deco:{face:'"Righteous",system-ui,sans-serif',w:[400,400,400],gap:[.005,-.01]}
 };
 const LOGO='italic 800 ',LOGO_FACE='"Inter",system-ui,sans-serif';
 const pref=key=>{try{return localStorage.getItem(key)||'';}catch(_){return '';}};
@@ -33,43 +35,50 @@ function surface(w,h){const c=document.createElement('canvas');c.width=Math.roun
 /** Lay the card out in a 1080-wide space and return its height. `tall` pins the logo to the bottom edge. */
 function lay(ctx,d,c,x,y,w,tall){
   const f=font(),top=y;ctx.textBaseline='alphabetic';
-  const set=(k,px)=>{ctx.font=(f.style||'')+f.w[k]+' '+Math.round(px*f.scale)+'px '+f.face;};
+  const face=(k,px)=>(f.style||'')+f.w[k]+' '+px+'px '+f.face,track=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v;};
+  track('0px');ctx.font=face(2,200);const scale=Math.max(.72,Math.min(1.1,.7/(ctx.measureText('H').actualBoundingBoxAscent/200||.7)));
+  const set=(k,px)=>{px=Math.round(px*scale);ctx.font=face(k,px);track((px*f.gap[k===2?1:0]).toFixed(2)+'px');};
+  const num=px=>{set(1,px);if(f.num)ctx.font=f.num+' '+Math.round(px*.98)+'px '+f.numFace;};
   const wide=s=>ctx.measureText(s).width;
   const cut=(s,max)=>{if(wide(s)<=max)return s;const a=Array.from(s);while(a.length>1&&wide(a.join('').trim()+'…')>max)a.pop();return a.join('').trim()+'…';};
   const text=(s,tx,ty,color,right)=>{ctx.textAlign=right?'right':'left';ctx.fillStyle=color;ctx.fillText(s,tx,ty);};
 
-  const who=handle();
-  if(who){set(2,54);y+=42;text(cut(who,w),x,y,c.ink);y+=40;}
-  // The name of the workout: one big line, or two when it is long.
-  let px=132;set(2,px);while(px>88&&wide(d.title)>w)set(2,px-=2);
+  // The workout leads: one big line, or two when it is long. Then the small DevFit line.
+  let px=136;set(2,px);while(px>92&&wide(d.title)>w)set(2,px-=2);
   let lines=[d.title];
   if(wide(d.title)>w){
-    px=82;set(2,px);const words=d.title.split(' ');let first='';
+    px=86;set(2,px);const words=d.title.split(' ');let first='';
     while(words.length&&wide((first+' '+words[0]).trim())<=w)first=(first+' '+words.shift()).trim();
     lines=first?[first,cut(words.join(' '),w)]:[cut(d.title,w)];
   }
-  for(const line of lines){y+=px*.86;text(line,x,y,c.ink);y+=px*.2;}
-  if(d.hero){let hp=270;set(2,hp);while(hp>110&&wide(d.hero)>w)set(2,hp-=4);y+=40+hp*.76;text(d.hero,x-hp*.03,y,c.ink);y+=hp*.1;}
-  if(d.note){set(1,46);y+=54;text(cut(d.note,w),x,y,c.pr||c.red);y+=14;}
+  lines.forEach((line,i)=>{y+=i?px*1.12:px*.7;text(line,x,y,c.ink);});
+  if(d.hero){const big=px=>{if(f.num)num(px);else set(2,px);};let hp=264;big(hp);while(hp>110&&wide(d.hero)>w)big(hp-=4);y+=92+hp*.7;text(d.hero,x-hp*.03,y,c.ink);y+=hp*.16;}
+  y+=Math.max(44,px*.36);ctx.fillStyle=c.red;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,120,8,4);else ctx.rect(x,y,120,8);ctx.fill();y+=8;
+  if(d.note){set(1,54);y+=90;text(cut(d.note,w),x,y,c.ink);}
 
   const all=d.rows||[],most=9,shown=all.length>most?all.slice(0,most-1):all,count=shown.length+(all.length>most?1:0);
   if(count){
-    const size=count<=3?72:count<=6?56:46,rowH=count<=3?152:count<=4?126:count<=6?108:86;
-    const list=rowH*count;y+=36;
-    if(tall)y=Math.max(y,top+tall-118-list);
+    let size=(count<=3?68:count<=4?62:count<=6?56:46)*(f.row||1);const rowH=count<=3?148:count<=4?128:count<=6?112:88;
+    // A long exercise name makes the whole list a little smaller before anything is cut.
+    const room=row=>{num(size);let v=wide(row.v)+36;if(row.pr){set(1,size*.58);v+=20+wide('PR');}set(0,size);return v+wide(row.l)<=w;};
+    for(const least=size*.84;size>least&&!shown.every(room);)size-=1;
+    y+=28;
     for(let i=0;i<count;i++){
-      ctx.fillStyle=c.line;ctx.fillRect(x,y,w,2);const base=y+rowH/2+size*.36,row=shown[i];
+      if(i){ctx.fillStyle=c.line;ctx.fillRect(x,y-1,w,2);}
+      const base=y+rowH/2+size*.35,row=shown[i];
       if(row){
-        set(2,size);let vx=x+w;text(row.v,vx,base,c.ink,true);vx-=wide(row.v);
-        if(row.pr){set(2,size*.6);text('PR',vx-20,base,c.pr||c.red,true);vx-=20+wide('PR');}
+        num(size);let vx=x+w;text(row.v,vx,base,c.ink,true);vx-=wide(row.v);
+        if(row.pr){set(1,size*.58);text('PR',vx-20,base,c.pr||c.red,true);vx-=20+wide('PR');}
         set(0,size);text(cut(row.l,vx-x-36),x,base,c.ink);
       }else{set(0,size*.8);text('+ '+(all.length-shown.length)+' more',x,base,c.muted);}
       y+=rowH;
     }
   }
-  const end=tall?Math.max(top+tall,y+96):y+88;
-  ctx.font=LOGO+'50px '+LOGO_FACE;text('DEV',x,end,c.ink);text('FIT',x+wide('DEV'),end,c.red);
-  return end+8-top;
+  // Signed at the bottom: DevFit on the left, the person on the right.
+  const end=tall?Math.max(top+tall,y+96):y+96;
+  track('0px');ctx.font=LOGO+'50px '+LOGO_FACE;text('DEV',x,end,c.ink);const dev=wide('DEV');text('FIT',x+dev,end,c.red);
+  const used=dev+wide('FIT');set(1,42);text(cut(handle(),w-used-40),x+w,end,c.ink,true);track('0px');
+  return end+10-top;
 }
 /** Draw one card at the given pixel width. */
 function draw(d,look,width){
@@ -81,10 +90,10 @@ function draw(d,look,width){
     const out=surface(width,(h+m*2)*k),o=out.getContext('2d');o.shadowColor='rgba(0,0,0,.42)';o.shadowBlur=16*k;o.shadowOffsetY=2*k;o.drawImage(words,Math.round(m*k),Math.round(m*k));return out;
   }
   const w=W-PAD*2,need=lay(scratch,d,c,0,0,w,1)+PAD*2,h=Math.max(1080,Math.min(1620,need)),k=width/W,out=surface(width,h*k),g=out.getContext('2d');
-  g.fillStyle=c.bg;g.fillRect(0,0,out.width,out.height);g.scale(k,k);lay(g,d,c,PAD,PAD,w,h-PAD*2-8);return out;
+  g.fillStyle=c.bg;g.fillRect(0,0,out.width,out.height);g.scale(k,k);lay(g,d,c,PAD,PAD,w,h-PAD*2-10);return out;
 }
 async function fonts(){
-  const f=font(),list=[LOGO+'60px "Inter"',...f.w.map(w=>(f.style||'')+w+' 60px '+f.face.split(',')[0])];
+  const f=font(),list=[LOGO+'60px "Inter"',...(f.num?[f.num+' 60px '+f.numFace.split(',')[0]]:[]),...f.w.map(w=>(f.style||'')+w+' 60px '+f.face.split(',')[0])];
   const wait=Promise.all(list.map(x=>document.fonts.load(x).catch(()=>{}))).then(()=>document.fonts.ready);
   await Promise.race([wait,new Promise(r=>setTimeout(r,2500))]);
 }

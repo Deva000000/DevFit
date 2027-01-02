@@ -118,7 +118,7 @@
       const best=unit==='kg'&&Array.isArray(sets)?sets.find(s=>s.weight===metric):null;
       const slug=name.normalize('NFKD').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,48)||'record';
       window.DevFitShare.open({name:'DevFit_PR_'+slug+(/^\d{4}-\d{2}-\d{2}$/.test(item.when)?'_'+item.when:''),free:['light','clear'],
-        title:name,hero:recordScore(item.scorecard),note:'New personal record',rows:best?[{l:'Reps',v:numeric.format(best.reps)}]:[]});
+        title:name,hero:recordScore(item.scorecard),note:'New personal record'+(best?', '+reps(best.reps):'')});
     }catch(_){feedback.textContent='Couldn’t open the card. Check your connection and try again.';}
     finally{control.disabled=false;}
   }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-j19KwTd02vco0qgfzm0hLUjP1u0/TT6yNcLV5eG1urg=' 'sha256-7mACmnVzTZWMvVLQJEdRR22GQGKHbh2O7Xdno74EdpA=' 'sha256-YT6AjKVVHyVp+ddbHIR2SWFgrDrADSDTuKyzTuHZSl8=' 'sha256-oJzDBWpteXeX722m9NXaiFqnW/o99hcsEmkulIoea1U=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-16VoIGcilAzstX4y1YHa7TDj43LZZa6C2quJ/R9IXlw=' 'sha256-7piAqv0uZtNRtd7p2vJSh4MqCaJS2S0/Sd/tMihiAMM=' 'sha256-1em96zp1i2MtsvdmTFHExNf4BjqYQWbPJWfqzSeI0WI=' 'sha256-L76jlRhrQd9mNxkb/gmE7cuwYa17hJtxHNhAPn+7nSE=' 'sha256-7mACmnVzTZWMvVLQJEdRR22GQGKHbh2O7Xdno74EdpA=' 'sha256-YT6AjKVVHyVp+ddbHIR2SWFgrDrADSDTuKyzTuHZSl8=' 'sha256-oJzDBWpteXeX722m9NXaiFqnW/o99hcsEmkulIoea1U=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com https://apis.google.com">
 <!-- Canonical-host guard: bounce legacy hosts (old Netlify 404 / stale GitHub Pages
      installs) to the live Vercel app so no client is ever stranded on an old build. -->
 <script>
@@ -25,6 +25,7 @@
 <script src="progress-model.js"></script><!-- versioned programs + safe account merge -->
 <script src="scoring.js"></script><!-- shared scoring engine (app score === report score) -->
 <script src="report-engine.js"></script><!-- report date and range helpers; paid analysis runs on the server -->
+<script src="share-card.js"></script>
 <script src="devfit-pdf.js"></script><!-- named PDF downloads (jsPDF's own save() loses the filename on iOS) -->
 
 <!-- PWA -->
@@ -448,11 +449,12 @@
   <!-- SHARE CARD CUSTOMISATION -->
   <div class="card" id="sharecard-card">
     <div class="section-label">Share Card</div>
-    <label style="display:block;font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Display name (shown as @handle)</label>
-    <input type="text" id="display-name-input" maxlength="22" placeholder="@yourname" style="width:100%;background:rgba(20,20,24,0.55);border:1px solid rgba(255,255,255,0.10);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:11px 14px;border-radius:10px;outline:none;margin-bottom:12px">
-    <label style="display:block;font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Font style on card — swipe to browse</label>
+    <label for="display-name-input" style="display:block;font-size:15px;color:var(--app-ink);font-weight:500;text-transform:none;letter-spacing:0;margin-bottom:8px">Your name on the card</label>
+    <input type="text" id="display-name-input" maxlength="22" placeholder="@yourname" style="width:100%;min-height:48px;background:var(--app-field)!important;border:0;color:var(--app-ink)!important;font-family:inherit;font-size:16px;font-weight:500;padding:11px 14px;border-radius:12px;margin-bottom:16px">
+    <div style="display:block;font-size:15px;color:var(--app-ink);font-weight:500;text-transform:none;letter-spacing:0;margin-bottom:8px">Font</div>
     <div id="font-preview-row" class="font-strip"></div>
-    <div style="font-size:11px;color:#888;margin-top:10px;line-height:1.5">Applies to every share card — workout, daily nutrition &amp; weekly progress. Your in-app font and PDF reports stay the same.</div>
+    <canvas id="sharecard-preview" role="img" aria-label="Example of your share card" style="display:block;width:min(100%,300px);margin:14px auto 0;border-radius:10px;border:1px solid var(--app-line)"></canvas>
+    <div style="font-size:13px;color:var(--app-muted);margin-top:10px;line-height:1.5">Example only. Your font and name are used on every share card.</div>
   </div>
 
   <!-- ============================ BILLING & PLAN ============================ -->
@@ -769,8 +771,7 @@ if(window.DevFitAuth){
     const nameInput = document.getElementById('display-name-input');
     const fontSel = document.getElementById('sharecard-font');
     const previewRow = document.getElementById('font-preview-row');
-    const u = JSON.parse(localStorage.getItem('devfit_user')||'{}');
-    const savedName = localStorage.getItem('devfit_displayName') || (u.email ? u.email.split('@')[0] : '');
+    const savedName = localStorage.getItem('devfit_displayName') || '';   // empty until chosen: cards never show account details
 
     // Font catalogue — value, label, CSS font + the weight used to PREVIEW the
     // style (mirrors the share-card title weights, so it's no longer all bold).
@@ -794,7 +795,16 @@ if(window.DevFitAuth){
       if(fontSel) fontSel.value = v;
       paintChips();
     }
+    // The real card, so people see the font before they share with it.
+    async function paintCard(){
+      const box=document.getElementById('sharecard-preview'); if(!box||!window.DevFitShare) return;
+      const used=localStorage.getItem('devfit_shareFont');
+      await DevFitShare.fonts(); if(used!==localStorage.getItem('devfit_shareFont')) return;
+      const card=DevFitShare.draw({title:'Push Day',rows:[{l:'Bench Press',v:'60 kg'},{l:'Shoulder Press',v:'35 kg'},{l:'Lateral Raise',v:'10 kg'}]},'light',900);
+      box.width=card.width; box.height=card.height; box.getContext('2d').drawImage(card,0,0);
+    }
     function paintChips(){
+      paintCard();
       if(!previewRow) return;
       const cur = localStorage.getItem('devfit_shareFont') || 'dmsans';
       // Each chip previews the font in its OWN typeface (sample glyphs + the
@@ -816,7 +826,7 @@ if(window.DevFitAuth){
 
     if(nameInput) nameInput.addEventListener('input', () => {
       const v = (nameInput.value||'').trim().replace(/^@+/,'').slice(0,22);
-      localStorage.setItem('devfit_displayName', v);
+      localStorage.setItem('devfit_displayName', v); paintCard();
     });
     if(fontSel) fontSel.addEventListener('change', () => setFont(fontSel.value));
   }catch(e){ console.error('[sharePrefs]', e); }
